@@ -5,10 +5,25 @@ $db   = 'rutas_express_bdd';
 $user = 'root';
 $pass = 'root_password';
 
-try {
-    $pdo = new PDO("mysql:host=$host;port=$port;dbname=$db;charset=utf8mb4", $user, $pass);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch (PDOException $e) {
-    die("Error de conexión a la base de datos: " . $e->getMessage());
+$hosts = [
+    [$host, $port],
+    ['127.0.0.1', '3307'], // fallback local (docker mapped port)
+];
+
+$pdo = null;
+$lastError = null;
+foreach ($hosts as [$h, $p]) {
+    try {
+        $pdo = new PDO("mysql:host=$h;port=$p;dbname=$db;charset=utf8mb4", $user, $pass, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+        ]);
+        break;
+    } catch (PDOException $e) {
+        $lastError = $e;
+    }
 }
-?>
+if (!$pdo) {
+    throw new PDOException('Error de conexión a la base de datos: ' . ($lastError ? $lastError->getMessage() : 'desconocido'));
+}
