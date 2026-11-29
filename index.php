@@ -8,10 +8,10 @@ $bodyClass = 'page-home';
 $extraCss = ['assets/css/pages/public.css'];
 
 $popularRoutes = [
-    ['id' => '1', 'origen' => 'Puerto La Cruz', 'destino' => 'Caracas', 'duracion' => '5 h aprox. · Servicio diurno', 'precio' => 25.00],
-    ['id' => '2', 'origen' => 'Caracas', 'destino' => 'Maracaibo', 'duracion' => '10 h aprox. · Servicio nocturno', 'precio' => 45.00],
-    ['id' => '3', 'origen' => 'Valencia', 'destino' => 'Puerto Ordaz', 'duracion' => '9 h aprox. · Servicio cómodo', 'precio' => 38.00],
-    ['id' => '4', 'origen' => 'Caracas', 'destino' => 'Bogotá', 'duracion' => 'Ruta internacional · Pasaporte', 'precio' => 120.00],
+    ['id' => '1', 'origen' => 'Puerto La Cruz', 'destino' => 'Caracas', 'duracion' => '5 h aprox. · Servicio diurno', 'precio' => 25.00, 'tipo' => 'nacional'],
+    ['id' => '2', 'origen' => 'Caracas', 'destino' => 'Maracaibo', 'duracion' => '10 h aprox. · Servicio nocturno', 'precio' => 45.00, 'tipo' => 'nacional'],
+    ['id' => '3', 'origen' => 'Valencia', 'destino' => 'Puerto Ordaz', 'duracion' => '9 h aprox. · Servicio cómodo', 'precio' => 38.00, 'tipo' => 'nacional'],
+    ['id' => '4', 'origen' => 'Caracas', 'destino' => 'Bogotá', 'duracion' => 'Ruta internacional · Pasaporte', 'precio' => 120.00, 'tipo' => 'internacional'],
 ];
 
 require_once __DIR__ . '/includes/head.php';
@@ -27,7 +27,7 @@ require_once __DIR__ . '/includes/header.php';
         <a class="btn btn-primary" href="<?= e(base_url('rutas.php')) ?>">Ver rutas</a>
       </div>
       <div class="hero-visual" aria-hidden="true">
-        <img src="<?= e(base_url('assets/PARADAISO G8 1800 DD - RUTAS EXPRESS.png')) ?>" alt="" width="1200" height="675" loading="eager">
+        <img src="<?= e(base_url('assets/bus.png')) ?>" alt="Autobús Marcopolo G8 de Rutas Express" width="1024" height="512" loading="eager">
       </div>
     </div>
   </section>
@@ -55,8 +55,8 @@ require_once __DIR__ . '/includes/header.php';
 
   <section class="section band-soft" aria-labelledby="suggestion-title">
     <div class="container split-grid">
-      <div class="media-card">
-        <img src="<?= e(base_url('assets/Gemini_Generated_Image_if61aaif61aaif61.png')) ?>" alt="Interior confortable de autobús Rutas Express" loading="lazy">
+      <div class="media-card media-contain">
+        <img src="<?= e(base_url('assets/bus.png')) ?>" alt="Autobús de larga distancia Rutas Express" loading="lazy">
       </div>
       <div>
         <p class="eyebrow">Sugerencia al cliente</p>
@@ -74,11 +74,11 @@ require_once __DIR__ . '/includes/header.php';
       </div>
       <div class="service-circles">
         <a class="service-circle" href="<?= e(base_url('rutas.php?tipo=nacional')) ?>">
-          <span class="service-circle-visual"><span class="material-symbols-rounded" aria-hidden="true">directions_bus</span></span>
+          <span class="service-circle-visual"><img src="<?= e(base_url('assets/bus.png')) ?>" alt="" loading="lazy"></span>
           <span>Ruta Nacional</span>
         </a>
         <a class="service-circle" href="<?= e(base_url('rutas.php?tipo=internacional')) ?>">
-          <span class="service-circle-visual"><span class="material-symbols-rounded" aria-hidden="true">public</span></span>
+          <span class="service-circle-visual"><img src="<?= e(base_url('assets/bus.png')) ?>" alt="" loading="lazy" style="object-position:right center;"></span>
           <span>Ruta Internacional</span>
         </a>
       </div>

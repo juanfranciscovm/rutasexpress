@@ -58,8 +58,8 @@ require_once __DIR__ . '/includes/header.php';
 <main id="contenido" class="site-main">
   <section class="detail-hero">
     <div class="container detail-grid">
-      <div class="detail-media" aria-hidden="true">
-        <span class="material-symbols-rounded">directions_bus</span>
+      <div class="detail-media">
+        <img src="<?= e(base_url('assets/bus.png')) ?>" alt="Autobús Marcopolo G8 de Rutas Express">
       </div>
       <div class="detail-info">
         <p class="eyebrow"><?= $route['tipo'] === 'internacional' ? 'Ruta internacional' : 'Ruta nacional' ?></p>

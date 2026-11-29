@@ -7,8 +7,20 @@ if (session_status() === PHP_SESSION_NONE) {
 
 define('APP_NAME', 'Rutas Express');
 define('APP_SLOGAN', 'Es posma de larga distancia');
-define('BASE_URL', rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/'));
 define('ROOT_PATH', dirname(__DIR__));
+
+// Base de la app calculada desde la raíz del proyecto (funciona en /admin y /taquilla).
+$reRoot = realpath(ROOT_PATH);
+$reScriptFile = realpath($_SERVER['SCRIPT_FILENAME'] ?? '');
+$reScriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/');
+$reBase = '';
+if ($reRoot && $reScriptFile && str_starts_with($reScriptFile, $reRoot)) {
+    $reRelative = str_replace('\\', '/', substr($reScriptFile, strlen($reRoot)));
+    if (str_ends_with($reScriptName, $reRelative)) {
+        $reBase = substr($reScriptName, 0, -strlen($reRelative));
+    }
+}
+define('BASE_URL', rtrim($reBase, '/'));
 
 function base_url(string $path = ''): string {
     $base = BASE_URL === '/' ? '' : BASE_URL;

@@ -68,20 +68,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $pageTitle = 'Crea tu cuenta — Rutas Express';
 $pageDescription = 'Regístrate en Rutas Express para reservar y gestionar tus viajes.';
 $bodyClass = 'auth-page';
-$extraCss = ['registro.css'];
+$extraCss = ['assets/css/pages/auth.css'];
 require_once __DIR__ . '/includes/head.php';
 ?>
 
 <div class="split-layout">
     <aside class="left-panel">
-        <img class="brand-logo" src="assets/LOGO CORTO BLANCO 3.1.svg" alt="Rutas Express">
+        <img class="brand-logo" src="<?= e(base_url('assets/LOGO CORTO BLANCO 3.1.svg')) ?>" alt="Rutas Express">
 
         <div class="hero-text">
             <h1>¡Bienvenido a<br>Rutas Express!</h1>
             <p>Regístrate y viaja con nosotros.</p>
         </div>
 
-        <img class="bus-img" src="assets/bus.png" alt="Autobús Rutas Express">
+        <img class="bus-img" src="<?= e(base_url('assets/bus.png')) ?>" alt="Autobús Rutas Express">
     </aside>
 
     <main class="right-panel">
@@ -166,7 +166,7 @@ require_once __DIR__ . '/includes/head.php';
             </div>
 
             <button type="button" class="btn-google">
-                <img width="16" height="16" src="assets/google.png" alt="Google">
+                <img width="16" height="16" src="<?= e(base_url('assets/google.png')) ?>" alt="Google">
                 Iniciar sesión con Google
             </button>
         </div>

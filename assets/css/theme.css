@@ -24,8 +24,15 @@
   --input-bg: #FFFFFF;
   --header-bg: rgba(255,255,255,0.92);
   --header-text: #212429;
-  --footer-bg: #212429;
-  --footer-text: #E2E8F0;
+  --footer-bg: #F8FAFC;
+  --footer-text: #475569;
+  --footer-title: #212429;
+  --footer-border: #E2E8F0;
+  --footer-social-bg: rgba(33,36,41,.06);
+  --footer-social-hover: rgba(24,119,190,.14);
+  --footer-select-bg: #FFFFFF;
+  --footer-select-text: #212429;
+  --footer-select-border: #CBD5E1;
 
   /* Compat aliases for existing auth pages */
   --color-azul-ruta: var(--color-route-blue);
@@ -70,6 +77,13 @@ html[data-theme="dark"] {
   --header-text: #F8FAFC;
   --footer-bg: #181B1F;
   --footer-text: #CBD5E1;
+  --footer-title: #F8FAFC;
+  --footer-border: #2E333A;
+  --footer-social-bg: rgba(255,255,255,.08);
+  --footer-social-hover: rgba(25,181,216,.2);
+  --footer-select-bg: rgba(255,255,255,.06);
+  --footer-select-text: #F8FAFC;
+  --footer-select-border: rgba(255,255,255,.2);
   --color-bg-page: #181B1F;
   --color-card: #2B2F36;
   --color-input-bg: #212429;
@@ -150,19 +164,24 @@ html[data-theme="dark"] .eyebrow { color: var(--color-sky-cyan); }
 /* Footer (WIREFRAMES 0.3) */
 .site-footer { background: var(--footer-bg); color: var(--footer-text); padding: 3rem 0 1.5rem; margin-top: 2rem; }
 .footer-brand { margin-bottom: 1.75rem; }
-.footer-brand-link .brand-rutas { color: #fff; }
+.footer-brand .brand-mark { width: 52px; height: 52px; }
+.footer-brand .brand-wordmark { font-size: 2rem; }
+.footer-brand-link .brand-rutas { color: var(--color-route-blue); }
 .footer-brand-link .brand-express { color: var(--color-express); }
+html[data-theme="dark"] .footer-brand-link .brand-rutas { color: var(--color-sky-cyan); }
 .footer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
-.footer-title { color: #fff; font-size: 1rem; margin-bottom: 1rem; font-weight: 600; }
+.footer-title { color: var(--footer-title); font-size: 1rem; margin-bottom: 1rem; font-weight: 600; }
 .footer-col p, .footer-col a { color: var(--footer-text); font-size: .95rem; }
 .footer-links { display: grid; gap: .65rem; }
-.footer-links a:hover, .footer-col a:hover { color: #fff; }
+.footer-links a:hover, .footer-col a:hover { color: var(--color-route-blue); }
+html[data-theme="dark"] .footer-links a:hover, html[data-theme="dark"] .footer-col a:hover { color: var(--color-sky-cyan); }
 .socials { display: flex; gap: .5rem; margin-top: 1rem; }
-.social-link { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 999px; background: rgba(255,255,255,.08); }
-.social-link:hover { background: rgba(25,181,216,.2); color: #fff; }
-.footer-bottom { border-top: 1px solid rgba(255,255,255,.12); margin-top: 2rem; padding-top: 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: .9rem; color: #CBD5E1; }
+.social-link { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 999px; background: var(--footer-social-bg); }
+.social-link:hover { background: var(--footer-social-hover); color: var(--color-route-blue); }
+html[data-theme="dark"] .social-link:hover { color: var(--color-sky-cyan); }
+.footer-bottom { border-top: 1px solid var(--footer-border); margin-top: 2rem; padding-top: 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: .9rem; color: var(--footer-text); }
 .lang-select { display: inline-flex; align-items: center; gap: .5rem; }
-.lang-select select { background: rgba(255,255,255,.06); color: #fff; border: 1px solid rgba(255,255,255,.2); border-radius: 8px; padding: .45rem .6rem; min-height: 44px; }
+.lang-select select { background: var(--footer-select-bg); color: var(--footer-select-text); border: 1px solid var(--footer-select-border); border-radius: 8px; padding: .45rem .6rem; min-height: 44px; }
 
 /* FAB (WIREFRAMES 0.4) */
 .fab-tickets { position: fixed; right: 28px; bottom: 28px; width: 60px; height: 60px; border-radius: 50%; background: #2B2F36; color: #fff; display: grid; place-items: center; box-shadow: 0 12px 28px rgba(0,0,0,.28); z-index: 90; transition: transform var(--transition), background var(--transition); }

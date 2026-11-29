@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $pageTitle = 'Métodos de pago | Rutas Express';
 $bodyClass = 'page-account';
-$extraCss = ['assets/css/pages/account.css'];
+$extraCss = ['assets/css/pages/public.css', 'assets/css/pages/account.css'];
 require_once __DIR__ . '/includes/head.php';
 require_once __DIR__ . '/includes/header.php';
 ?>

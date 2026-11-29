@@ -87,19 +87,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $pageTitle = ($mode === 'setup' ? 'Configurar 2FA' : 'Verificación 2FA') . ' | Rutas Express';
 $bodyClass = 'auth-page';
-$extraCss = ['login.css'];
+$extraCss = ['assets/css/pages/auth.css'];
 require_once __DIR__ . '/includes/head.php';
 $otpUrl = $mode === 'setup' ? totp_otpauth_url($setupSecret, $user['email']) : '';
 $qrUrl = $otpUrl ? 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' . urlencode($otpUrl) : '';
 ?>
 <div class="split-layout">
   <aside class="left-panel">
-    <img class="brand-logo" src="assets/LOGO CORTO BLANCO 3.1.svg" alt="Rutas Express">
+    <img class="brand-logo" src="<?= e(base_url('assets/LOGO CORTO BLANCO 3.1.svg')) ?>" alt="Rutas Express">
     <div class="hero-text">
       <h1>Seguridad<br>en tu cuenta</h1>
       <p><?= $mode === 'setup' ? 'Activa la autenticación en dos factores para proteger tus reservas.' : 'Confirma tu identidad para continuar.' ?></p>
     </div>
-    <img class="bus-img" src="assets/bus.png" alt="Autobús Rutas Express">
+    <img class="bus-img" src="<?= e(base_url('assets/bus.png')) ?>" alt="Autobús Rutas Express">
   </aside>
   <main class="right-panel">
     <div class="form-container">
@@ -118,10 +118,12 @@ $qrUrl = $otpUrl ? 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&dat
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="<?= $mode === 'setup' ? 'activate' : 'verify' ?>">
         <div class="form-group">
-          <label for="code">Código de verificación</label>
-          <div class="input-wrapper">
-            <span class="material-symbols-rounded input-icon" aria-hidden="true">pin</span>
-            <input type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" style="letter-spacing:.3em;font-weight:700;text-align:center;">
+          <label for="otp-1">Código de verificación</label>
+          <input type="hidden" name="code" id="otp-code">
+          <div class="otp-grid" data-otp-grid>
+            <?php for ($i = 1; $i <= 6; $i++): ?>
+              <input type="text" id="otp-<?= $i ?>" inputmode="numeric" maxlength="1" pattern="[0-9]" required aria-label="Dígito <?= $i ?> del código" autocomplete="<?= $i === 1 ? 'one-time-code' : 'off' ?>">
+            <?php endfor; ?>
           </div>
         </div>
         <button type="submit" class="btn-submit"><?= $mode === 'setup' ? 'Activar 2FA' : 'Verificar código' ?></button>
@@ -130,6 +132,33 @@ $qrUrl = $otpUrl ? 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&dat
     </div>
   </main>
 </div>
+<script>
+(function () {
+  const grid = document.querySelector('[data-otp-grid]');
+  if (!grid) return;
+  const boxes = Array.from(grid.querySelectorAll('input'));
+  const hidden = document.getElementById('otp-code');
+  const sync = () => { hidden.value = boxes.map((b) => b.value.replace(/\D/g, '')).join(''); };
+  boxes.forEach((box, i) => {
+    box.addEventListener('input', () => {
+      box.value = box.value.replace(/\D/g, '').slice(-1);
+      if (box.value && boxes[i + 1]) boxes[i + 1].focus();
+      sync();
+    });
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !box.value && boxes[i - 1]) boxes[i - 1].focus();
+    });
+    box.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const digits = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+      digits.split('').forEach((d, j) => { if (boxes[j]) boxes[j].value = d; });
+      (boxes[digits.length] || boxes[5]).focus();
+      sync();
+    });
+  });
+  grid.closest('form').addEventListener('submit', sync);
+})();
+</script>
 <script src="<?= e(asset_url('assets/js/main.js')) ?>" defer></script>
 </body>
 </html>

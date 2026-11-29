@@ -81,11 +81,10 @@ require_once __DIR__ . '/includes/header.php';
       </form>
     </section>
 
-    <aside class="contact-visual" aria-label="Centro de atención al cliente">
+    <aside class="contact-visual" aria-label="Fotografía del Centro de Atención al Cliente">
       <div class="contact-visual-content">
-        <span class="material-symbols-rounded" aria-hidden="true">support_agent</span>
-        <h2>Centro de Atención al Cliente</h2>
-        <p>Estamos disponibles para ayudarte antes, durante y después de tu viaje. Puerto La Cruz, Venezuela.</p>
+        <span class="material-symbols-rounded" aria-hidden="true">image</span>
+        <p>Fotografía del Centro de Atención al Cliente</p>
       </div>
     </aside>
   </div>
