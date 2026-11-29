@@ -1,69 +1,76 @@
 <?php
-session_start();
+require_once __DIR__ . '/config/app.php';
+require_once __DIR__ . '/config/csrf.php';
+require_once __DIR__ . '/config/auth.php';
+
+if (is_logged_in()) {
+    header('Location: ' . base_url('index.php'));
+    exit();
+}
 
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = trim($_POST['nombre'] ?? '');
-    $email    = filter_var(trim($_POST['email'] ?? ''), FILTER_SANITIZE_EMAIL);
-    $password = trim($_POST['password'] ?? '');
-    $terminos = isset($_POST['terminos']);
-
-    if (empty($username) || empty($email) || empty($password)) {
-        $error = 'Todos los campos son obligatorios.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $error = 'Introduce un correo electrónico válido.';
-    } elseif (strlen($password) < 8) {
-        $error = 'La contraseña debe tener al menos 8 caracteres.';
-    } elseif (!$terminos) {
-        $error = 'Debes aceptar los términos y condiciones.';
+    if (!verify_csrf()) {
+        $error = 'La sesión del formulario expiró. Intenta nuevamente.';
     } else {
-        try {
-            require_once 'config/puente.php';
+        $username = trim($_POST['nombre'] ?? '');
+        $email    = filter_var(trim($_POST['email'] ?? ''), FILTER_SANITIZE_EMAIL);
+        $password = trim($_POST['password'] ?? '');
+        $terminos = isset($_POST['terminos']);
 
-            $stmt = $pdo->prepare("SELECT id_usuario FROM usuarios WHERE email = ?");
-            $stmt->execute([$email]);
+        if (empty($username) || empty($email) || empty($password)) {
+            $error = 'Todos los campos son obligatorios.';
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $error = 'Introduce un correo electrónico válido.';
+        } elseif (strlen($password) < 8) {
+            $error = 'La contraseña debe tener al menos 8 caracteres.';
+        } elseif (!$terminos) {
+            $error = 'Debes aceptar los términos y condiciones.';
+        } else {
+            try {
+                require_once __DIR__ . '/config/puente.php';
+                $stmt = $pdo->prepare("SELECT id_usuario FROM usuarios WHERE email = ? LIMIT 1");
+                $stmt->execute([$email]);
 
-            if ($stmt->fetch()) {
-                $error = 'Este correo electrónico ya está registrado.';
-            } else {
-                $passwordHash = password_hash($password, PASSWORD_DEFAULT);
-                $idRolDefault = 1;
-                $twoFaActivo  = 0;
+                if ($stmt->fetch()) {
+                    $error = 'Este correo electrónico ya está registrado.';
+                } else {
+                    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+                    $idRolCliente = role_id_from_name('cliente');
+                    $twoFa = 0;
+                    try {
+                        $insert = $pdo->prepare("INSERT INTO usuarios (username, email, password_hash, 2FA_activo, id_rol) VALUES (?, ?, ?, ?, ?)");
+                        $insert->execute([$username, $email, $passwordHash, $twoFa, $idRolCliente]);
+                    } catch (PDOException $e) {
+                        $insert = $pdo->prepare("INSERT INTO usuarios (username, email, password_hash, two_fa_activo, id_rol) VALUES (?, ?, ?, ?, ?)");
+                        $insert->execute([$username, $email, $passwordHash, $twoFa, $idRolCliente]);
+                    }
 
-                $insert = $pdo->prepare(
-                    "INSERT INTO usuarios (username, email, password_hash, 2FA_activo, id_rol) 
-                     VALUES (?, ?, ?, ?, ?)"
-                );
-                $insert->execute([$username, $email, $passwordHash, $twoFaActivo, $idRolDefault]);
+                    login_user([
+                        'id_usuario' => (int) $pdo->lastInsertId(),
+                        'username' => $username,
+                        'email' => $email,
+                        'id_rol' => $idRolCliente,
+                    ]);
 
-                session_regenerate_id(true);
-                $_SESSION['loggedin']   = true;
-                $_SESSION['user_id']    = $pdo->lastInsertId();
-                $_SESSION['username']   = $username;
-                $_SESSION['user_email'] = $email;
-                $_SESSION['id_rol']     = $idRolDefault;
-                $_SESSION['login_time'] = time();
-
-                header('Location: index.php');
-                exit();
+                    header('Location: ' . base_url('index.php'));
+                    exit();
+                }
+            } catch (PDOException $e) {
+                $error = 'No se pudo crear la cuenta en este momento.';
             }
-        } catch (PDOException $e) {
-            $error = 'Error SQL: ' . $e->getMessage();
         }
     }
 }
 ?>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crea tu cuenta — Rutas Express</title>
-    <link rel="stylesheet" href="assets/css/theme.css?v=<?= time() ?>">
-    <link rel="stylesheet" href="registro.css?v=<?= time() ?>">
-</head>
-<body>
+<?php
+$pageTitle = 'Crea tu cuenta — Rutas Express';
+$pageDescription = 'Regístrate en Rutas Express para reservar y gestionar tus viajes.';
+$bodyClass = 'auth-page';
+$extraCss = ['registro.css'];
+require_once __DIR__ . '/includes/head.php';
+?>
 
 <div class="split-layout">
     <aside class="left-panel">
@@ -90,18 +97,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             <?php endif; ?>
 
-            <form method="post" action="registro.php">
+            <form method="post" action="<?= e(base_url('registro.php')) ?>" novalidate>
+                <?= csrf_field() ?>
                 <div class="form-group">
                     <label for="nombre">Nombre completo</label>
                     <div class="input-wrapper">
-                        <span class="material-symbols-rounded input-icon">person</span>
+                        <span class="material-symbols-rounded input-icon" aria-hidden="true">person</span>
                         <input
                             type="text"
                             id="nombre"
                             name="nombre"
+                            autocomplete="name"
                             required
                             placeholder="Introduce tu nombre"
-                            value="<?= htmlspecialchars($_POST['nombre'] ?? '') ?>"
+                            value="<?= e((string)($_POST['nombre'] ?? '')) ?>"
                         >
                     </div>
                 </div>
@@ -109,14 +118,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="form-group">
                     <label for="email">Correo electrónico o teléfono</label>
                     <div class="input-wrapper">
-                        <span class="material-symbols-rounded input-icon">mail</span>
+                        <span class="material-symbols-rounded input-icon" aria-hidden="true">mail</span>
                         <input
                             type="email"
                             id="email"
                             name="email"
+                            autocomplete="email"
                             required
                             placeholder="Introduce tu correo o teléfono"
-                            value="<?= htmlspecialchars($_POST['email'] ?? '') ?>"
+                            value="<?= e((string)($_POST['email'] ?? '')) ?>"
                         >
                     </div>
                 </div>
@@ -124,24 +134,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="form-group">
                     <label for="password">Contraseña</label>
                     <div class="input-wrapper password-wrapper">
-                        <span class="material-symbols-rounded input-icon">lock</span>
+                        <span class="material-symbols-rounded input-icon" aria-hidden="true">lock</span>
                         <input
                             type="password"
                             id="password"
                             name="password"
                             minlength="8"
+                            autocomplete="new-password"
                             required
                             placeholder="Introduce tu contraseña"
                         >
                         <button type="button" class="toggle-password" onclick="togglePass()" aria-label="Mostrar contraseña">
-                            <span class="material-symbols-rounded" id="eyeIcon">visibility_off</span>
+                            <span class="material-symbols-rounded" id="eyeIcon" aria-hidden="true">visibility_off</span>
                         </button>
                     </div>
                     <span class="helper-text">Debe tener al menos 8 caracteres</span>
                 </div>
 
                 <div class="terms-group">
-                    <input type="checkbox" id="terminos" name="terminos" required>
+                    <input type="checkbox" id="terminos" name="terminos" required <?= isset($_POST['terminos']) ? 'checked' : '' ?>>
                     <label for="terminos">
                         Al crear una cuenta, aceptas los <strong>Términos y Condiciones</strong>, y nuestra <strong>Política de privacidad</strong>
                     </label>
@@ -161,7 +172,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <p class="bottom-text">
-            ¿Ya tienes cuenta? <a href="login.php">Inicia sesión</a>
+            ¿Ya tienes cuenta? <a href="<?= e(base_url('login.php')) ?>">Inicia sesión</a>
         </p>
     </main>
 </div>
@@ -179,6 +190,6 @@ function togglePass() {
     }
 }
 </script>
-
+<script src="<?= e(asset_url('assets/js/main.js')) ?>" defer></script>
 </body>
 </html>
