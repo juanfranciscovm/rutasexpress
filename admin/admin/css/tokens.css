@@ -1,0 +1,113 @@
+/* ==========================================================================
+   Rutas Express — Design Tokens Oficiales (Panel Administrativo)
+   Fuente: Hoja de Marca Rutas Express + assets/css/theme.css
+   ========================================================================== */
+
+:root {
+  /* Paleta oficial de marca */
+  --re-asfalto:          #22252A;
+  --re-asfalto-deep:     #1B1E22;
+  --re-azul-ruta:        #1D7EBD;
+  --re-azul-ruta-hover:  #16689E;
+  --re-azul-ruta-soft:   #E8F3FA;
+  --re-celeste:          #1EC3D8;
+  --re-celeste-hover:    #16A5B8;
+  --re-celeste-soft:     #E6F9FC;
+  --re-naranja:          #F17532;
+  --re-naranja-hover:    #D9611B;
+  --re-naranja-soft:     #FEF0E8;
+
+  /* Superficies y neutros (coherentes con theme.css) */
+  --re-bg-page:          #E9F0F8;
+  --re-surface:          #FFFFFF;
+  --re-surface-subtle:   #F4F7FB;
+  --re-surface-hover:    #F8FAFC;
+  --re-border:           #E2E8F0;
+  --re-border-strong:    #CBD5E1;
+
+  /* Tipografía de texto */
+  --re-text-dark:        #22252A;
+  --re-text-body:        #334155;
+  --re-text-label:       #475569;
+  --re-text-muted:       #64748B;
+  --re-text-dim:         #94A3B8;
+  --re-text-white:       #FFFFFF;
+
+  /* Estados semánticos con contraste WCAG AA */
+  --re-success-bg:       #DCFCE7;
+  --re-success-text:     #166534;
+  --re-success-dot:      #16A34A;
+
+  --re-info-bg:          #E6F9FC;
+  --re-info-text:        #0E7490;
+  --re-info-dot:         #1EC3D8;
+
+  --re-warning-bg:       #FEF0E8;
+  --re-warning-text:     #9A3412;
+  --re-warning-dot:      #F17532;
+
+  --re-danger-bg:        #FEE2E2;
+  --re-danger-text:      #991B1B;
+  --re-danger-dot:       #DC2626;
+
+  --re-neutral-bg:       #F1F5F9;
+  --re-neutral-text:     #475569;
+
+  /* Tipografías oficiales */
+  --re-font-display:     'Alexandria', sans-serif;
+  --re-font-body:        'Montserrat', sans-serif;
+
+  /* Radios y elevación */
+  --re-radius-shell:     24px;
+  --re-radius-card:      20px;
+  --re-radius-md:        14px;
+  --re-radius-sm:        10px;
+  --re-radius-pill:      999px;
+
+  --re-shadow-card:      0 10px 30px rgba(34, 37, 42, 0.05);
+  --re-shadow-hover:     0 14px 34px rgba(29, 126, 189, 0.10);
+  --re-shadow-popover:   0 18px 40px rgba(34, 37, 42, 0.14);
+  --re-shadow-focus:     0 0 0 3px rgba(30, 195, 216, 0.28);
+
+  /* Layout */
+  --re-sidebar-width:    264px;
+  --re-topbar-height:    72px;
+  --re-transition:       180ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Animaciones UI */
+  --re-modal-duration:   220ms;
+  --re-hover-scale:      1.03;
+}
+
+/* ============================================================
+   Modo Oscuro (Dark Mode) — Rutas Express Admin
+   Se activa añadiendo .dark-mode al <body>
+   ============================================================ */
+body.dark-mode {
+  --re-bg-page:          #111418;
+  --re-surface:          #1C2027;
+  --re-surface-subtle:   #252B34;
+  --re-surface-hover:    #2D3440;
+  --re-border:           #2E3542;
+  --re-border-strong:    #3A4455;
+
+  --re-text-dark:        #F0F4F8;
+  --re-text-body:        #CBD5E1;
+  --re-text-label:       #94A3B8;
+  --re-text-muted:       #64748B;
+  --re-text-dim:         #475569;
+
+  --re-azul-ruta-soft:   rgba(29, 126, 189, 0.15);
+  --re-celeste-soft:     rgba(30, 195, 216, 0.12);
+  --re-naranja-soft:     rgba(241, 117, 50, 0.13);
+
+  --re-success-bg:       rgba(22, 101, 52, 0.25);
+  --re-info-bg:          rgba(14, 116, 144, 0.20);
+  --re-warning-bg:       rgba(154, 52, 18, 0.22);
+  --re-danger-bg:        rgba(153, 27, 27, 0.22);
+  --re-neutral-bg:       rgba(71, 85, 105, 0.22);
+
+  --re-shadow-card:      0 10px 30px rgba(0, 0, 0, 0.35);
+  --re-shadow-hover:     0 14px 34px rgba(29, 126, 189, 0.20);
+  --re-shadow-popover:   0 18px 40px rgba(0, 0, 0, 0.55);
+}

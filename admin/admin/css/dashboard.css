@@ -1,0 +1,964 @@
+/* ==========================================================================
+   Rutas Express — Dashboard Bento Grid & Vistas Especializadas
+   ========================================================================== */
+
+/* Bento Grid: Fila superior (3 tarjetas equilibradas) */
+.bento-top-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+/* Bento Grid: Fila inferior (2/3 izquierda + 1/3 derecha apilada) */
+.bento-bottom-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.bento-side-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Tarjeta 1: Gráfico de líneas suavizadas */
+.chart-headline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.chart-big-num {
+  font-family: var(--re-font-display);
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--re-text-dark);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.chart-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--re-radius-pill);
+}
+
+.chart-delta.is-up {
+  background-color: var(--re-success-bg);
+  color: var(--re-success-text);
+}
+
+.chart-delta.is-down {
+  background-color: var(--re-warning-bg);
+  color: var(--re-warning-text);
+}
+
+.line-chart-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.line-chart-svg {
+  width: 100%;
+  height: 186px;
+  display: block;
+  overflow: visible;
+}
+
+.chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background-color: var(--re-asfalto);
+  color: var(--re-text-white);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  box-shadow: var(--re-shadow-popover);
+  white-space: nowrap;
+  transform: translate(-50%, -115%);
+  z-index: 10;
+}
+
+.chart-tooltip[hidden] {
+  display: none;
+}
+
+.chart-legend-inline {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--re-text-muted);
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+/* Tarjeta 2: Gráfico de dona con KPI central */
+.donut-layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.donut-svg-wrap {
+  position: relative;
+  width: 156px;
+  height: 156px;
+  flex-shrink: 0;
+}
+
+.donut-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  padding: 12px;
+}
+
+.donut-center-value {
+  font-family: var(--re-font-display);
+  font-size: 1.38rem;
+  font-weight: 700;
+  color: var(--re-text-dark);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.donut-center-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--re-text-muted);
+  margin-top: 2px;
+}
+
+.donut-legend {
+  flex: 1;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.donut-legend-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.76rem;
+}
+
+.donut-legend-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.donut-legend-name {
+  color: var(--re-text-body);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.donut-legend-val {
+  font-family: var(--re-font-display);
+  font-weight: 700;
+  color: var(--re-text-dark);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Tarjeta 3: Próximas salidas compactas */
+.departures-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.departure-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: var(--re-radius-sm);
+  background-color: var(--re-surface-subtle);
+  border: 1px solid var(--re-border);
+  cursor: pointer;
+  transition: border-color var(--re-transition), background-color var(--re-transition);
+}
+
+.departure-item:hover {
+  border-color: var(--re-azul-ruta);
+  background-color: var(--re-azul-ruta-soft);
+}
+
+.departure-route {
+  font-size: 0.81rem;
+  font-weight: 700;
+  color: var(--re-text-dark);
+  line-height: 1.25;
+}
+
+.departure-meta {
+  font-size: 0.71rem;
+  color: var(--re-text-muted);
+  margin-top: 2px;
+}
+
+.departure-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.departure-seats {
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: var(--re-text-label);
+  margin-top: 4px;
+}
+
+/* Columna derecha apilada: Progreso de ocupación */
+.occupancy-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.occupancy-pct {
+  font-family: var(--re-font-display);
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--re-azul-ruta);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.progress-track {
+  width: 100%;
+  height: 12px;
+  border-radius: var(--re-radius-pill);
+  background-color: var(--re-surface-subtle);
+  border: 1px solid var(--re-border);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: var(--re-radius-pill);
+  background: linear-gradient(90deg, var(--re-azul-ruta) 0%, var(--re-celeste) 100%);
+  transition: width 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.occupancy-breakdown {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mini-stat-box {
+  padding: 10px 12px;
+  border-radius: var(--re-radius-sm);
+  background-color: var(--re-surface-subtle);
+  border: 1px solid var(--re-border);
+}
+
+.mini-stat-box span {
+  display: block;
+  font-size: 0.69rem;
+  color: var(--re-text-muted);
+  font-weight: 600;
+}
+
+.mini-stat-box strong {
+  display: block;
+  font-family: var(--re-font-display);
+  font-size: 0.96rem;
+  color: var(--re-text-dark);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Resumen rápido operativo */
+.quick-ops-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quick-ops-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--re-radius-sm);
+  background-color: var(--re-surface-subtle);
+}
+
+.quick-ops-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.quick-ops-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.quick-ops-label {
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--re-text-dark);
+}
+
+.quick-ops-sub {
+  font-size: 0.69rem;
+  color: var(--re-text-muted);
+}
+
+.quick-ops-val {
+  font-family: var(--re-font-display);
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--re-text-dark);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Mapa de asientos en Flota */
+.seat-map-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(46px, 1fr));
+  gap: 8px;
+  max-width: 300px;
+  padding: 14px;
+  border-radius: var(--re-radius-md);
+  background-color: var(--re-surface-subtle);
+  border: 1px solid var(--re-border);
+}
+
+.seat-pill {
+  padding: 8px 6px;
+  border-radius: 8px;
+  text-align: center;
+  font-family: var(--re-font-display);
+  font-size: 0.73rem;
+  font-weight: 700;
+  border: 1px solid var(--re-border);
+  background-color: var(--re-surface);
+  color: var(--re-text-dark);
+}
+
+.seat-pill.is-ejecutivo {
+  border-color: rgba(29, 126, 189, 0.35);
+  background-color: var(--re-azul-ruta-soft);
+  color: var(--re-azul-ruta);
+}
+
+.seat-pill.is-semicama {
+  border-color: rgba(30, 195, 216, 0.45);
+  background-color: var(--re-celeste-soft);
+  color: #0E7490;
+}
+
+/* Tabs secundarias */
+.tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.tab-btn {
+  padding: 9px 15px;
+  border-radius: var(--re-radius-pill);
+  border: 1px solid var(--re-border);
+  background-color: var(--re-surface);
+  color: var(--re-text-label);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--re-transition);
+}
+
+.tab-btn:hover {
+  border-color: var(--re-azul-ruta);
+  color: var(--re-azul-ruta);
+}
+
+.tab-btn.is-active {
+  background-color: var(--re-asfalto);
+  border-color: var(--re-asfalto);
+  color: var(--re-text-white);
+}
+
+.grid-2-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 1220px) {
+  .bento-top-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bento-top-row > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .bento-bottom-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .bento-top-row,
+  .grid-2-cols {
+    grid-template-columns: 1fr;
+  }
+
+  .donut-layout {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .donut-svg-wrap {
+    margin: 0 auto;
+  }
+
+  .donut-legend {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   Modal grande para Factura y Mapa de Asientos
+   ========================================================================== */
+.modal-dialog.is-lg {
+  max-width: 860px;
+}
+
+/* ==========================================================================
+   Factura y Comprobante (alineado con diseño Reserva Confirmada)
+   ========================================================================== */
+.factura-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--re-text-body);
+}
+
+.factura-status-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: var(--re-radius-md);
+  background: var(--re-surface-subtle);
+  border: 1px solid var(--re-border);
+}
+
+.factura-status-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--re-azul-ruta-soft);
+  color: var(--re-azul-ruta);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.factura-status-icon .material-symbols-rounded {
+  font-size: 30px;
+}
+
+.factura-status-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--re-text-muted);
+}
+
+.factura-status-hero h3 {
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--re-text-dark);
+  margin: 2px 0;
+}
+
+.factura-status-hero p {
+  font-size: 0.8rem;
+  color: var(--re-text-muted);
+}
+
+.factura-heading {
+  font-family: var(--re-font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--re-text-dark);
+  margin: 4px 0 0;
+}
+
+.factura-divider {
+  border: none;
+  border-top: 1px solid var(--re-border);
+}
+
+.factura-client-title {
+  font-family: var(--re-font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--re-text-dark);
+  margin-bottom: 10px;
+}
+
+.factura-client-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 24px;
+  font-size: 0.78rem;
+  line-height: 1.65;
+}
+
+.factura-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.factura-table th {
+  background: var(--re-neutral-bg);
+  color: var(--re-text-dark);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.factura-table th:nth-child(n+2),
+.factura-table td:nth-child(n+2) {
+  text-align: right;
+}
+
+.factura-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--re-border);
+  font-weight: 600;
+  color: var(--re-text-dark);
+}
+
+.factura-total-bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 24px;
+  padding: 11px 16px;
+  background: var(--re-neutral-bg);
+  border-radius: var(--re-radius-sm);
+  font-family: var(--re-font-display);
+  font-size: 0.96rem;
+  color: var(--re-text-dark);
+}
+
+.factura-brand-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--re-border);
+}
+
+.factura-brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.factura-brand-logo img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.factura-brand-logo strong {
+  display: block;
+  font-family: var(--re-font-display);
+  font-size: 0.98rem;
+  letter-spacing: 0.02em;
+  color: var(--re-text-dark);
+}
+
+.factura-brand-logo span {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--re-text-muted);
+}
+
+.factura-brand-contact {
+  font-size: 0.72rem;
+  color: var(--re-text-muted);
+  line-height: 1.55;
+  text-align: right;
+}
+
+/* ==========================================================================
+   Mapa de Asientos tipo Cabina 2+2 (alineado con diseño Detalle de Ruta)
+   ========================================================================== */
+.seat-modal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.seat-cabin-backdrop {
+  background: linear-gradient(145deg, #6B778D 0%, #5B667A 100%);
+  border-radius: var(--re-radius-card);
+  padding: 16px;
+  display: flex;
+  justify-content: center;
+}
+
+body.dark-mode .seat-cabin-backdrop {
+  background: linear-gradient(145deg, #1E2530 0%, #151A22 100%);
+  border: 1px solid var(--re-border);
+}
+
+.bus-cabin-card {
+  width: 100%;
+  max-width: 290px;
+  background: var(--re-surface);
+  border-radius: 18px;
+  padding: 16px 14px 14px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+  border: 1px solid var(--re-border);
+}
+
+.bus-cabin-title {
+  font-family: var(--re-font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--re-text-dark);
+}
+
+.bus-cabin-subtitle {
+  font-size: 0.72rem;
+  color: var(--re-text-muted);
+  margin-bottom: 12px;
+}
+
+.bus-cabin-shell {
+  border: 1px solid var(--re-border);
+  border-radius: 14px;
+  padding: 10px 10px 12px;
+  background: var(--re-surface-subtle);
+}
+
+.bus-cabin-front {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px dashed var(--re-border-strong);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--re-text-label);
+}
+
+.bus-cabin-front-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bus-cabin-front-item .material-symbols-rounded {
+  font-size: 16px;
+  color: var(--re-azul-ruta);
+}
+
+.bus-cabin-grid-wrap {
+  position: relative;
+}
+
+.bus-cabin-aisle-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--re-text-dim);
+  pointer-events: none;
+  user-select: none;
+}
+
+.bus-cabin-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.bus-cabin-row {
+  display: grid;
+  grid-template-columns: 1fr 22px 1fr;
+  align-items: center;
+}
+
+.bus-cabin-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.bus-seat-btn {
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--re-border-strong);
+  background: var(--re-surface);
+  color: var(--re-text-dark);
+  font-family: var(--re-font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--re-transition);
+}
+
+div.bus-seat-btn {
+  cursor: default;
+}
+
+.bus-seat-btn.is-vip {
+  border-color: rgba(29, 126, 189, 0.55);
+}
+
+.bus-seat-btn.is-semicama {
+  border-color: rgba(30, 195, 216, 0.65);
+}
+
+.bus-seat-btn.is-available:hover {
+  border-color: var(--re-azul-ruta);
+  background: var(--re-azul-ruta-soft);
+  color: var(--re-azul-ruta);
+}
+
+.bus-seat-btn.is-occupied {
+  background: #E2E8F0;
+  border-color: #CBD5E1;
+  color: #64748B;
+}
+
+body.dark-mode .bus-seat-btn.is-occupied {
+  background: #334155;
+  border-color: #475569;
+  color: #94A3B8;
+}
+
+.bus-seat-btn.is-selected {
+  background: var(--re-asfalto);
+  border-color: var(--re-asfalto);
+  color: var(--re-text-white);
+  box-shadow: 0 4px 10px rgba(34, 37, 42, 0.28);
+}
+
+body.dark-mode .bus-seat-btn.is-selected {
+  background: var(--re-azul-ruta);
+  border-color: var(--re-azul-ruta);
+}
+
+.bus-seat-spacer {
+  height: 32px;
+}
+
+.bus-cabin-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--re-text-muted);
+}
+
+.bus-cabin-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1px solid var(--re-border-strong);
+  background: var(--re-surface);
+}
+
+.legend-dot.is-occupied {
+  background: #CBD5E1;
+  border-color: #94A3B8;
+}
+
+.legend-dot.is-selected {
+  background: var(--re-asfalto);
+  border-color: var(--re-asfalto);
+}
+
+body.dark-mode .legend-dot.is-selected {
+  background: var(--re-azul-ruta);
+  border-color: var(--re-azul-ruta);
+}
+
+.seat-class-tabs {
+  margin-top: 12px;
+  margin-bottom: 0;
+  justify-content: center;
+}
+
+.seat-class-tabs .tab-btn {
+  padding: 6px 11px;
+  font-size: 0.73rem;
+}
+
+.seat-trip-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.seat-detail-heading {
+  font-family: var(--re-font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--re-text-dark);
+}
+
+.seat-detail-price {
+  font-family: var(--re-font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--re-azul-ruta);
+  margin: 4px 0;
+}
+
+.seat-detail-meta {
+  font-size: 0.77rem;
+  color: var(--re-text-muted);
+  margin-bottom: 8px;
+}
+
+.seat-detail-pill-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.seat-available-banner {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--re-radius-sm);
+  background: var(--re-success-bg);
+  color: var(--re-success-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .seat-modal-layout,
+  .factura-client-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .factura-brand-contact {
+    text-align: left;
+  }
+}
+
+/* Impresión limpia de Factura */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #facturaPrintArea,
+  #facturaPrintArea * {
+    visibility: visible;
+  }
+
+  #facturaPrintArea {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 20px;
+    background: #fff;
+    color: #111;
+  }
+}
