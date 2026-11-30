@@ -367,7 +367,7 @@ html[data-theme="dark"] .form-feedback.error { color: #FCA5A5; }
 
 /* ---------- Header ---------- */
 
-.site-header { position: sticky; top: 0; z-index: 100; padding: 12px 16px; background: transparent; pointer-events: none; }
+.site-header { position: sticky; top: 0; z-index: 1000; padding: 12px 16px; background: transparent; pointer-events: none; }
 .nav-shell { position: relative; pointer-events: none; }
 .nav { pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: 18px; height: 64px; background: var(--color-nav-bg); color: var(--color-nav-text); border-radius: 999px; padding: 0 24px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28); }
 .brand { display: inline-flex; align-items: center; gap: .7rem; font-weight: 700; flex-shrink: 0; }

@@ -244,23 +244,22 @@ require_once __DIR__ . '/includes/header.php';
 
       <!-- PASO 2: Resumen de Compra y Botones Oficiales de PayPal -->
       <section data-step-panel="2" hidden>
-        <div class="cart-grid">
+        <div class="cart-step2-wrap">
           <div class="cart-card">
-            <h2 class="cart-card-title">Revisa los detalles de tu compra</h2>
+            <div class="cart-step2-head">
+              <h2 class="cart-card-title" style="margin:0;">Revisa los detalles de tu compra</h2>
+              <button type="button" class="cart-btn-secondary cart-btn-back-inline" data-back-step1>Volver a editar</button>
+            </div>
             <div data-review-details></div>
+            <div class="cart-step2-total-bar">
+              <span class="muted">Cantidad: <strong data-review-count style="color:var(--text);">0 boletos</strong></span>
+              <span style="font-size:1.3rem;font-weight:700;color:var(--text);">Total a pagar: <strong data-review-total>$0.00 USD</strong></span>
+            </div>
           </div>
 
-          <aside class="cart-card cart-sticky">
-            <h2 class="cart-card-title">Completa tu pago</h2>
-            <div class="summary-rows">
-              <div class="summary-row"><span>Cantidad</span><strong data-review-count>0 boletos</strong></div>
-              <div class="summary-row is-total"><span>Total final</span><strong data-review-total>$0.00 USD</strong></div>
-            </div>
-            <div class="paypal-buttons-wrap">
-              <div id="paypal-button-container" data-paypal-container></div>
-            </div>
-            <button type="button" class="cart-btn-secondary" data-back-step1>Volver a editar</button>
-          </aside>
+          <div class="paypal-buttons-wrap">
+            <div id="paypal-button-container" data-paypal-container></div>
+          </div>
         </div>
       </section>
 
