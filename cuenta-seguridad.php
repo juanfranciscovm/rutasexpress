@@ -85,7 +85,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="security-row">
           <div><strong>Contraseña</strong><p class="muted">Actualiza tu contraseña periódicamente.</p></div>
           <details><summary class="btn btn-ghost btn-sm">Cambiar contraseña</summary>
-            <form method="post" class="form-stack" style="margin-top:1rem;min-width:min(320px,100%);"><?= csrf_field() ?><input type="hidden" name="action" value="change_password">
+            <form method="post" class="form-stack form-compact"><?= csrf_field() ?><input type="hidden" name="action" value="change_password">
               <div class="field"><label for="current_password">Contraseña actual</label><input id="current_password" name="current_password" type="password" required></div>
               <div class="field"><label for="new_password">Nueva contraseña</label><input id="new_password" name="new_password" type="password" minlength="8" required></div>
               <div class="field"><label for="confirm_password">Confirmar nueva contraseña</label><input id="confirm_password" name="confirm_password" type="password" minlength="8" required></div>
@@ -96,7 +96,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="security-row">
           <div><strong>Correo electrónico asociado</strong><p class="muted"><?= e($email) ?></p></div>
           <details><summary class="btn btn-ghost btn-sm">Cambiar correo electrónico</summary>
-            <form method="post" class="form-stack" style="margin-top:1rem;min-width:min(320px,100%);"><?= csrf_field() ?><input type="hidden" name="action" value="change_email">
+            <form method="post" class="form-stack form-compact"><?= csrf_field() ?><input type="hidden" name="action" value="change_email">
               <div class="field"><label for="new_email">Nuevo correo</label><input id="new_email" name="new_email" type="email" required></div>
               <div class="field"><label for="email_password">Contraseña actual</label><input id="email_password" name="email_password" type="password" required></div>
               <button class="btn btn-primary btn-sm" type="submit">Guardar correo</button>
@@ -104,7 +104,7 @@ require_once __DIR__ . '/includes/header.php';
           </details>
         </div>
         <div class="security-row">
-          <div><strong>Autenticación en dos factores (2FA)</strong><p class="muted">Estado: <span style="color:<?= $twoFaActive ? '#22C55E' : '#B45309' ?>;font-weight:700;"><?= $twoFaActive ? 'Activado' : 'Desactivado' ?></span></p></div>
+          <div><strong>Autenticación en dos factores (2FA)</strong><p class="muted">Estado: <span class="<?= $twoFaActive ? 'status-on' : 'status-off' ?>"><?= $twoFaActive ? 'Activado' : 'Desactivado' ?></span></p></div>
           <?php if ($twoFaActive): ?>
             <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="disable_2fa"><button class="btn btn-ghost btn-sm" type="submit">Desactivar 2FA</button></form>
           <?php else: ?>
@@ -120,7 +120,7 @@ require_once __DIR__ . '/includes/header.php';
             <div><strong><?= e($dev['name']) ?></strong><p class="muted"><?= e($dev['ua']) ?> · <?= e($dev['time']) ?></p></div>
             <?php if (empty($dev['current'])): ?>
               <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="logout_device"><input type="hidden" name="device_id" value="<?= e($dev['id']) ?>"><button class="btn btn-ghost btn-sm" type="submit">Cerrar sesión</button></form>
-            <?php else: ?><span class="muted" style="font-size:.85rem;">Sesión actual</span><?php endif; ?>
+            <?php else: ?><span class="muted text-small">Sesión actual</span><?php endif; ?>
           </div>
         <?php endforeach; ?>
       </div>

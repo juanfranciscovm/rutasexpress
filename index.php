@@ -38,14 +38,14 @@ require_once __DIR__ . '/includes/header.php';
         <p class="eyebrow">Lo más popular</p>
         <h2 id="popular-title">Rutas de larga distancia</h2>
       </div>
-      <div class="card-grid-4">
+      <div class="card-grid-4" id="popular-routes">
         <?php foreach ($popularRoutes as $route): ?>
           <?php require __DIR__ . '/includes/route-card.php'; ?>
         <?php endforeach; ?>
       </div>
-      <div class="carousel-controls" aria-hidden="true">
-        <button class="carousel-btn" type="button" aria-label="Anterior"><span class="material-symbols-rounded">arrow_back</span></button>
-        <button class="carousel-btn" type="button" aria-label="Siguiente"><span class="material-symbols-rounded">arrow_forward</span></button>
+      <div class="carousel-controls">
+        <button class="carousel-btn" type="button" data-carousel="prev" data-carousel-target="popular-routes" aria-label="Ver rutas anteriores"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span></button>
+        <button class="carousel-btn" type="button" data-carousel="next" data-carousel-target="popular-routes" aria-label="Ver rutas siguientes"><span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></button>
       </div>
       <div class="section-cta">
         <a class="btn btn-secondary" href="<?= e(base_url('rutas.php')) ?>">Ver más</a>

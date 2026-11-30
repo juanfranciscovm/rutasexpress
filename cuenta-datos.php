@@ -96,11 +96,11 @@ require_once __DIR__ . '/includes/header.php';
         </div>
         <div class="field"><label for="direccion">TU DIRECCIÓN (*)</label><textarea id="direccion" name="direccion" required><?= e($profile['direccion']) ?></textarea></div>
         <div class="field">
-          <label for="documento">CARGAR DOCUMENTO DE IDENTIDAD (CÉDULA/PASAPORTE) (*)</label>
+          <p class="upload-title">CARGAR DOCUMENTO DE IDENTIDAD (CÉDULA/PASAPORTE) (*)</p>
           <label class="upload-inline" for="documento"><span class="material-symbols-rounded">upload_file</span><span>+ Selecciona tu documento (PDF/JPG/PNG)</span><input id="documento" name="documento" type="file" accept=".pdf,.jpg,.jpeg,.png"></label>
-          <?php if ($profile['documento']): ?><p class="muted" style="font-size:.85rem;">Documento cargado: <?= e(basename($profile['documento'])) ?></p><?php endif; ?>
+          <?php if ($profile['documento']): ?><p class="muted text-small">Documento cargado: <?= e(basename($profile['documento'])) ?></p><?php endif; ?>
         </div>
-        <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
+        <div class="account-actions">
           <button type="submit" class="btn btn-primary">Actualizar datos</button>
           <button type="reset" class="btn btn-ghost">× Borrar todo</button>
         </div>

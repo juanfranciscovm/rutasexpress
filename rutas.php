@@ -102,7 +102,7 @@ require_once __DIR__ . '/includes/header.php';
         <input type="hidden" name="tipo" value="<?= e($tipo) ?>">
         <input type="hidden" name="min" value="<?= e((string)$min) ?>">
         <input type="hidden" name="max" value="<?= e((string)$max) ?>">
-        <button class="filter-btn" type="button" data-open-filters aria-haspopup="dialog" aria-controls="filters-modal" aria-label="Abrir filtros">
+        <button class="filter-btn" type="button" data-open-filters aria-haspopup="dialog" aria-label="Abrir filtros">
           <span class="material-symbols-rounded" aria-hidden="true">tune</span>
         </button>
       </form>
@@ -113,12 +113,12 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container">
       <div class="catalog-section-head">
         <h2>Recomendados</h2>
-        <div class="carousel-arrows" aria-hidden="true">
-          <button class="carousel-btn" type="button"><span class="material-symbols-rounded">arrow_back</span></button>
-          <button class="carousel-btn" type="button"><span class="material-symbols-rounded">arrow_forward</span></button>
+        <div class="carousel-arrows">
+          <button class="carousel-btn" type="button" data-carousel="prev" data-carousel-target="recommended-routes" aria-label="Ver rutas recomendadas anteriores"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span></button>
+          <button class="carousel-btn" type="button" data-carousel="next" data-carousel-target="recommended-routes" aria-label="Ver rutas recomendadas siguientes"><span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></button>
         </div>
       </div>
-      <div class="card-grid-4">
+      <div class="card-grid-4" id="recommended-routes">
         <?php foreach ($recommended as $route): ?><?php require __DIR__ . '/includes/route-card.php'; ?><?php endforeach; ?>
       </div>
       <div class="dots" aria-hidden="true"><span class="dot is-active"></span><span class="dot"></span><span class="dot"></span></div>
@@ -129,12 +129,12 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container">
       <div class="catalog-section-head">
         <h2>Más vendidos</h2>
-        <div class="carousel-arrows" aria-hidden="true">
-          <button class="carousel-btn" type="button"><span class="material-symbols-rounded">arrow_back</span></button>
-          <button class="carousel-btn" type="button"><span class="material-symbols-rounded">arrow_forward</span></button>
+        <div class="carousel-arrows">
+          <button class="carousel-btn" type="button" data-carousel="prev" data-carousel-target="bestseller-routes" aria-label="Ver rutas más vendidas anteriores"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span></button>
+          <button class="carousel-btn" type="button" data-carousel="next" data-carousel-target="bestseller-routes" aria-label="Ver rutas más vendidas siguientes"><span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></button>
         </div>
       </div>
-      <div class="card-grid-4">
+      <div class="card-grid-4" id="bestseller-routes">
         <?php foreach ($bestSellers as $route): ?><?php require __DIR__ . '/includes/route-card.php'; ?><?php endforeach; ?>
       </div>
       <div class="dots" aria-hidden="true"><span class="dot is-active"></span><span class="dot"></span><span class="dot"></span></div>

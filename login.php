@@ -72,41 +72,94 @@ require_once __DIR__ . '/includes/head.php';
 ?>
 
 <script>
-/* Inicialización inmediata del tema para evitar parpadeo visual (FOUC) */
+/* Inicialización inmediata y persistente del tema (aislada de scripts globales) */
 (function () {
-    try {
-        var saved = localStorage.getItem('rutas_express_theme');
-        var theme = (saved === 'dark' || saved === 'light')
-            ? saved
-            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-        document.documentElement.setAttribute('data-theme', theme);
-    } catch (e) {
-        document.documentElement.setAttribute('data-theme', 'light');
+    var KEY = 're-theme';
+
+    function readCookie(name) {
+        try {
+            var match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+            return match ? decodeURIComponent(match[1]) : null;
+        } catch (e) {
+            return null;
+        }
     }
+
+    function writeCookie(name, value) {
+        try {
+            document.cookie = name + '=' + encodeURIComponent(value) + '; path=/; max-age=31536000; SameSite=Lax';
+        } catch (e) {}
+    }
+
+    function getStoredTheme() {
+        var val = null;
+        try { val = localStorage.getItem(KEY); } catch (e) {}
+        if (val === 'dark' || val === 'light') return val;
+
+        try { val = sessionStorage.getItem(KEY); } catch (e) {}
+        if (val === 'dark' || val === 'light') return val;
+
+        val = readCookie(KEY);
+        if (val === 'dark' || val === 'light') return val;
+
+        return null;
+    }
+
+    function saveTheme(theme) {
+        try { localStorage.setItem(KEY, theme); } catch (e) {}
+        try { sessionStorage.setItem(KEY, theme); } catch (e) {}
+        writeCookie(KEY, theme);
+    }
+
+    function resolveTheme() {
+        var saved = getStoredTheme();
+        if (saved) return saved;
+        try {
+            return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        } catch (e) {
+            return 'light';
+        }
+    }
+
+    function applyTheme(theme, persist) {
+        var normalized = (theme === 'dark') ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', normalized);
+        var shell = document.querySelector('.re-auth-shell');
+        if (shell) shell.setAttribute('data-theme', normalized);
+        if (persist) saveTheme(normalized);
+        return normalized;
+    }
+
+    window.__reTheme = {
+        key: KEY,
+        resolve: resolveTheme,
+        apply: applyTheme
+    };
+
+    applyTheme(resolveTheme(), false);
 })();
 </script>
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 /* ==========================================================================
    Design Tokens — Rutas Express (Modo Claro por defecto + Modo Oscuro)
    ========================================================================== */
 :root {
-    --re-blue: #1377B8;
-    --re-cyan: #17C3D6;
-    --re-cyan-hover: #11ACC0;
-    --re-orange: #F0722A;
-    --re-orange-hover: #DC611C;
+    --re-blue: #1877BE;
+    --re-cyan: #19B5D8;
+    --re-cyan-hover: #109CB8;
+    --re-orange: #EC732B;
+    --re-orange-hover: #C65A1E;
 
     --re-bg: #FFFFFF;
     --re-header-bg: #FFFFFF;
     --re-card-bg: #FFFFFF;
 
     --re-text-heading: #0A0D12;
-    --re-text-subtitle: #8D96A4;
-    --re-text-label: #586270;
-    --re-text-muted: #7C8594;
+    --re-text-subtitle: #475569;
+    --re-text-label: #475569;
+    --re-text-muted: #475569;
     --re-link-accent: #0F6FB4;
 
     --re-input-bg: #EEF1F5;
@@ -115,13 +168,10 @@ require_once __DIR__ . '/includes/head.php';
     --re-input-placeholder: #9AA3B0;
     --re-input-icon: #2C333D;
 
-    --re-divider: #DCE1E8;
-    --re-google-border: #4A5568;
-    --re-google-text: #1A202C;
-
     --re-card-shadow: 0 14px 40px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.06);
     --re-logo-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
     --re-pill-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+    --re-pill-ink: #212429;
 
     --re-toggle-desktop-bg: rgba(255, 255, 255, 0.18);
     --re-toggle-desktop-border: rgba(255, 255, 255, 0.38);
@@ -131,10 +181,11 @@ require_once __DIR__ . '/includes/head.php';
     --re-toggle-mobile-border: rgba(15, 23, 42, 0.14);
     --re-toggle-mobile-color: #242931;
 
-    --re-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --re-font: 'Alexandria', sans-serif;
     --re-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+:root[data-theme="dark"],
 [data-theme="dark"] {
     --re-bg: #22252B;
     --re-header-bg: #22252B;
@@ -143,6 +194,7 @@ require_once __DIR__ . '/includes/head.php';
     --re-card-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 6px 16px rgba(0, 0, 0, 0.25);
     --re-logo-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
     --re-pill-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+    --re-pill-ink: #212429;
 
     --re-toggle-mobile-bg: rgba(255, 255, 255, 0.1);
     --re-toggle-mobile-border: rgba(255, 255, 255, 0.22);
@@ -153,7 +205,9 @@ require_once __DIR__ . '/includes/head.php';
    Reset seguro acotado a la vista de autenticación
    ========================================================================== */
 html,
-body.auth-page {
+html[data-theme],
+body.auth-page,
+html[data-theme] body.auth-page {
     margin: 0;
     padding: 0;
     min-height: 100vh;
@@ -214,8 +268,8 @@ body.auth-page {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: var(--tap);
+    height: var(--tap);
     padding: 0;
     border-radius: 999px;
     border: 1px solid var(--re-toggle-desktop-border);
@@ -320,7 +374,7 @@ body.auth-page {
     justify-content: space-between;
     gap: 16px;
     text-decoration: none;
-    color: #FFFFFF;
+    color: var(--re-pill-ink);
     font-weight: 800;
     letter-spacing: 0.02em;
     text-transform: uppercase;
@@ -549,7 +603,7 @@ body.auth-page {
     outline: none;
     background-color: #FFFFFF;
     border-color: var(--re-cyan);
-    box-shadow: 0 0 0 3px rgba(23, 195, 214, 0.2);
+    box-shadow: 0 0 0 3px rgba(25, 181, 216, 0.2);
 }
 
 .re-toggle-password {
@@ -558,8 +612,8 @@ body.auth-page {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: var(--tap);
+    height: var(--tap);
     padding: 0;
     border: none;
     border-radius: 6px;
@@ -629,14 +683,14 @@ body.auth-page {
     font-weight: 700;
     letter-spacing: 0.01em;
     cursor: pointer;
-    box-shadow: 0 6px 16px rgba(23, 195, 214, 0.28);
+    box-shadow: 0 6px 16px rgba(25, 181, 216, 0.28);
     transition: background-color 0.2s ease, transform 0.18s var(--re-ease), box-shadow 0.2s ease;
 }
 
 .re-btn-submit:hover {
     background-color: var(--re-cyan-hover);
     transform: translateY(-1px);
-    box-shadow: 0 8px 20px rgba(23, 195, 214, 0.36);
+    box-shadow: 0 8px 20px rgba(25, 181, 216, 0.36);
 }
 
 .re-btn-submit:active {
@@ -646,63 +700,6 @@ body.auth-page {
 .re-btn-submit:focus-visible {
     outline: 3px solid var(--re-blue);
     outline-offset: 2px;
-}
-
-/* Separador y Botón de Google */
-.re-divider {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 22px 0 14px;
-    color: var(--re-text-muted);
-    font-size: 0.82rem;
-    font-weight: 500;
-}
-
-.re-divider::before,
-.re-divider::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background-color: var(--re-divider);
-}
-
-.re-btn-google {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    width: 78%;
-    min-height: 44px;
-    margin: 0 auto;
-    padding: 8px 16px;
-    border: 1.5px solid var(--re-google-border);
-    border-radius: 9px;
-    background-color: #FFFFFF;
-    color: var(--re-google-text);
-    font-family: var(--re-font);
-    font-size: 0.94rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s var(--re-ease);
-}
-
-.re-btn-google:hover {
-    background-color: #F8FAFC;
-    border-color: #1F2937;
-    transform: translateY(-1px);
-}
-
-.re-btn-google:focus-visible {
-    outline: 2px solid var(--re-blue);
-    outline-offset: 2px;
-}
-
-.re-btn-google img {
-    width: 18px;
-    height: 18px;
-    object-fit: contain;
-    display: block;
 }
 
 /* Pie del formulario */
@@ -814,8 +811,8 @@ body.auth-page {
         position: absolute;
         top: 14px;
         right: 14px;
-        width: 36px;
-        height: 36px;
+        width: var(--tap);
+        height: var(--tap);
         background-color: var(--re-toggle-mobile-bg);
         border-color: var(--re-toggle-mobile-border);
         color: var(--re-toggle-mobile-color);
@@ -963,17 +960,6 @@ body.auth-page {
         font-size: 1.05rem;
     }
 
-    .re-divider {
-        margin: 22px 0 14px;
-        font-size: 0.82rem;
-    }
-
-    .re-btn-google {
-        width: 100%;
-        min-height: 44px;
-        font-size: 0.9rem;
-    }
-
     .re-bottom-text {
         margin-top: 22px;
         font-size: 0.88rem;
@@ -1053,21 +1039,21 @@ body.auth-page {
     <!-- Fondo vectorial para escritorio (onda azul superior + cinta diagonal turquesa) -->
     <div class="re-bg-desktop" aria-hidden="true">
         <svg viewBox="0 0 1440 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M0,0 H1440 V325 C1190,220 845,235 495,335 C270,398 110,418 0,412 Z" fill="#1377B8"/>
-            <path d="M0,410 C195,470 385,645 520,900 L390,900 C260,675 125,545 0,498 Z" fill="#17C3D6"/>
+            <path d="M0,0 H1440 V325 C1190,220 845,235 495,335 C270,398 110,418 0,412 Z" fill="#1877BE"/>
+            <path d="M0,410 C195,470 385,645 520,900 L390,900 C260,675 125,545 0,498 Z" fill="#19B5D8"/>
         </svg>
     </div>
 
     <!-- Fondos vectoriales para móvil -->
     <div class="re-bg-mobile-wave" aria-hidden="true">
         <svg viewBox="0 0 430 185" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M0,26 Q115,34 245,10 Q355,-8 430,14 L430,148 Q315,92 185,126 Q75,156 0,122 Z" fill="#1377B8"/>
+            <path d="M0,26 Q115,34 245,10 Q355,-8 430,14 L430,148 Q315,92 185,126 Q75,156 0,122 Z" fill="#1877BE"/>
         </svg>
     </div>
 
     <div class="re-bg-mobile-ribbon" aria-hidden="true">
         <svg viewBox="0 0 430 680" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M0,28 C105,215 270,415 430,585 L430,680 L295,680 C185,535 80,415 0,335 Z" fill="#17C3D6"/>
+            <path d="M0,28 C105,215 270,415 430,585 L430,680 L295,680 C185,535 80,415 0,335 Z" fill="#19B5D8"/>
         </svg>
     </div>
 
@@ -1106,7 +1092,7 @@ body.auth-page {
                             <circle cx="11" cy="7.2" r="3.8"/>
                             <path d="M3 20c0-3.8 3.3-6.4 8-6.4 1.5 0 2.9.3 4.1.9a5.5 5.5 0 0 0-.6 5.5H3z"/>
                             <circle cx="20.5" cy="17.5" r="5" fill="#FFFFFF"/>
-                            <path d="M20.5 14.8v5.4M17.8 17.5h5.4" stroke="#F0722A" stroke-width="2.1" stroke-linecap="round"/>
+                            <path d="M20.5 14.8v5.4M17.8 17.5h5.4" stroke="#EC732B" stroke-width="2.1" stroke-linecap="round"/>
                         </svg>
                     </span>
                 </a>
@@ -1210,15 +1196,6 @@ body.auth-page {
                     <button type="submit" class="re-btn-submit">Iniciar Sesión</button>
                 </form>
 
-                <div class="re-divider">
-                    <span>o accede con otra cuenta</span>
-                </div>
-
-                <button type="button" class="re-btn-google">
-                    <img width="18" height="18" src="<?= e(base_url('assets/google.png')) ?>" alt="Google">
-                    Iniciar sesión con Google
-                </button>
-
                 <p class="re-bottom-text">
                     ¿No tienes cuenta? <a href="<?= e(base_url('registro.php')) ?>">Regístrate</a>
                 </p>
@@ -1250,24 +1227,36 @@ function togglePass() {
 
 (function () {
     var toggleBtn = document.getElementById('reThemeToggle');
-    if (!toggleBtn) return;
+    var api = window.__reTheme;
+    if (!api) return;
 
-    function syncButton(theme) {
+    function syncUI(theme) {
         var isDark = theme === 'dark';
+        var shell = document.querySelector('.re-auth-shell');
+        if (shell) shell.setAttribute('data-theme', theme);
+        if (!toggleBtn) return;
         toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
         toggleBtn.setAttribute('aria-label', isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
     }
 
-    syncButton(document.documentElement.getAttribute('data-theme') || 'light');
+    syncUI(api.apply(api.resolve(), false));
 
-    toggleBtn.addEventListener('click', function () {
-        var current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-        var next = current === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        syncButton(next);
-        try {
-            localStorage.setItem('rutas_express_theme', next);
-        } catch (e) {}
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+            var current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            var next = current === 'dark' ? 'light' : 'dark';
+            syncUI(api.apply(next, true));
+        });
+    }
+
+    window.addEventListener('pageshow', function () {
+        syncUI(api.apply(api.resolve(), false));
+    });
+
+    window.addEventListener('storage', function (event) {
+        if (event.key === api.key && (event.newValue === 'dark' || event.newValue === 'light')) {
+            syncUI(api.apply(event.newValue, false));
+        }
     });
 })();
 </script>

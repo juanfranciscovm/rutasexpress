@@ -5,6 +5,19 @@
   const menuOpen = document.querySelector('[data-menu-open]');
   const menuCloseButtons = Array.from(document.querySelectorAll('[data-menu-close]'));
 
+  const focusableIn = (panel) => Array.from(panel.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter((el) => !el.hidden && el.getClientRects().length > 0);
+  let activeOverlay = null;
+  let overlayTrigger = null;
+  document.addEventListener('keydown', (e) => {
+    if (!activeOverlay || e.key !== 'Tab') return;
+    const items = focusableIn(activeOverlay);
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
   const applyTheme = (theme) => {
     const dark = theme === 'dark';
     root.setAttribute('data-theme', theme);
@@ -33,6 +46,14 @@
     mobileMenu.setAttribute('aria-hidden', String(!open));
     menuOpen?.setAttribute('aria-expanded', String(open));
     document.body.classList.toggle('menu-open', open);
+    if (open) {
+      overlayTrigger = document.activeElement;
+      activeOverlay = mobileMenu;
+      mobileMenu.querySelector('.mobile-menu-panel')?.focus();
+    } else if (activeOverlay === mobileMenu) {
+      activeOverlay = null;
+      overlayTrigger?.focus();
+    }
   };
 
   menuOpen?.addEventListener('click', () => setMenu(true));
@@ -53,6 +74,14 @@
     filtersModal.classList.toggle('is-open', open);
     filtersModal.setAttribute('aria-hidden', String(!open));
     document.body.classList.toggle('menu-open', open);
+    if (open) {
+      overlayTrigger = document.activeElement;
+      activeOverlay = filtersModal;
+      focusableIn(filtersModal)[0]?.focus();
+    } else if (activeOverlay === filtersModal) {
+      activeOverlay = null;
+      overlayTrigger?.focus();
+    }
   };
   openFilters.forEach((b) => b.addEventListener('click', () => setFilters(true)));
   closeFilters.forEach((b) => b.addEventListener('click', () => setFilters(false)));
@@ -117,8 +146,9 @@
 
     seatBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        seatBtns.forEach((b) => b.classList.remove('is-selected'));
+        seatBtns.forEach((b) => { b.classList.remove('is-selected'); b.setAttribute('aria-pressed', 'false'); });
         btn.classList.add('is-selected');
+        btn.setAttribute('aria-pressed', 'true');
         selected = btn;
         const seat = btn.dataset.seat || '';
         const cls = btn.dataset.class || 'General';
@@ -138,8 +168,12 @@
 
     seatForm.querySelectorAll('[data-focus-class]').forEach((tab) => {
       tab.addEventListener('click', () => {
-        seatForm.querySelectorAll('[data-focus-class]').forEach((t) => t.classList.remove('is-active'));
+        seatForm.querySelectorAll('[data-focus-class]').forEach((t) => {
+          t.classList.remove('is-active');
+          t.setAttribute('aria-pressed', 'false');
+        });
         tab.classList.add('is-active');
+        tab.setAttribute('aria-pressed', 'true');
         const cls = tab.dataset.focusClass;
         const target = seatBtns.find((b) => b.dataset.class === cls && !b.classList.contains('is-selected'));
         target?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -152,5 +186,36 @@
         if (addBtn) addBtn.disabled = true;
       }
     });
+  }
+
+  document.querySelectorAll('[data-carousel]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const track = document.getElementById(btn.dataset.carouselTarget || '');
+      if (!track) return;
+      const cards = Array.from(track.children);
+      if (cards.length < 2) return;
+      if (btn.dataset.carousel === 'next') track.appendChild(cards[0]);
+      else track.insertBefore(cards[cards.length - 1], cards[0]);
+    });
+  });
+
+  const seatModal = document.getElementById('seat-modal');
+  if (seatModal && seatModal.getAttribute('aria-hidden') !== 'true') {
+    activeOverlay = seatModal;
+    seatModal.querySelector('[data-seat]:not(:disabled)')?.focus();
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      seatModal.classList.remove('is-open');
+      seatModal.setAttribute('aria-hidden', 'true');
+      activeOverlay = null;
+      document.body.classList.remove('menu-open');
+      document.querySelector('[data-open-seats], a[href*="reservar=1"]')?.focus();
+    });
+  } else if (!activeOverlay) {
+    const dialog = document.querySelector('[role="dialog"][aria-modal="true"]:not([aria-hidden="true"])');
+    if (dialog) {
+      activeOverlay = dialog;
+      dialog.querySelector('a, button, input')?.focus();
+    }
   }
 })();
