@@ -77,9 +77,10 @@ export function openReservaDetailModal(reserva, onStateChanged) {
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <select id="modalReservaEstado" class="select-field" style="flex:1; min-width:180px;">
             <option value="confirmada" ${reserva.estado === 'confirmada' ? 'selected' : ''}>Confirmada</option>
+            <option value="pendiente_pago" ${reserva.estado === 'pendiente_pago' || reserva.estado === 'pendiente' ? 'selected' : ''}>Pendiente de pago</option>
             <option value="abordada" ${reserva.estado === 'abordada' ? 'selected' : ''}>Abordada</option>
-            <option value="pendiente" ${reserva.estado === 'pendiente' ? 'selected' : ''}>Pendiente</option>
             <option value="cancelada" ${reserva.estado === 'cancelada' ? 'selected' : ''}>Cancelada</option>
+            <option value="expirada" ${reserva.estado === 'expirada' ? 'selected' : ''}>Expirada</option>
           </select>
           <button type="button" id="btnGuardarEstadoReserva" class="btn btn-brand">Guardar estado</button>
         </div>

@@ -24,6 +24,16 @@ $accountLabel = $user ? 'Mi cuenta' : 'Iniciar sesión';
     </nav>
 
     <div class="nav-actions nav-actions-desktop">
+      <?php /* BOTÓN PRUEBA: visible siempre — restringir a has_role('jefe','vendedor') cuando BD esté lista */ ?>
+      <?php /* Para producción: cambiar la condición de true a: has_role('jefe', 'vendedor') */ ?>
+      <?php if (true): ?>
+      <a class="icon-btn" href="<?= e(base_url('admin/index.php')) ?>"
+         aria-label="Panel Administrativo (prueba)"
+         title="Panel Administrativo"
+         style="color: var(--color-primary, #e63946);">
+        <span class="material-symbols-rounded" aria-hidden="true">admin_panel_settings</span>
+      </a>
+      <?php endif; ?>
       <a class="icon-btn" href="<?= e($accountHref) ?>" aria-label="<?= e($accountLabel) ?>" title="<?= e($accountLabel) ?>">
         <span class="material-symbols-rounded" aria-hidden="true">account_circle</span>
       </a>

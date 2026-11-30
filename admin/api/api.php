@@ -18,63 +18,78 @@ header('Content-Type: application/json; charset=utf-8');
  * Ajusta aquí cuando la BD y login.php estén completamente integrados.
  */
 $ADMIN_API_CONFIG = [
-    // Cambiar a true cuando login.php ya redirija sesiones de id_rol = 2 hacia admin/
+    // Cambiar a true cuando se exija sesión iniciada en producción
     'require_admin_session' => false,
 
-    // Rol requerido según tabla ROLES (1 = user/pasajero, 2 = admin)
-    'admin_role_id' => 2,
+    // Roles reales según database/rutas_express.sql y config/auth.php:
+    // 1 = cliente, 2 = vendedor, 3 = jefe (administrador)
+    'admin_role_id'   => 3,
+    'allowed_roles'   => [2, 3],
 
     // Meta operativa de ocupación de flota (%) y cargo por cancelación (%)
     'default_occupancy_goal' => 85,
-    'default_cancel_fee_pct' => 0.15,
+    'default_cancel_fee_pct' => 0.10,
 
-    // Nombres de tablas esperados según el Modelo Entidad-Relación
-    // (El resolver detecta automáticamente mayúsculas/minúsculas en MySQL)
+    // Nombres de tablas esperados según database/rutas_express.sql y Modelo E-R
     'tables' => [
-        'roles'               => ['ROLES', 'roles'],
-        'usuarios'            => ['USUARIOS', 'usuarios'],
-        'tipos_de_documentos' => ['TIPOS_DE_DOCUMENTOS', 'tipos_de_documentos'],
-        'pasajero'            => ['PASAJERO', 'pasajero', 'pasajeros'],
-        'servicio'            => ['SERVICIO', 'servicio', 'servicios'],
-        'reserva_servicios'   => ['RESERVA_SERVICIOS', 'reserva_servicios'],
-        'tipos_metodos_pago'  => ['TIPOS_METODOS_PAGO', 'tipos_metodos_pago'],
-        'metodos_pago'        => ['METODOS_PAGO', 'metodos_pago'],
-        'pagos'               => ['PAGOS', 'pagos'],
-        'reservas'            => ['RESERVAS', 'reservas'],
-        'cancelaciones'       => ['CANCELACIONES', 'cancelaciones', 'CACELACIÓNES'],
-        'equipajes'           => ['EQUIPAJES', 'equipajes'],
-        'propietarios_buses'  => ['PROPIETARIOS_BUSES', 'propietarios_buses', 'PROPETIARIOS_BUSES'],
-        'modelos_autobuses'   => ['MODELOS_AUTOBUSES', 'modelos_autobuses'],
-        'autobuses'           => ['AUTOBUSES', 'autobuses'],
-        'rutas'               => ['RUTAS', 'rutas'],
-        'viajes'              => ['VIAJES', 'viajes'],
-        'clases_asientos'     => ['CLASES_ASIENTOS', 'clases_asientos'],
-        'asientos'            => ['ASIENTOS', 'asientos'],
+        'roles'               => ['roles', 'ROLES'],
+        'usuarios'            => ['usuarios', 'USUARIOS'],
+        'tipos_de_documentos' => ['tipos_documentos', 'TIPOS_DOCUMENTOS', 'TIPOS_DE_DOCUMENTOS', 'tipos_de_documentos'],
+        'pasajero'            => ['pasajero', 'PASAJERO', 'pasajeros'],
+        'servicio'            => ['servicio', 'SERVICIO', 'servicios'],
+        'reserva_servicios'   => ['reserva_servicios', 'RESERVA_SERVICIOS'],
+        'tipos_metodos_pago'  => ['tipos_metodos_pago', 'TIPOS_METODOS_PAGO'],
+        'metodos_pago'        => ['metodos_pago', 'METODOS_PAGO'],
+        'pagos'               => ['pagos', 'PAGOS'],
+        'reservas'            => ['reservas', 'RESERVAS'],
+        'cancelaciones'       => ['cancelaciones', 'CANCELACIONES', 'CACELACIÓNES'],
+        'equipajes'           => ['equipajes', 'EQUIPAJES'],
+        'propietarios_buses'  => ['propietarios_buses', 'PROPIETARIOS_BUSES', 'PROPETIARIOS_BUSES'],
+        'modelos_autobuses'   => ['modelos_autobuses', 'MODELOS_AUTOBUSES'],
+        'autobuses'           => ['autobuses', 'AUTOBUSES'],
+        'rutas'               => ['rutas', 'RUTAS'],
+        'viajes'              => ['viajes', 'VIAJES'],
+        'clases_asientos'     => ['clases_asientos', 'CLASES_ASIENTOS'],
+        'asientos'            => ['asientos', 'ASIENTOS'],
     ],
 ];
 
-// Buffer para capturar un eventual die() de puente.php si el contenedor DB aún no está arriba
-$dbBridgeLoaded = false;
-ob_start();
-register_shutdown_function(function () use (&$dbBridgeLoaded) {
-    if (!$dbBridgeLoaded) {
-        $raw = trim((string) ob_get_clean());
-        if (!headers_sent()) {
-            http_response_code(503);
-            header('Content-Type: application/json; charset=utf-8');
-        }
-        echo json_encode([
-            'ok'           => false,
-            'connected'    => false,
-            'schema_ready' => false,
-            'error'        => $raw !== '' ? $raw : 'Base de datos no disponible en este entorno.',
-        ], JSON_UNESCAPED_UNICODE);
-    }
-});
+$puenteCandidates = [
+    __DIR__ . '/../../config/puente.php',    // admin/api/ → ../../config/puente.php (ubicación actual)
+    __DIR__ . '/../../../config/puente.php', // fallback por si se anida de nuevo
+];
 
-require_once __DIR__ . '/../../config/puente.php';
-$dbBridgeLoaded = true;
-ob_end_clean();
+$puenteFile = null;
+foreach ($puenteCandidates as $candidate) {
+    if (is_file($candidate)) {
+        $puenteFile = $candidate;
+        break;
+    }
+}
+
+if ($puenteFile === null) {
+    http_response_code(503);
+    echo json_encode([
+        'ok'           => false,
+        'connected'    => false,
+        'schema_ready' => false,
+        'error'        => 'No se encontró config/puente.php en el proyecto.',
+    ], JSON_UNESCAPED_UNICODE);
+    exit();
+}
+
+try {
+    require_once $puenteFile;
+} catch (Throwable $e) {
+    http_response_code(503);
+    echo json_encode([
+        'ok'           => false,
+        'connected'    => false,
+        'schema_ready' => false,
+        'error'        => $e->getMessage(),
+    ], JSON_UNESCAPED_UNICODE);
+    exit();
+}
 
 if (!isset($pdo) || !($pdo instanceof PDO)) {
     http_response_code(503);
@@ -470,14 +485,22 @@ try {
                 $ingSer = [0];
             }
 
-            $countsEstado = ['confirmada' => 0, 'abordada' => 0, 'pendiente' => 0, 'cancelada' => 0];
+            $countsEstado = ['confirmada' => 0, 'pendiente' => 0, 'cancelada' => 0, 'expirada' => 0];
             $rutaCounter  = [];
             $ejecutivos   = 0;
 
             foreach ($dataset as $r) {
-                if (isset($countsEstado[$r['estado']])) {
-                    $countsEstado[$r['estado']]++;
+                $est = (string) ($r['estado'] ?? '');
+                if ($est === 'confirmada' || $est === 'abordada') {
+                    $countsEstado['confirmada']++;
+                } elseif ($est === 'pendiente_pago' || $est === 'pendiente') {
+                    $countsEstado['pendiente']++;
+                } elseif ($est === 'expirada') {
+                    $countsEstado['expirada']++;
+                } elseif ($est === 'cancelada') {
+                    $countsEstado['cancelada']++;
                 }
+
                 $orig = explode(' ', $r['viaje']['ruta']['origen'] ?? 'Ruta')[0];
                 $dest = explode(' ', $r['viaje']['ruta']['destino'] ?? 'Destino')[0];
                 $key  = "{$orig} → {$dest}";
@@ -490,10 +513,10 @@ try {
             }
 
             $distribucionEstados = [
-                ['key' => 'confirmada', 'label' => 'Confirmadas', 'count' => $countsEstado['confirmada'], 'color' => '#1D7EBD'],
-                ['key' => 'abordada',   'label' => 'Abordadas',   'count' => $countsEstado['abordada'],   'color' => '#1EC3D8'],
-                ['key' => 'pendiente',  'label' => 'Pendientes',  'count' => $countsEstado['pendiente'],  'color' => '#F17532'],
-                ['key' => 'cancelada',  'label' => 'Canceladas',  'count' => $countsEstado['cancelada'],  'color' => '#22252A'],
+                ['key' => 'confirmada', 'label' => 'Confirmadas',    'count' => $countsEstado['confirmada'], 'color' => '#1D7EBD'],
+                ['key' => 'pendiente',  'label' => 'Pendiente pago', 'count' => $countsEstado['pendiente'],  'color' => '#F17532'],
+                ['key' => 'expirada',   'label' => 'Expiradas',      'count' => $countsEstado['expirada'],   'color' => '#1EC3D8'],
+                ['key' => 'cancelada',  'label' => 'Canceladas',     'count' => $countsEstado['cancelada'],  'color' => '#22252A'],
             ];
 
             $palette = ['#1D7EBD', '#1EC3D8', '#F17532', '#22252A'];
@@ -768,23 +791,34 @@ try {
                 }
 
                 $pdo->beginTransaction();
-                $stmt = $pdo->prepare("UPDATE " . safeTable($T, 'reservas') . " SET estado = ? WHERE id_reserva = ?");
-                $stmt->execute([$estado, $idReserva]);
-
-                if ($estado === 'cancelada') {
-                    $chk = $pdo->prepare("SELECT COUNT(*) FROM " . safeTable($T, 'cancelaciones') . " WHERE id_reserva = ?");
-                    $chk->execute([$idReserva]);
-                    if ((int) $chk->fetchColumn() === 0) {
-                        $pr = $pdo->prepare("SELECT precio_cobrado FROM " . safeTable($T, 'reservas') . " WHERE id_reserva = ?");
-                        $pr->execute([$idReserva]);
-                        $monto = (float) $pr->fetchColumn();
-                        $fee   = round($monto * (float) $ADMIN_API_CONFIG['default_cancel_fee_pct'], 2);
-                        $remb  = round($monto - $fee, 2);
-                        $ins   = $pdo->prepare("INSERT INTO " . safeTable($T, 'cancelaciones') . " (fecha_cancelacion, fee_cobrado, monto_reembolsado, id_reserva) VALUES (NOW(), ?, ?, ?)");
-                        $ins->execute([$fee, $remb, $idReserva]);
+                try {
+                    if ($estado === 'cancelada') {
+                        $chk = $pdo->prepare("SELECT COUNT(*) FROM " . safeTable($T, 'cancelaciones') . " WHERE id_reserva = ?");
+                        $chk->execute([$idReserva]);
+                        if ((int) $chk->fetchColumn() === 0) {
+                            $pr = $pdo->prepare("SELECT precio_cobrado FROM " . safeTable($T, 'reservas') . " WHERE id_reserva = ?");
+                            $pr->execute([$idReserva]);
+                            $monto = (float) $pr->fetchColumn();
+                            $fee   = round($monto * (float) $ADMIN_API_CONFIG['default_cancel_fee_pct'], 2);
+                            $remb  = round($monto - $fee, 2);
+                            $ins   = $pdo->prepare("INSERT INTO " . safeTable($T, 'cancelaciones') . " (fecha_cancelacion, fee_cobrado, monto_reembolsado, id_reserva) VALUES (NOW(), ?, ?, ?)");
+                            $ins->execute([$fee, $remb, $idReserva]);
+                        }
+                        $stmt = $pdo->prepare("UPDATE " . safeTable($T, 'reservas') . " SET estado = 'cancelada' WHERE id_reserva = ?");
+                        $stmt->execute([$idReserva]);
+                    } else {
+                        $mapped = $estado === 'pendiente' ? 'pendiente_pago' : $estado;
+                        $stmt = $pdo->prepare("UPDATE " . safeTable($T, 'reservas') . " SET estado = ? WHERE id_reserva = ?");
+                        $stmt->execute([$mapped, $idReserva]);
+                        $estado = $mapped;
                     }
+                    $pdo->commit();
+                } catch (PDOException $ex) {
+                    if ($pdo->inTransaction()) {
+                        $pdo->rollBack();
+                    }
+                    jsonResponse(['ok' => false, 'error' => $ex->getMessage()], 400);
                 }
-                $pdo->commit();
                 jsonResponse(['ok' => true, 'id_reserva' => $idReserva, 'estado' => $estado]);
             }
 
@@ -993,22 +1027,22 @@ try {
                 $stmt->execute([$sessionAdmin['id_usuario']]);
                 $admin = $stmt->fetch(PDO::FETCH_ASSOC);
             } else {
-                $stmt = $pdo->prepare("SELECT id_usuario, username, email, id_rol FROM " . safeTable($T, 'usuarios') . " WHERE id_rol = ? ORDER BY id_usuario ASC LIMIT 1");
-                $stmt->execute([(int) $ADMIN_API_CONFIG['admin_role_id']]);
-                $admin = $stmt->fetch(PDO::FETCH_ASSOC);
+                $stmt = $pdo->query("SELECT id_usuario, username, email, id_rol FROM " . safeTable($T, 'usuarios') . " WHERE id_rol IN (3, 2) ORDER BY id_rol DESC, id_usuario ASC LIMIT 1");
+                $admin = $stmt ? $stmt->fetch(PDO::FETCH_ASSOC) : null;
             }
 
             if (!$admin) {
-                $admin = ['id_usuario' => 0, 'username' => 'admin', 'email' => 'admin@rutasexpress.com', 'id_rol' => 2];
+                $admin = ['id_usuario' => 0, 'username' => 'admin_jefe', 'email' => 'admin@rutasexpress.com', 'id_rol' => 3];
             }
 
+            $rolId = (int) $admin['id_rol'];
             jsonResponse([
                 'ok'        => true,
                 'id_usuario'=> (int) $admin['id_usuario'],
                 'username'  => (string) $admin['username'],
                 'email'     => (string) $admin['email'],
-                'id_rol'    => (int) $admin['id_rol'],
-                'rolNombre' => 'Administrador',
+                'id_rol'    => $rolId,
+                'rolNombre' => $rolId === 3 ? 'Jefe (Admin)' : ($rolId === 2 ? 'Vendedor' : 'Cliente'),
                 'entorno'   => 'Conectado a MySQL (rutas_express_bdd)',
             ]);
         }

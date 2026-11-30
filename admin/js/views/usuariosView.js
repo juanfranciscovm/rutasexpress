@@ -21,8 +21,9 @@ function openUsuarioModal(usuario, onDone) {
         <div class="form-field">
           <label for="uRol">Rol del sistema</label>
           <select id="uRol" name="id_rol">
-            <option value="1" ${Number(usuario.id_rol) === 1 ? 'selected' : ''}>Pasajero / Usuario</option>
-            <option value="2" ${Number(usuario.id_rol) === 2 ? 'selected' : ''}>Administrador</option>
+            <option value="1" ${Number(usuario.id_rol) === 1 ? 'selected' : ''}>Cliente / Pasajero</option>
+            <option value="2" ${Number(usuario.id_rol) === 2 ? 'selected' : ''}>Vendedor / Taquilla</option>
+            <option value="3" ${Number(usuario.id_rol) === 3 ? 'selected' : ''}>Jefe / Administrador</option>
           </select>
         </div>
         <div class="form-field">
@@ -138,8 +139,8 @@ export async function renderUsuariosView(container, { state }) {
       </div>
       <div class="kpi-mini-card">
         <div>
-          <div class="kpi-mini-label">Administradores</div>
-          <div class="kpi-mini-value">${usuarios.filter((u) => Number(u.id_rol) === 2).length}</div>
+          <div class="kpi-mini-label">Jefes / Vendedores</div>
+          <div class="kpi-mini-value">${usuarios.filter((u) => Number(u.id_rol) >= 2).length}</div>
         </div>
         <span class="kpi-mini-icon is-dark"><span class="material-symbols-rounded" aria-hidden="true">admin_panel_settings</span></span>
       </div>
@@ -286,7 +287,7 @@ export async function renderUsuariosView(container, { state }) {
             <td class="num-tabular">#${u.id_usuario}</td>
             <td class="cell-primary">${escapeHtml(u.username)}</td>
             <td>${escapeHtml(u.email)}</td>
-            <td>${renderBadge(Number(u.id_rol) === 2 ? 'admin' : 'user', u.rolNombre)}</td>
+            <td>${renderBadge(u.rolNombre || (Number(u.id_rol) === 3 ? 'jefe' : Number(u.id_rol) === 2 ? 'vendedor' : 'cliente'), u.rolNombre)}</td>
             <td class="num-tabular">${Number(u.totalReservas || 0)}</td>
             <td>
               <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.74rem;" data-edit-usuario="${u.id_usuario}" aria-label="Editar ${escapeHtml(u.username)}">

@@ -15,15 +15,16 @@ function offsetDateISO(daysOffset, hours = 9, minutes = 0) {
 
 export const INITIAL_DB = {
   roles: [
-    { id_rol: 1, rol: 'user' },
-    { id_rol: 2, rol: 'admin' },
+    { id_rol: 1, rol: 'cliente' },
+    { id_rol: 2, rol: 'vendedor' },
+    { id_rol: 3, rol: 'jefe' },
   ],
 
   usuarios: [
     { id_usuario: 1, username: 'Grisangely Maria', email: 'gatitapeligrosagris13@gmail.com', id_rol: 1 },
     { id_usuario: 2, username: 'Julian Carneiro', email: 'juliancarneiro@gmail.com', id_rol: 1 },
-    { id_usuario: 3, username: 'encava_admin', email: 'encava_admin@gmail.com', id_rol: 2 },
-    { id_usuario: 4, username: 'Valeria Mendoza', email: 'valeria.mendoza@correo.com', id_rol: 1 },
+    { id_usuario: 3, username: 'encava_admin', email: 'encava_admin@gmail.com', id_rol: 3 },
+    { id_usuario: 4, username: 'Valeria Mendoza', email: 'valeria.mendoza@correo.com', id_rol: 2 },
     { id_usuario: 5, username: 'Carlos Quintero', email: 'cquintero@correo.com', id_rol: 1 },
     { id_usuario: 6, username: 'Mariana Rojas', email: 'mariana.rojas@correo.com', id_rol: 1 },
   ],

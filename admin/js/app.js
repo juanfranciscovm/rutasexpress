@@ -147,29 +147,20 @@ async function hydrateShellMetadata() {
 
 function handleLogoutPreview() {
   openModal({
-    title: 'Cerrar sesión del Panel',
+    title: 'Salir o Cerrar Sesión',
     bodyHtml: `
       <p style="color:var(--re-text-body); margin-bottom:10px;">
-        El panel administrativo está encapsulado en <code>rutasexpress/admin/</code> para no generar conflictos al hacer <code>git pull</code>.
+        El Panel Administrativo está conectado al proyecto principal de <strong>Rutas Express</strong>.
       </p>
       <p style="font-size:0.8rem; color:var(--re-text-muted);">
-        Al activar <code>require_admin_session =&gt; true</code> en <code>admin/api/api.php</code> y conectar <code>login.php</code>, este botón cerrará la sesión PHP y redirigirá a <code>../login.php</code>.
+        Puedes volver a la página principal (<code>index.php</code>) para seguir probando o cerrar la sesión activa en <code>logout.php</code>.
       </p>
     `,
     footerHtml: `
-      <button type="button" class="btn btn-secondary" data-modal-close>Seguir trabajando</button>
-      <button type="button" id="btnConfirmPreviewLogout" class="btn btn-primary">Reiniciar vista local</button>
+      <button type="button" class="btn btn-secondary" data-modal-close>Seguir aquí</button>
+      <a href="../index.php" class="btn btn-secondary" style="text-decoration:none;">Volver al sitio</a>
+      <a href="../logout.php" class="btn btn-primary" style="text-decoration:none;">Cerrar sesión</a>
     `,
-    onMount: ({ close }) => {
-      document.getElementById('btnConfirmPreviewLogout')?.addEventListener('click', () => {
-        close();
-        appState.globalQuery = '';
-        const search = document.getElementById('globalSearchInput');
-        if (search) search.value = '';
-        navigateTo('dashboard');
-        showToast('Vista del Dashboard reiniciada.', 'info');
-      });
-    },
   });
 }
 

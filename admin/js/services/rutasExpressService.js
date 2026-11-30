@@ -552,10 +552,10 @@ export const rutasExpressService = {
       return requestApi('perfil');
     }
 
-    const admin = db.usuarios.find((u) => u.id_rol === 2) || db.usuarios[0];
+    const admin = db.usuarios.find((u) => u.id_rol === 3) || db.usuarios.find((u) => u.id_rol === 2) || db.usuarios[0];
     return {
       ...admin,
-      rolNombre: 'Administrador',
+      rolNombre: admin.id_rol === 3 ? 'Jefe (Admin)' : 'Administrador',
       entorno: 'Vista Previa Local (Listo para MySQL rutas_express_bdd)',
     };
   },

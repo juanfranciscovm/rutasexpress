@@ -24,7 +24,14 @@ require_once __DIR__ . '/includes/header.php';
         <p class="eyebrow">Viajes de larga distancia</p>
         <h1>Tu próximo destino comienza con Rutas Express</h1>
         <p>Compra y reserva pasajes nacionales e internacionales con la comodidad de nuestra flota Marcopolo G8 Paradiso 1800 DD. <strong>Es posma de larga distancia.</strong></p>
-        <a class="btn btn-primary" href="<?= e(base_url('rutas.php')) ?>">Ver rutas</a>
+        <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center;">
+          <a class="btn btn-primary" href="<?= e(base_url('rutas.php')) ?>">Ver rutas</a>
+          <?php /* BOTÓN TEMPORAL DE PRUEBA (quitar en producción): acceso directo al Panel Administrativo */ ?>
+          <a class="btn btn-ghost btn-sm" href="<?= e(base_url('admin/index.php')) ?>" title="Acceso temporal de prueba al Panel Administrativo">
+            <span class="material-symbols-rounded" aria-hidden="true" style="font-size:18px;">admin_panel_settings</span>
+            Panel Admin (Prueba)
+          </a>
+        </div>
       </div>
       <div class="hero-visual" aria-hidden="true">
         <img src="<?= e(base_url('assets/bus.png')) ?>" alt="Autobús Marcopolo G8 de Rutas Express" width="1024" height="512" loading="eager">
