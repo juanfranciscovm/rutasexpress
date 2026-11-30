@@ -1,19 +1,9 @@
 <footer class="site-footer">
   <div class="container">
-<<<<<<< HEAD
-    <div class="footer-brand">
-      <a class="brand footer-brand-link" href="<?= e(base_url('index.php')) ?>" aria-label="Rutas Express, ir al inicio">
-        <img src="<?= e(base_url('assets/LOGO COLOR RUTASEXPRESS.png')) ?>" alt="" class="brand-mark" width="44" height="44">
-        <span class="brand-wordmark" aria-hidden="true"><span class="brand-rutas">RUTAS</span><span class="brand-express">EXPRESS</span></span>
-      </a>
-      <p class="footer-slogan">Es posma de larga distancia</p>
-    </div>
-=======
     <div class="footer-grid footer-grid-4">
       <div class="footer-col footer-bus-col">
         <img src="<?= e(base_url('assets/img/footer-bus-recorte.png')) ?>" alt="Autobús Rutas Express" class="footer-bus-img" loading="lazy">
       </div>
->>>>>>> 673f337 (Enhance UI and UX with updated styles, new images, and improved footer/header structure)
 
       <section class="footer-col">
         <h3 class="footer-title">Contacto</h3>
@@ -74,14 +64,6 @@
     </div>
 
     <div class="footer-bottom">
-<<<<<<< HEAD
-      <label class="lang-select" for="site-lang">Idioma
-        <select id="site-lang">
-          <option value="es" selected>Español</option>
-          <option value="en" disabled>English</option>
-        </select>
-      </label>
-=======
       <div class="footer-bottom-brand">
         <a class="footer-brand-link" href="<?= e(base_url('index.php')) ?>" aria-label="Rutas Express inicio">
           <img src="<?= e(base_url('assets/img/logo-rutas-express-blanco.png')) ?>" alt="Rutas Express" class="footer-white-logo" height="32">
@@ -93,7 +75,6 @@
           </select>
         </label>
       </div>
->>>>>>> 673f337 (Enhance UI and UX with updated styles, new images, and improved footer/header structure)
       <p>© Rutas Express 2026. Todos los derechos reservados.</p>
     </div>
   </div>

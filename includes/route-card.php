@@ -17,14 +17,9 @@ $duracionSub = isset($duracionParts[1]) ? trim($duracionParts[1]) : $tipo;
     <img src="<?= e(base_url('assets/img/bus-ruta-popular.png')) ?>" alt="Autobús Rutas Express <?= e($origen) ?> - <?= e($destino) ?>" loading="lazy">
   </div>
   <div class="route-card-body">
-<<<<<<< HEAD
-    <h3 class="route-card-title"><?= e($origen) ?> <span class="sr-only">hacia</span><span aria-hidden="true">→</span> <?= e($destino) ?></h3>
-    <p class="route-card-meta"><?= e($tipo) ?> · <?= e($duracion) ?></p>
-=======
     <h3 class="route-card-title"><?= e($origen) ?> – <?= e($destino) ?></h3>
     <span class="route-duration-pill"><?= e($duracionBadge) ?></span>
     <p class="route-card-meta"><?= e($duracionSub) ?></p>
->>>>>>> 673f337 (Enhance UI and UX with updated styles, new images, and improved footer/header structure)
     <p class="route-card-price">$<?= e(number_format($precio, 2)) ?> <span>USD total</span></p>
   </div>
   <a class="btn btn-primary route-card-btn" href="<?= e(base_url('ruta-detalle.php?id=' . urlencode($id))) ?>">Reservar</a>
