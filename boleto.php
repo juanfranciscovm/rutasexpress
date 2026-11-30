@@ -32,16 +32,21 @@ $orderMeta = [
     'unidad'       => 'Marcopolo G8 1800 DD',
 ];
 
+$estadoPago = 'por_pagar';
+$fiscalInvoicePayload = null;
+
 // 1) Consulta real en MySQL por codigo_orden o codigo_reserva (funciona sin sesión al escanear QR)
 if ($codigo !== '') {
     try {
         require __DIR__ . '/config/puente.php';
         if (isset($pdo) && $pdo instanceof PDO) {
             $stmt = $pdo->prepare(
-                "SELECT ra.*, r.origen, r.destino, r.duracion_estimada, u.username AS usuario_nombre
+                "SELECT ra.*, r.origen, r.destino, r.duracion_estimada, u.username AS usuario_nombre,
+                        o.estado_pago AS orden_estado_pago, o.fecha_viaje
                  FROM reservas_asientos ra
                  LEFT JOIN rutas r ON r.id_ruta = ra.ruta_id
                  LEFT JOIN usuarios u ON u.id_usuario = ra.usuario_id
+                 LEFT JOIN ordenes_reserva o ON o.codigo_orden = ra.codigo_orden
                  WHERE (ra.codigo_orden = ? OR ra.codigo_reserva = ?) AND ra.estado = 'confirmada'
                  ORDER BY ra.numero_asiento ASC"
             );
@@ -51,6 +56,7 @@ if ($codigo !== '') {
             if ($rows) {
                 $firstRow = $rows[0];
                 $orderMeta['codigo_orden'] = (string) ($firstRow['codigo_orden'] ?: $codigo);
+                $estadoPago = (string) ($firstRow['orden_estado_pago'] ?: $firstRow['estado_pago'] ?: 'por_pagar');
                 if (!empty($firstRow['usuario_nombre'])) {
                     $orderMeta['pasajero'] = (string) $firstRow['usuario_nombre'];
                 }
@@ -87,6 +93,68 @@ if ($codigo !== '') {
                         'precio'           => (float) $row['precio_total'],
                         'qr_url'           => $appOrigin . base_url('boleto.php?codigo=' . urlencode($orderMeta['codigo_orden']) . '&asiento=' . urlencode($seatNum)),
                     ];
+                }
+
+                // Cargar Factura Fiscal si la orden está PAGADA
+                if ($estadoPago === 'pagada') {
+                    $fStmt = $pdo->prepare(
+                        "SELECT f.*, p.metodo, p.referencia, p.ultimos_4, p.marca_tarjeta
+                         FROM facturas_fiscales f
+                         LEFT JOIN pagos_ordenes p ON p.id = f.pago_id
+                         WHERE f.codigo_orden = ?
+                         LIMIT 1"
+                    );
+                    $fStmt->execute([$orderMeta['codigo_orden']]);
+                    $fRow = $fStmt->fetch(PDO::FETCH_ASSOC);
+                    if ($fRow) {
+                        $metodoLbl = ($fRow['metodo'] ?? '') === 'paypal'
+                            ? 'PayPal'
+                            : (($fRow['marca_tarjeta'] ?: 'Tarjeta') . ' **** ' . ($fRow['ultimos_4'] ?: '0000'));
+
+                        $fItems = [];
+                        foreach ($rows as $row) {
+                            $rid = (int) $row['ruta_id'];
+                            $ref = $routesCatalog[$rid] ?? $routesCatalog[2];
+                            $orig = (string) ($row['origen'] ?: $ref['origen']);
+                            $dest = (string) ($row['destino'] ?: $ref['destino']);
+                            $fItems[] = [
+                                'descripcion'     => "{$orig} → {$dest} · Asiento {$row['numero_asiento']} ({$row['clase']} · Piso {$row['piso']})",
+                                'fecha_viaje'     => !empty($row['fecha_viaje']) ? date('d/m/Y', strtotime((string) $row['fecha_viaje'])) : date('d/m/Y', strtotime('+3 days')),
+                                'unidad'          => $orderMeta['unidad'],
+                                'cantidad'        => 1,
+                                'precio_unitario' => (float) $row['precio_total'],
+                                'subtotal'        => (float) $row['precio_total'],
+                            ];
+                        }
+
+                        $fiscalInvoicePayload = [
+                            'empresa' => [
+                                'razon_social' => 'Rutas Express, C.A.',
+                                'rif'          => 'J-50128493-7',
+                                'domicilio'    => 'Av. Municipal, Terminal de Pasajeros, Puerto La Cruz, Edo. Anzoátegui',
+                                'telefono'     => '+58 281-555-0190',
+                                'correo'       => 'facturacion@rutasexpress.com.ve',
+                                'logo_url'     => base_url('assets/LOGO COMPLETO A COLOR.png'),
+                            ],
+                            'factura' => [
+                                'numero_factura' => (string) $fRow['numero_factura'],
+                                'numero_control' => (string) $fRow['numero_control'],
+                                'codigo_orden'   => (string) $fRow['codigo_orden'],
+                                'fecha_emision'  => date('d/m/Y h:i A', strtotime((string) $fRow['fecha_emision'])),
+                                'nombre_cliente' => (string) $fRow['nombre_cliente'],
+                                'cedula_rif'     => (string) $fRow['cedula_rif'],
+                                'correo_cliente' => (string) $fRow['correo_cliente'],
+                                'telefono'       => (string) ($fRow['telefono_cliente'] ?? ''),
+                                'subtotal'       => (float) $fRow['subtotal'],
+                                'exento'         => (float) $fRow['exento'],
+                                'iva'            => (float) $fRow['iva'],
+                                'total'          => (float) $fRow['total'],
+                                'metodo_pago'    => $metodoLbl,
+                                'referencia'     => (string) ($fRow['referencia'] ?? ''),
+                            ],
+                            'items' => $fItems,
+                        ];
+                    }
                 }
             }
         }
@@ -176,7 +244,7 @@ $pageTitle = 'Tu Boleto Digital (' . $orderMeta['codigo_orden'] . ') | Rutas Exp
 $pageDescription = 'Boleto digital de abordaje Rutas Express con código QR y pase en PDF.';
 $bodyClass = 'page-boleto';
 $playAnim = isset($_GET['anim']) && $_GET['anim'] === '1';
-$extraCss = ['assets/css/pages/boleto.css'];
+$extraCss = ['assets/css/pages/boleto.css', 'assets/css/factura-fiscal.css'];
 if ($playAnim) {
     $extraCss[] = 'assets/css/post-compra.css';
 }
@@ -346,6 +414,111 @@ require_once __DIR__ . '/includes/header.php';
         </div>
       </article>
     </section>
+
+    <?php if ($estadoPago === 'pagada' && $fiscalInvoicePayload !== null): ?>
+      <?php
+        $emp = $fiscalInvoicePayload['empresa'];
+        $fac = $fiscalInvoicePayload['factura'];
+        $fItems = $fiscalInvoicePayload['items'];
+      ?>
+      <!-- Factura Fiscal integrada directamente debajo del boleto -->
+      <section class="fi-inline-section" id="re-factura-inline" aria-labelledby="fi-inline-heading">
+        <div class="fi-inline-head">
+          <h2 id="fi-inline-heading">Factura Fiscal</h2>
+          <p>Comprobante fiscal electrónico emitido por Rutas Express, C.A.</p>
+        </div>
+
+        <div class="fi-printer-wrap">
+          <div class="fi-printer-slot">
+            <div class="fi-printer-status">
+              <span class="fi-printer-led" data-fi-led aria-hidden="true"></span>
+              <span data-fi-status>Imprimiendo factura fiscal...</span>
+            </div>
+          </div>
+
+          <div class="fi-paper-chute">
+            <article class="fi-paper-sheet">
+              <div class="fi-head">
+                <img class="fi-logo" src="<?= e($emp['logo_url']) ?>" alt="Rutas Express">
+                <h3 class="fi-company-name"><?= e($emp['razon_social']) ?></h3>
+                <p class="fi-company-meta">
+                  RIF: <strong><?= e($emp['rif']) ?></strong> · Tel: <?= e($emp['telefono']) ?><br>
+                  <?= e($emp['domicilio']) ?><br>
+                  <?= e($emp['correo']) ?>
+                </p>
+                <span class="fi-doc-title">FACTURA FISCAL</span>
+              </div>
+
+              <div class="fi-grid-2">
+                <div><span>N° Factura:</span><br><strong><?= e($fac['numero_factura']) ?></strong></div>
+                <div><span>N° Control:</span><br><strong><?= e($fac['numero_control']) ?></strong></div>
+                <div><span>Fecha Emisión:</span><br><strong><?= e($fac['fecha_emision']) ?></strong></div>
+                <div><span>Reserva:</span><br><strong><?= e($fac['codigo_orden']) ?></strong></div>
+              </div>
+
+              <p class="fi-section-lbl">Datos del Comprador</p>
+              <div class="fi-buyer-box">
+                <div><strong>Nombre / Razón Social:</strong> <?= e($fac['nombre_cliente']) ?></div>
+                <div><strong>Cédula / RIF:</strong> <?= e($fac['cedula_rif']) ?></div>
+                <div><strong>Correo:</strong> <?= e($fac['correo_cliente']) ?><?php if ($fac['telefono'] !== ''): ?> · <strong>Tel:</strong> <?= e($fac['telefono']) ?><?php endif; ?></div>
+              </div>
+
+              <p class="fi-section-lbl">Detalle de Pasajes</p>
+              <table class="fi-items-table">
+                <thead>
+                  <tr>
+                    <th>Descripción</th>
+                    <th class="is-num">Cant.</th>
+                    <th class="is-num">P. Unit</th>
+                    <th class="is-num">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <?php foreach ($fItems as $it): ?>
+                    <tr>
+                      <td>
+                        <?= e($it['descripcion']) ?><br>
+                        <small style="color:#64748B;">Viaje: <?= e($it['fecha_viaje']) ?> · <?= e($it['unidad']) ?></small>
+                      </td>
+                      <td class="is-num"><?= (int) $it['cantidad'] ?></td>
+                      <td class="is-num">$<?= e(number_format((float) $it['precio_unitario'], 2)) ?></td>
+                      <td class="is-num">$<?= e(number_format((float) $it['subtotal'], 2)) ?></td>
+                    </tr>
+                  <?php endforeach; ?>
+                </tbody>
+              </table>
+
+              <div class="fi-totals">
+                <div class="fi-total-row"><span>Subtotal</span><span>$<?= e(number_format((float) $fac['subtotal'], 2)) ?> USD</span></div>
+                <div class="fi-total-row"><span>Exento (Transporte Terrestre)</span><span>$<?= e(number_format((float) $fac['exento'], 2)) ?> USD</span></div>
+                <div class="fi-total-row"><span>IVA (0%)</span><span>$<?= e(number_format((float) $fac['iva'], 2)) ?> USD</span></div>
+                <div class="fi-total-row is-grand"><span>TOTAL PAGADO</span><span>$<?= e(number_format((float) $fac['total'], 2)) ?> USD</span></div>
+              </div>
+
+              <div class="fi-pay-foot">
+                Método de pago: <strong><?= e($fac['metodo_pago']) ?></strong> · Ref: <strong><?= e($fac['referencia']) ?></strong><br>
+                Emitida electrónicamente por Rutas Express, C.A.
+              </div>
+            </article>
+          </div>
+
+          <div class="fi-actions">
+            <button type="button" class="fi-btn-pdf" data-fi-inline-pdf>
+              <span class="material-symbols-rounded" aria-hidden="true">picture_as_pdf</span>
+              <span>Descargar Factura en PDF</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    <?php elseif ($codigo !== '' && $estadoPago === 'por_pagar'): ?>
+      <div class="fi-pending-notice" role="status">
+        <div>
+          <strong style="display:block;font-size:1rem;margin-bottom:4px;">Reserva pendiente de pago</strong>
+          <span class="muted">La factura fiscal se emitirá automáticamente en cuanto completes el pago de esta reserva.</span>
+        </div>
+        <a class="btn btn-primary" href="<?= e(base_url('carrito.php?orden=' . urlencode($orderMeta['codigo_orden']))) ?>">Ir a pagar reserva</a>
+      </div>
+    <?php endif; ?>
   </div>
 </main>
 
@@ -376,9 +549,20 @@ require_once __DIR__ . '/includes/header.php';
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
 <?php
-$extraJs = $playAnim ? ['assets/js/post-compra.js', 'assets/js/boleto.js'] : ['assets/js/boleto.js'];
+$extraJs = $playAnim
+    ? ['assets/js/post-compra.js', 'assets/js/boleto.js', 'assets/js/factura-fiscal.js']
+    : ['assets/js/boleto.js', 'assets/js/factura-fiscal.js'];
 require_once __DIR__ . '/includes/footer.php';
 ?>
+<?php if ($fiscalInvoicePayload !== null): ?>
+<script>
+window.addEventListener('DOMContentLoaded', function () {
+  if (window.RutasExpressFactura) {
+    window.RutasExpressFactura.initInline(<?= json_encode($fiscalInvoicePayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>);
+  }
+});
+</script>
+<?php endif; ?>
 <?php if ($playAnim): ?>
 <script>
 window.addEventListener('DOMContentLoaded', function () {

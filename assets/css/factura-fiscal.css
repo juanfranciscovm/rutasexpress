@@ -1,0 +1,346 @@
+/* ==========================================================================
+   Rutas Express — Modal de Factura Fiscal (Impresora Fiscal + Papel Zigzag)
+   ========================================================================== */
+
+.fi-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 28px 16px;
+  overflow-y: auto;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 220ms ease, visibility 220ms ease;
+}
+
+.fi-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.fi-printer-wrap {
+  width: min(560px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Ranura superior de impresora fiscal */
+.fi-printer-slot {
+  width: 100%;
+  background: #212429;
+  color: #F8FAFC;
+  border-radius: 16px 16px 8px 8px;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  position: relative;
+  z-index: 3;
+}
+
+.fi-printer-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.fi-printer-led {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #F59E0B;
+  box-shadow: 0 0 8px #F59E0B;
+}
+
+.fi-printer-led.is-done {
+  background: #22C55E;
+  box-shadow: 0 0 8px #22C55E;
+}
+
+.fi-close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Ventana de salida del papel */
+.fi-paper-chute {
+  width: calc(100% - 24px);
+  overflow: hidden;
+  margin-top: -2px;
+}
+
+.fi-paper-sheet {
+  position: relative;
+  background: #FFFFFF;
+  color: #1E293B;
+  font-family: 'Alexandria', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-variant-numeric: tabular-nums;
+  padding: 26px 26px 28px;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.36);
+  transform-origin: top center;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fi-overlay.is-printing .fi-paper-sheet,
+.fi-inline-section.is-printing .fi-paper-sheet {
+  clip-path: inset(0 0 0 0);
+}
+
+.fi-inline-section {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fi-inline-head {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.fi-inline-head h2 {
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.fi-inline-head p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.fi-pending-notice {
+  margin-top: 34px;
+  padding: 24px;
+  border-radius: 16px;
+  background: rgba(245, 158, 11, 0.10);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Bordes serrados (zigzag de papel recién arrancado) */
+.fi-paper-sheet::before,
+.fi-paper-sheet::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background-size: 16px 10px;
+  background-repeat: repeat-x;
+}
+
+.fi-paper-sheet::before {
+  top: 0;
+  background-image:
+    linear-gradient(135deg, #212429 50%, transparent 50%),
+    linear-gradient(225deg, #212429 50%, transparent 50%);
+}
+
+.fi-paper-sheet::after {
+  bottom: -10px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #FFFFFF 50%),
+    linear-gradient(315deg, transparent 50%, #FFFFFF 50%);
+}
+
+.fi-head {
+  text-align: center;
+  padding-bottom: 14px;
+  border-bottom: 1.5px dashed #CBD5E1;
+}
+
+.fi-logo {
+  height: 36px;
+  width: auto;
+  margin: 0 auto 8px;
+}
+
+.fi-company-name {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #212429;
+}
+
+.fi-company-meta {
+  margin: 3px 0 0;
+  font-size: 0.74rem;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.fi-doc-title {
+  margin: 12px 0 6px;
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: #212429;
+  color: #FFFFFF;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.fi-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 16px;
+  padding: 12px 0;
+  border-bottom: 1.5px dashed #CBD5E1;
+  font-size: 0.78rem;
+}
+
+.fi-grid-2 strong {
+  color: #0F172A;
+}
+
+.fi-section-lbl {
+  margin: 12px 0 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #1877BE;
+}
+
+.fi-buyer-box {
+  padding-bottom: 12px;
+  border-bottom: 1.5px dashed #CBD5E1;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.fi-items-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  margin: 8px 0 12px;
+}
+
+.fi-items-table th {
+  text-align: left;
+  padding: 6px 4px;
+  border-bottom: 1px solid #CBD5E1;
+  color: #475569;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+
+.fi-items-table td {
+  padding: 7px 4px;
+  border-bottom: 1px dotted #E2E8F0;
+  vertical-align: top;
+}
+
+.fi-items-table .is-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.fi-totals {
+  padding-top: 8px;
+  border-top: 1.5px dashed #CBD5E1;
+  font-size: 0.82rem;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.fi-total-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.fi-total-row.is-grand {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1.5px solid #212429;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #212429;
+}
+
+.fi-pay-foot {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1.5px dashed #CBD5E1;
+  font-size: 0.76rem;
+  color: #475569;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.fi-actions {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.fi-btn-pdf {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 999px;
+  background: #EC732B;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(236, 115, 43, 0.35);
+}
+
+.fi-btn-pdf:hover:not(:disabled) {
+  background: #D45F1A;
+}
+
+.fi-btn-close-sec {
+  padding: 12px 20px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: rgba(15, 23, 42, 0.75);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fi-paper-sheet {
+    clip-path: inset(0 0 0 0) !important;
+    transition: none !important;
+  }
+}

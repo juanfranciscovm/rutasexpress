@@ -934,8 +934,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
         return {
           ok: true,
+          isPendingDecision: true,
           codigoOrden: data.codigo_orden,
-          redirectUrl: data.redirect_url || `boleto.php?codigo=${encodeURIComponent(data.codigo_orden || '')}`,
+          payNowUrl: data.pay_now_url || `carrito.php?orden=${encodeURIComponent(data.codigo_orden || '')}`,
+          payLaterUrl: data.pay_later_url || `mis-reservas.php?tab=por-pagar&nueva=${encodeURIComponent(data.codigo_orden || '')}`,
+          redirectUrl: data.pay_now_url || `carrito.php?orden=${encodeURIComponent(data.codigo_orden || '')}`,
         };
       } catch (e) {
         const msg = 'Error de conexión al confirmar la orden. Verifica tu internet e intenta nuevamente.';

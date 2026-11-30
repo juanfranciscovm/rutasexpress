@@ -252,6 +252,23 @@
   border-color: rgba(56, 189, 248, 0.40);
 }
 
+.re-confirm-conditions {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(24, 119, 190, 0.07);
+  border: 1px solid rgba(24, 119, 190, 0.22);
+  color: var(--pc-text);
+  font-size: 0.82rem;
+  line-height: 1.48;
+  text-align: left;
+}
+
+[data-theme="dark"] .re-confirm-conditions {
+  background: rgba(25, 181, 216, 0.10);
+  border-color: rgba(25, 181, 216, 0.28);
+}
+
 .re-confirm-cta {
   display: inline-flex;
   align-items: center;

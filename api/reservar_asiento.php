@@ -125,8 +125,8 @@ if ($pdo !== null) {
 
         $ordStmt = $pdo->prepare(
             "INSERT INTO ordenes_reserva
-             (codigo_orden, ruta_id, usuario_id, cantidad_asientos, equipaje_maleta, equipaje_mano, peso_kg, precio_total, estado)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'confirmada')"
+             (codigo_orden, ruta_id, usuario_id, cantidad_asientos, equipaje_maleta, equipaje_mano, peso_kg, precio_total, estado, estado_pago, fecha_limite_pago, fecha_viaje)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'confirmada', 'por_pagar', DATE_ADD(NOW(), INTERVAL 24 HOUR), DATE_ADD(CURDATE(), INTERVAL 3 DAY))"
         );
         $ordStmt->execute([
             $codigoOrden, $rutaId, $usuarioId, count($seats),
@@ -136,13 +136,13 @@ if ($pdo !== null) {
         $updStmt = $pdo->prepare(
             "UPDATE reservas_asientos
              SET codigo_orden = ?, usuario_id = ?, piso = ?, clase = ?, equipaje_maleta = ?, equipaje_mano = ?,
-                 peso_kg = ?, precio_total = ?, codigo_reserva = ?, estado = 'confirmada', creado_en = CURRENT_TIMESTAMP
+                 peso_kg = ?, precio_total = ?, codigo_reserva = ?, estado = 'confirmada', estado_pago = 'por_pagar', creado_en = CURRENT_TIMESTAMP
              WHERE id = ?"
         );
         $insStmt = $pdo->prepare(
             "INSERT INTO reservas_asientos
-             (codigo_orden, ruta_id, usuario_id, piso, clase, numero_asiento, equipaje_maleta, equipaje_mano, peso_kg, precio_total, codigo_reserva, estado)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'confirmada')"
+             (codigo_orden, ruta_id, usuario_id, piso, clase, numero_asiento, equipaje_maleta, equipaje_mano, peso_kg, precio_total, codigo_reserva, estado, estado_pago)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'confirmada', 'por_pagar')"
         );
 
         foreach ($seats as $seat) {
@@ -170,21 +170,29 @@ if ($pdo !== null) {
             'pasajero'     => $user['username'] ?? $user['nombre'] ?? 'Pasajero Rutas Express',
             'asientos'     => $seats,
             'precio_total' => $precioTotal,
+            'estado_pago'  => 'por_pagar',
             'creado_en'    => date('Y-m-d H:i:s'),
         ];
+        if (!isset($_SESSION['re_pending_codes']) || !is_array($_SESSION['re_pending_codes'])) {
+            $_SESSION['re_pending_codes'] = [];
+        }
+        $_SESSION['re_pending_codes'][] = $codigoOrden;
 
         re_json_response([
             'ok'                => true,
             'source'            => 'mysql',
             'is_guest'          => $usuarioId === null,
+            'estado_pago'       => 'por_pagar',
             'codigo_orden'      => $codigoOrden,
-            'redirect_url'      => base_url('boleto.php?codigo=' . urlencode($codigoOrden)),
+            'pay_now_url'       => base_url('carrito.php?orden=' . urlencode($codigoOrden)),
+            'pay_later_url'     => base_url('mis-reservas.php?tab=por-pagar&nueva=' . urlencode($codigoOrden)),
+            'redirect_url'      => base_url('carrito.php?orden=' . urlencode($codigoOrden)),
             'ruta_id'           => $rutaId,
             'cantidad_asientos' => count($seats),
             'asientos'          => $seats,
             'peso_kg'           => $pesoKg,
             'precio_total'      => $precioTotal,
-            'message'           => "Orden {$codigoOrden} confirmada (" . count($seats) . " asiento" . (count($seats) > 1 ? 's' : '') . ").",
+            'message'           => "Reserva {$codigoOrden} emitida en estado POR PAGAR (" . count($seats) . " asiento" . (count($seats) > 1 ? 's' : '') . ").",
         ], 201);
     } catch (PDOException $e) {
         if ($pdo->inTransaction()) {

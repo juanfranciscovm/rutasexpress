@@ -60,7 +60,7 @@
         </div>
       </div>
 
-      <!-- Fase 2A: Compra Exitosa -->
+      <!-- Fase 2A: Compra / Reserva Exitosa -->
       <div class="re-confirm-stage" data-pc-confirm>
         <img class="re-confirm-logo" src="${logoSrc}" alt="Rutas Express">
         <div class="re-confirm-check" aria-hidden="true">
@@ -68,10 +68,16 @@
             <path d="M20 6L9 17l-5-5"/>
           </svg>
         </div>
-        <h2 class="re-confirm-title">¡Compra exitosa!</h2>
-        <p class="re-confirm-sub">Boleto confirmado. Redirigiendo a tu pase de abordo...</p>
+        <h2 class="re-confirm-title" data-pc-confirm-title>¡Compra exitosa!</h2>
+        <p class="re-confirm-sub" data-pc-confirm-sub>Boleto confirmado. Redirigiendo a tu pase de abordo...</p>
         <span class="re-confirm-code" data-pc-code>ORD-000000</span>
-        <a class="re-confirm-cta" href="#" data-pc-link>Ver mi boleto ahora</a>
+        <div class="re-confirm-conditions" data-pc-conditions hidden>
+          <strong>Condiciones de pago diferido:</strong> Tienes hasta <strong>24 horas antes</strong> de la salida para pagar en línea desde <em>Mis reservas</em> o en taquilla. Si no se completa el pago en ese plazo, el asiento se libera automáticamente. Cancelaciones permitidas hasta 4h antes (comisión 10%).
+        </div>
+        <div class="re-error-actions" data-pc-decision-actions>
+          <a class="re-confirm-cta" href="#" data-pc-link>Ver mi boleto ahora</a>
+          <a class="re-error-btn-secondary" href="#" data-pc-later hidden>Pagar después</a>
+        </div>
       </div>
 
       <!-- Fase 2B: Error en la Reserva -->
@@ -147,9 +153,13 @@
 
       const busStage = overlay.querySelector('[data-pc-bus-stage]');
       const confirmStage = overlay.querySelector('[data-pc-confirm]');
+      const confirmTitleEl = overlay.querySelector('[data-pc-confirm-title]');
+      const confirmSubEl = overlay.querySelector('[data-pc-confirm-sub]');
+      const conditionsEl = overlay.querySelector('[data-pc-conditions]');
       const errorStage = overlay.querySelector('[data-pc-error]');
       const codeEl = overlay.querySelector('[data-pc-code]');
       const linkEl = overlay.querySelector('[data-pc-link]');
+      const laterEl = overlay.querySelector('[data-pc-later]');
       const errMsgEl = overlay.querySelector('[data-pc-error-msg]');
       const retryBtn = overlay.querySelector('[data-pc-retry]');
       const backBtn = overlay.querySelector('[data-pc-back]');
@@ -175,9 +185,36 @@
       busStage?.classList.add('is-hidden');
 
       if (result.ok) {
+        if (result.isPendingDecision) {
+          // Reserva emitida en estado POR PAGAR: decisión Pagar de una vez vs Pagar después
+          if (confirmTitleEl) confirmTitleEl.textContent = '¡Reserva emitida!';
+          if (confirmSubEl) confirmSubEl.textContent = 'Estado: POR PAGAR · Elige cómo deseas continuar:';
+          if (codeEl) codeEl.textContent = result.codigoOrden || 'ORD-PENDIENTE';
+          if (conditionsEl) conditionsEl.hidden = false;
+          if (linkEl) {
+            linkEl.textContent = 'Pagar de una vez';
+            linkEl.href = result.payNowUrl || `carrito.php?orden=${encodeURIComponent(result.codigoOrden || '')}`;
+          }
+          if (laterEl) {
+            laterEl.hidden = false;
+            laterEl.href = result.payLaterUrl || `mis-reservas.php?tab=por-pagar&nueva=${encodeURIComponent(result.codigoOrden || '')}`;
+          }
+          confirmStage?.classList.add('is-visible');
+          return;
+        }
+
+        // Pago completado: pantalla ¡Compra exitosa! y redirección automática al boleto
+        if (confirmTitleEl) confirmTitleEl.textContent = '¡Compra exitosa!';
+        if (confirmSubEl) confirmSubEl.textContent = 'Boleto confirmado. Redirigiendo a tu pase de abordo...';
+        if (conditionsEl) conditionsEl.hidden = true;
+        if (laterEl) laterEl.hidden = true;
+
         const redirectUrl = result.redirectUrl || `boleto.php?codigo=${encodeURIComponent(result.codigoOrden || '')}`;
         if (codeEl) codeEl.textContent = result.codigoOrden || 'RE-CONFIRMADO';
-        if (linkEl) linkEl.href = redirectUrl;
+        if (linkEl) {
+          linkEl.textContent = 'Ver mi boleto ahora';
+          linkEl.href = redirectUrl;
+        }
 
         confirmStage?.classList.add('is-visible');
 
