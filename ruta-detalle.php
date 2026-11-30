@@ -91,7 +91,7 @@ $selectedRoute = $route;
 $pageTitle = $selectedRoute['origen'] . ' - ' . $selectedRoute['destino'] . ' | Rutas Express';
 $pageDescription = 'Detalle de ruta ' . $selectedRoute['origen'] . ' a ' . $selectedRoute['destino'] . ' con Rutas Express.';
 $bodyClass = 'page-route-detail';
-$extraCss = ['assets/css/pages/public.css', 'assets/css/pages/booking.css', 'assets/css/modal-asientos.css'];
+$extraCss = ['assets/css/pages/public.css', 'assets/css/pages/booking.css', 'assets/css/modal-asientos.css', 'assets/css/post-compra.css'];
 $related = array_values(array_filter($catalog, fn($r) => $r['id'] !== $selectedRoute['id']));
 $related = array_slice($related, 0, 3);
 $reserveHref = base_url('ruta-detalle.php?id=' . urlencode((string) $selectedRoute['id']) . '&reservar=1#seat-modal');
@@ -339,6 +339,7 @@ require_once __DIR__ . '/includes/header.php';
     }
   }
 </script>
+<script src="<?= e(asset_url('assets/js/post-compra.js')) ?>" defer></script>
 <script type="module" src="<?= e(asset_url('assets/js/modal-asientos.js')) ?>"></script>
 <?php if (isset($_GET['reservar'])) { require __DIR__ . '/includes/seat-modal.php'; } ?>
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

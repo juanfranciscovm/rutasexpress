@@ -69,6 +69,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $_SESSION['cart'] = [];
             $_SESSION['cart_count'] = 0;
+            if ($status === 'confirmada') {
+                $orderSeats = [];
+                foreach ($items as $it) {
+                    $seatRaw = (string) ($it['seat'] ?? '12');
+                    $seatNum = (int) preg_replace('/\D+/', '', $seatRaw) ?: 12;
+                    $cls = strtolower((string) ($it['class'] ?? 'General')) === 'vip' ? 'VIP' : 'General';
+                    $orderSeats[] = [
+                        'numero_asiento' => $seatNum,
+                        'asiento_label'  => $seatRaw,
+                        'piso'           => $cls === 'VIP' ? 2 : 1,
+                        'clase'          => $cls,
+                        'precio'         => (float) ($it['total'] ?? $total),
+                        'origen'         => (string) ($it['origen'] ?? 'Caracas'),
+                        'destino'        => (string) ($it['destino'] ?? 'Maracaibo'),
+                        'fecha'          => (string) ($it['fecha'] ?? date('Y-m-d')),
+                        'salida'         => (string) ($it['salida'] ?? '8:00 PM'),
+                    ];
+                }
+                $_SESSION['re_orders'][$bookingId] = [
+                    'codigo_orden' => $bookingId,
+                    'ruta_id'      => (int) ($items[0]['route_id'] ?? 2),
+                    'pasajero'     => $user['username'] ?? $user['nombre'] ?? 'Pasajero Rutas Express',
+                    'asientos'     => $orderSeats,
+                    'precio_total' => (float) $total,
+                    'creado_en'    => date('Y-m-d H:i:s'),
+                ];
+                header('Location: ' . base_url('boleto.php?codigo=' . urlencode($bookingId) . '&anim=1'));
+                exit;
+            }
             header('Location: ' . base_url('reserva-confirmada.php?booking=' . urlencode($bookingId)));
             exit;
         }

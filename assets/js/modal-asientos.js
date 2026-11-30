@@ -874,7 +874,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     });
   });
 
-  // Confirmar orden atómica multi-asiento
+  // Confirmar orden atómica multi-asiento con transición animada en paralelo
   confirmBtn?.addEventListener('click', async () => {
     if (state.selectedSeats.size === 0 || state.submitting) return;
     state.submitting = true;
@@ -891,42 +891,78 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
       precio_total: Number(getTotalPrice().toFixed(2)),
     };
 
-    try {
-      const res = await fetch(apiReserveUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-
-      if (res.status === 409 || data?.code === 'SEAT_TAKEN') {
-        const conflicts = Array.isArray(data?.conflict_seats) ? data.conflict_seats.map(Number) : [];
-        conflicts.forEach((num) => {
-          state.occupiedSeats.add(num);
-          state.selectedSeats.delete(num);
+    const executeReservation = async () => {
+      try {
+        const res = await fetch(apiReserveUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload),
         });
+
+        let data = null;
+        try {
+          data = await res.json();
+        } catch (parseErr) {
+          data = null;
+        }
+
+        if (res.status === 409 || data?.code === 'SEAT_TAKEN') {
+          const conflicts = Array.isArray(data?.conflict_seats) ? data.conflict_seats.map(Number) : [];
+          conflicts.forEach((num) => {
+            state.occupiedSeats.add(num);
+            state.selectedSeats.delete(num);
+          });
+          syncAllSeatMaterials();
+          renderChipsAndPanel();
+          const msg = data?.message || 'Uno o más asientos acaban de ser reservados por otro pasajero.';
+          setBanner('error', msg);
+          return { ok: false, message: msg };
+        }
+
+        if (!res.ok || !data?.ok) {
+          const msg = data?.message || `Error del servidor (${res.status}). No se pudo completar la reserva.`;
+          setBanner('error', msg);
+          return { ok: false, message: msg };
+        }
+
+        // Orden confirmada (201 Created)
+        asientosArray.forEach((s) => state.occupiedSeats.add(s.numero_asiento));
+        state.selectedSeats.clear();
         syncAllSeatMaterials();
         renderChipsAndPanel();
-        setBanner('error', data?.message || 'Uno o más asientos acaban de ser reservados por otro pasajero.');
-        return;
-      }
+        setBanner('success', `✓ ${data.message}`);
 
-      if (!res.ok || !data?.ok) {
-        setBanner('error', data?.message || 'No se pudo completar la orden.');
-        return;
+        return {
+          ok: true,
+          codigoOrden: data.codigo_orden,
+          redirectUrl: data.redirect_url || `boleto.php?codigo=${encodeURIComponent(data.codigo_orden || '')}`,
+        };
+      } catch (e) {
+        const msg = 'Error de conexión al confirmar la orden. Verifica tu internet e intenta nuevamente.';
+        setBanner('error', msg);
+        return { ok: false, message: msg };
+      } finally {
+        state.submitting = false;
+        renderChipsAndPanel();
       }
+    };
 
-      // Orden confirmada (201 Created)
-      asientosArray.forEach((s) => state.occupiedSeats.add(s.numero_asiento));
-      state.selectedSeats.clear();
-      syncAllSeatMaterials();
-      renderChipsAndPanel();
-      setBanner('success', `✓ ${data.message}`);
-    } catch (e) {
-      setBanner('error', 'Error de conexión al confirmar la orden. Intenta nuevamente.');
-    } finally {
-      state.submitting = false;
-      renderChipsAndPanel();
+    if (window.RutasExpressPostCompra && typeof window.RutasExpressPostCompra.runWithTask === 'function') {
+      await window.RutasExpressPostCompra.runWithTask(executeReservation, {
+        logoLightUrl: 'assets/LOGO COMPLETO A COLOR.png',
+        logoDarkUrl: 'assets/LOGO COMPLETO BLANCO.png',
+        onRetry: () => {
+          confirmBtn?.focus();
+        },
+        onBack: () => {
+          closeModal();
+        },
+      });
+    } else {
+      const outcome = await executeReservation();
+      if (outcome.ok) {
+        window.location.href = outcome.redirectUrl;
+      }
     }
   });
 

@@ -164,11 +164,21 @@ if ($pdo !== null) {
 
         $pdo->commit();
 
+        $_SESSION['re_orders'][$codigoOrden] = [
+            'codigo_orden' => $codigoOrden,
+            'ruta_id'      => $rutaId,
+            'pasajero'     => $user['username'] ?? $user['nombre'] ?? 'Pasajero Rutas Express',
+            'asientos'     => $seats,
+            'precio_total' => $precioTotal,
+            'creado_en'    => date('Y-m-d H:i:s'),
+        ];
+
         re_json_response([
             'ok'                => true,
             'source'            => 'mysql',
             'is_guest'          => $usuarioId === null,
             'codigo_orden'      => $codigoOrden,
+            'redirect_url'      => base_url('boleto.php?codigo=' . urlencode($codigoOrden)),
             'ruta_id'           => $rutaId,
             'cantidad_asientos' => count($seats),
             'asientos'          => $seats,
@@ -216,12 +226,21 @@ if (count($conflictSeats) > 0) {
 $merged = array_values(array_unique(array_merge($occupied, $seatNumbers)));
 sort($merged);
 $_SESSION['re_demo_occupied'][$rutaId] = $merged;
+$_SESSION['re_orders'][$codigoOrden] = [
+    'codigo_orden' => $codigoOrden,
+    'ruta_id'      => $rutaId,
+    'pasajero'     => $user['username'] ?? $user['nombre'] ?? 'Pasajero Rutas Express',
+    'asientos'     => $seats,
+    'precio_total' => $precioTotal,
+    'creado_en'    => date('Y-m-d H:i:s'),
+];
 
 re_json_response([
     'ok'                => true,
     'source'            => 'session_fallback',
     'is_guest'          => $usuarioId === null,
     'codigo_orden'      => $codigoOrden,
+    'redirect_url'      => base_url('boleto.php?codigo=' . urlencode($codigoOrden)),
     'ruta_id'           => $rutaId,
     'cantidad_asientos' => count($seats),
     'asientos'          => $seats,

@@ -1,0 +1,366 @@
+/* ==========================================================================
+   Rutas Express — Overlay de Transición Post-Compra
+   Fase 1: Autobús SVG cruzando con humo de escape · Fase 2: Confirmación
+   Adaptado a [data-theme="light"] y [data-theme="dark"]
+   ========================================================================== */
+
+:root {
+  --pc-bg: rgba(248, 250, 252, 0.96);
+  --pc-text: #212429;
+  --pc-muted: #64748B;
+  --pc-road: #CBD5E1;
+  --pc-road-dash: #1877BE;
+  --pc-card-bg: #FFFFFF;
+  --pc-card-border: #E2E8F0;
+  --pc-smoke: rgba(148, 163, 184, 0.55);
+}
+
+[data-theme="dark"] {
+  --pc-bg: rgba(17, 22, 29, 0.96);
+  --pc-text: #F8FAFC;
+  --pc-muted: #94A3B8;
+  --pc-road: #334155;
+  --pc-road-dash: #19B5D8;
+  --pc-card-bg: #1E242E;
+  --pc-card-border: #334155;
+  --pc-smoke: rgba(203, 213, 225, 0.42);
+}
+
+.re-post-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--pc-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--pc-text);
+  font-family: 'Alexandria', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 240ms ease, visibility 240ms ease;
+  overflow: hidden;
+}
+
+.re-post-overlay.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Fase 1: Escenario del autobús y carretera */
+.re-bus-stage-wrap {
+  position: relative;
+  width: 100%;
+  height: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+  transition: opacity 320ms ease;
+}
+
+.re-bus-stage-wrap.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.re-road-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  background: var(--pc-road);
+  overflow: hidden;
+}
+
+.re-road-dashes {
+  position: absolute;
+  inset: 0;
+  width: 200%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--pc-road-dash) 0px,
+    var(--pc-road-dash) 36px,
+    transparent 36px,
+    transparent 76px
+  );
+  animation: reRoadScroll 0.65s linear infinite;
+}
+
+@keyframes reRoadScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-76px); }
+}
+
+.re-bus-runner {
+  position: absolute;
+  bottom: 4px;
+  left: -320px;
+  width: 280px;
+  height: 120px;
+  will-change: transform;
+}
+
+.re-post-overlay.is-driving .re-bus-runner {
+  animation: reBusCross 1.65s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+
+@keyframes reBusCross {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(calc(100vw + 380px)); }
+}
+
+.re-bus-svg-body {
+  animation: reBusBounce 0.36s ease-in-out infinite alternate;
+  transform-origin: center bottom;
+}
+
+@keyframes reBusBounce {
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(-2.5px); }
+}
+
+.re-bus-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: reWheelSpin 0.42s linear infinite;
+}
+
+@keyframes reWheelSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Partículas de humito del tubo de escape */
+.re-smoke-emitter {
+  position: absolute;
+  left: -14px;
+  bottom: 18px;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+
+.re-smoke-puff {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--pc-smoke);
+  animation: reSmokeRise 0.72s ease-out forwards;
+}
+
+@keyframes reSmokeRise {
+  0% {
+    opacity: 0.78;
+    transform: translate(0, 0) scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-54px, -28px) scale(2.15);
+  }
+}
+
+.re-driving-caption {
+  position: absolute;
+  top: 24px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--pc-muted);
+  letter-spacing: 0.02em;
+}
+
+/* Fase 2: Pantalla de Compra Exitosa */
+.re-confirm-stage {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 460px;
+  width: calc(100% - 32px);
+  padding: 36px 30px;
+  border-radius: 22px;
+  background: var(--pc-card-bg);
+  border: 1px solid var(--pc-card-border);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.16);
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+  transition: opacity 360ms ease, transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.re-confirm-stage.is-visible {
+  display: flex;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.re-confirm-logo {
+  height: 36px;
+  width: auto;
+  margin-bottom: 20px;
+}
+
+.re-confirm-check {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(34, 197, 94, 0.14);
+  color: #22C55E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  animation: rePopCheck 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes rePopCheck {
+  0%   { transform: scale(0.5); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.re-confirm-title {
+  margin: 0 0 6px;
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--pc-text);
+}
+
+.re-confirm-sub {
+  margin: 0 0 16px;
+  font-size: 0.95rem;
+  color: var(--pc-muted);
+}
+
+.re-confirm-code {
+  display: inline-block;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(24, 119, 190, 0.12);
+  border: 1px solid rgba(24, 119, 190, 0.35);
+  color: #1877BE;
+  font-weight: 700;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 22px;
+}
+
+[data-theme="dark"] .re-confirm-code {
+  color: #38BDF8;
+  border-color: rgba(56, 189, 248, 0.40);
+}
+
+.re-confirm-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 26px;
+  border-radius: 999px;
+  background: #EC732B;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.94rem;
+  text-decoration: none;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.re-confirm-cta:hover {
+  background: #D45F1A;
+  transform: translateY(-1px);
+}
+
+/* Fase 2 (Caso Fallido): Pantalla de Error */
+.re-error-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(220, 38, 38, 0.14);
+  color: #DC2626;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  animation: rePopCheck 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] .re-error-icon {
+  background: rgba(248, 113, 113, 0.18);
+  color: #F87171;
+}
+
+.re-error-msg {
+  margin: 0 0 22px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  color: #991B1B;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.45;
+  width: 100%;
+}
+
+[data-theme="dark"] .re-error-msg {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #FECACA;
+}
+
+.re-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.re-error-btn-primary,
+.re-error-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 20px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease, border-color 160ms ease;
+}
+
+.re-error-btn-primary {
+  border: none;
+  background: #1877BE;
+  color: #FFFFFF;
+}
+
+.re-error-btn-primary:hover {
+  background: #14639E;
+  transform: translateY(-1px);
+}
+
+.re-error-btn-secondary {
+  border: 1.5px solid var(--pc-card-border);
+  background: transparent;
+  color: var(--pc-text);
+}
+
+.re-error-btn-secondary:hover {
+  border-color: #EC732B;
+  color: #EC732B;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .re-bus-stage-wrap {
+    display: none !important;
+  }
+  .re-road-dashes,
+  .re-bus-svg-body,
+  .re-bus-wheel,
+  .re-smoke-puff {
+    animation: none !important;
+  }
+}

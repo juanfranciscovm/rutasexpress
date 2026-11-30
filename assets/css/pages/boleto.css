@@ -1,0 +1,585 @@
+/* ==========================================================================
+   Rutas Express — Pantalla de Boleto Digital (boleto.php)
+   Identidad oficial: #212429 · #1877BE · #19B5D8 · #EC732B · Alexandria
+   Tema invertido automático:
+     html[data-theme="light"] -> Boleto Oscuro (#212429)
+     html[data-theme="dark"]  -> Boleto Claro (#FFFFFF)
+   ========================================================================== */
+
+.page-boleto .site-main {
+  padding: 36px 0 64px;
+}
+
+.boleto-shell {
+  max-width: 1060px;
+  margin: 0 auto;
+}
+
+.boleto-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.boleto-page-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.8vw, 2rem);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.boleto-page-sub {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+/* Selector dinámico de boletos (multi-asiento) */
+.boleto-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.boleto-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.boleto-tab:hover {
+  transform: translateY(-1px);
+  border-color: #1877BE;
+}
+
+.boleto-tab.is-active {
+  background: #1877BE;
+  border-color: #1877BE;
+  color: #FFFFFF;
+}
+
+.boleto-tab.is-vip.is-active {
+  background: #EC732B;
+  border-color: #EC732B;
+  color: #FFFFFF;
+}
+
+.boleto-tab-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.85;
+}
+
+/* ==========================================================================
+   Tarjeta del Boleto Horizontal (Tema Invertido Automático)
+   ========================================================================== */
+.ticket-card {
+  --tk-bg: #212429;
+  --tk-text: #F8FAFC;
+  --tk-muted: #94A3B8;
+  --tk-border: #333942;
+  --tk-perf: rgba(255, 255, 255, 0.22);
+  --tk-pill-bg: rgba(255, 255, 255, 0.08);
+  --tk-notch-bg: var(--bg, #FFFFFF);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.95fr 1fr;
+  background: var(--tk-bg);
+  color: var(--tk-text);
+  border: 1px solid var(--tk-border);
+  border-radius: 22px;
+  box-shadow: 0 22px 54px rgba(15, 23, 42, 0.22);
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+
+[data-theme="dark"] .ticket-card {
+  --tk-bg: #FFFFFF;
+  --tk-text: #212429;
+  --tk-muted: #64748B;
+  --tk-border: #E2E8F0;
+  --tk-perf: rgba(33, 36, 41, 0.20);
+  --tk-pill-bg: #F1F5F9;
+  --tk-notch-bg: var(--bg, #212429);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+}
+
+/* Logos alternados según tema invertido del boleto */
+.ticket-logo-light-theme { display: block; }
+.ticket-logo-dark-theme  { display: none; }
+
+[data-theme="dark"] .ticket-logo-light-theme { display: none; }
+[data-theme="dark"] .ticket-logo-dark-theme  { display: block; }
+
+/* Zona Izquierda: Cuerpo Principal */
+.ticket-main {
+  position: relative;
+  padding: 28px 34px 28px 32px;
+  border-right: 2px dashed var(--tk-perf);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+/* Muescas semicirculares reales arriba y abajo sobre el troquel */
+.ticket-main::before,
+.ticket-main::after {
+  content: '';
+  position: absolute;
+  right: -15px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--tk-notch-bg);
+  border: 1px solid var(--tk-border);
+  z-index: 3;
+}
+
+.ticket-main::before { top: -15px; }
+.ticket-main::after  { bottom: -15px; }
+
+.ticket-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ticket-brand img {
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+}
+
+.ticket-class-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  background: #1877BE;
+}
+
+.ticket-class-badge.is-vip {
+  background: #EC732B;
+}
+
+/* Bloque Central de Ruta */
+.ticket-route-block {
+  display: grid;
+  grid-template-columns: minmax(110px, auto) 1fr minmax(110px, auto);
+  align-items: center;
+  gap: 20px;
+}
+
+.ticket-city-code {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--tk-text);
+}
+
+.ticket-city-name {
+  margin: 6px 0 2px;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--tk-text);
+}
+
+.ticket-terminal {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--tk-muted);
+}
+
+.ticket-endpoint.is-right {
+  text-align: right;
+}
+
+.ticket-trajectory {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ticket-trajectory-line {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ticket-trajectory-line::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: linear-gradient(90deg, #1877BE, #19B5D8);
+  transform: translateY(-50%);
+}
+
+.ticket-trajectory-bus {
+  position: relative;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #1877BE;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 5px var(--tk-bg);
+  transition: box-shadow 220ms ease;
+}
+
+.ticket-trajectory-meta {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #19B5D8;
+  text-align: center;
+}
+
+[data-theme="dark"] .ticket-trajectory-meta {
+  color: #1877BE;
+}
+
+/* Fila inferior en 4 columnas aireadas */
+.ticket-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--tk-border);
+}
+
+.ticket-meta-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--tk-muted);
+  margin-bottom: 4px;
+}
+
+.ticket-meta-val {
+  display: block;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--tk-text);
+  line-height: 1.3;
+}
+
+.ticket-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #22C55E;
+}
+
+/* Zona Derecha: Talón de Abordo */
+.ticket-stub {
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  gap: 12px;
+}
+
+.ticket-stub-label {
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--tk-muted);
+}
+
+/* Recuadro blanco obligatorio con margen de seguridad (quiet zone) para QR */
+.ticket-qr-box {
+  background: #FFFFFF;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ticket-qr-box canvas,
+.ticket-qr-box img {
+  display: block;
+  width: 136px;
+  height: 136px;
+}
+
+.ticket-locator {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--tk-text);
+}
+
+.ticket-barcode-wrap {
+  width: 100%;
+  max-width: 220px;
+  background: #FFFFFF;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #E2E8F0;
+}
+
+.ticket-barcode-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 40px;
+}
+
+.ticket-total-paid {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #19B5D8;
+}
+
+[data-theme="dark"] .ticket-total-paid {
+  color: #1877BE;
+}
+
+.ticket-total-paid span {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--tk-muted);
+  margin-left: 4px;
+}
+
+/* ==========================================================================
+   Barra de Acciones (PDF, Descargar PNG, Compartir)
+   ========================================================================== */
+.boleto-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 24px 0 34px;
+}
+
+.boleto-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: transform 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.boleto-action-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.boleto-action-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.boleto-btn-pdf {
+  background: #1877BE;
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(24, 119, 190, 0.25);
+}
+
+.boleto-btn-pdf:hover:not(:disabled) {
+  background: #14639E;
+}
+
+.boleto-btn-png {
+  background: #EC732B;
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(236, 115, 43, 0.25);
+}
+
+.boleto-btn-png:hover:not(:disabled) {
+  background: #D45F1A;
+}
+
+.boleto-btn-share {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.boleto-btn-share:hover:not(:disabled) {
+  border-color: #19B5D8;
+}
+
+/* ==========================================================================
+   3 Tarjetas Informativas debajo del boleto (sin mención de equipaje)
+   ========================================================================== */
+.boleto-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.boleto-info-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.boleto-info-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(24, 119, 190, 0.12);
+  color: #1877BE;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .boleto-info-icon {
+  color: #19B5D8;
+  background: rgba(25, 181, 216, 0.14);
+}
+
+.boleto-info-card h3 {
+  margin: 0 0 5px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.boleto-info-card p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* Modal de respaldo para Compartir en escritorio */
+.boleto-share-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(8px);
+}
+
+.boleto-share-modal.is-open {
+  display: flex;
+}
+
+.boleto-share-panel {
+  width: min(440px, 100%);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  text-align: center;
+}
+
+.boleto-share-preview {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  margin: 14px 0 18px;
+}
+
+.boleto-share-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+@media (max-width: 860px) {
+  .ticket-card {
+    grid-template-columns: 1fr;
+  }
+
+  .ticket-main {
+    border-right: none;
+    border-bottom: 2px dashed var(--tk-perf);
+    padding: 24px 20px;
+  }
+
+  .ticket-main::before,
+  .ticket-main::after {
+    display: none;
+  }
+
+  .ticket-meta-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .boleto-info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .ticket-route-block {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 14px;
+  }
+
+  .ticket-endpoint.is-right {
+    text-align: center;
+  }
+}
