@@ -40,6 +40,36 @@
     });
   });
 
+  const dropdown = document.querySelector('[data-mobile-dropdown]');
+  const dropdownToggle = document.querySelector('[data-mobile-dropdown-toggle]');
+  const setDropdown = (open) => {
+    if (!dropdown || !dropdownToggle) return;
+    dropdown.classList.toggle('is-open', open);
+    dropdown.setAttribute('aria-hidden', String(!open));
+    dropdownToggle.setAttribute('aria-expanded', String(open));
+  };
+
+  dropdownToggle?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = dropdown?.classList.contains('is-open');
+    setDropdown(!isOpen);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!dropdown?.classList.contains('is-open')) return;
+    if (!dropdown.contains(e.target) && !dropdownToggle?.contains(e.target)) {
+      setDropdown(false);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setDropdown(false);
+  });
+
+  dropdown?.addEventListener('click', (e) => {
+    if (e.target.closest('a')) setDropdown(false);
+  });
+
   const setMenu = (open) => {
     if (!mobileMenu) return;
     mobileMenu.classList.toggle('is-open', open);
