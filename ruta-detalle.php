@@ -91,7 +91,7 @@ $selectedRoute = $route;
 $pageTitle = $selectedRoute['origen'] . ' - ' . $selectedRoute['destino'] . ' | Rutas Express';
 $pageDescription = 'Detalle de ruta ' . $selectedRoute['origen'] . ' a ' . $selectedRoute['destino'] . ' con Rutas Express.';
 $bodyClass = 'page-route-detail';
-$extraCss = ['assets/css/pages/public.css', 'assets/css/pages/booking.css'];
+$extraCss = ['assets/css/pages/public.css', 'assets/css/pages/booking.css', 'assets/css/modal-asientos.css'];
 $related = array_values(array_filter($catalog, fn($r) => $r['id'] !== $selectedRoute['id']));
 $related = array_slice($related, 0, 3);
 $reserveHref = base_url('ruta-detalle.php?id=' . urlencode((string) $selectedRoute['id']) . '&reservar=1#seat-modal');
@@ -114,7 +114,16 @@ require_once __DIR__ . '/includes/header.php';
             <span><?= e(strtoupper($selectedRoute['destino'])) ?></span>
           </h1>
           <p class="detail-hero-price">$<?= e(number_format((float) $selectedRoute['precio'], 2)) ?></p>
-          <a class="btn btn-primary detail-btn-reserve" href="<?= e($reserveHref) ?>">Reservar</a>
+          <a
+            class="btn btn-primary detail-btn-reserve"
+            href="<?= e($reserveHref) ?>"
+            data-open-seat-modal
+            data-route-id="<?= e((string) $selectedRoute['id']) ?>"
+            data-origen="<?= e($selectedRoute['origen']) ?>"
+            data-destino="<?= e($selectedRoute['destino']) ?>"
+            data-price-general="<?= e(number_format((float) $selectedRoute['precio'], 2, '.', '')) ?>"
+            data-price-vip="<?= e(number_format((float) $selectedRoute['precio'] + 15.0, 2, '.', '')) ?>"
+          >Reservar</a>
         </div>
       </div>
 
@@ -219,5 +228,117 @@ require_once __DIR__ . '/includes/header.php';
     </div>
   </section>
 </main>
+<!-- Modal Sobrepuesto (Overlay) 3D de Selección Múltiple de Asientos -->
+<div
+  class="re-seat-overlay"
+  id="re-seat-overlay"
+  aria-hidden="true"
+  data-api-available="<?= e(base_url('api/asientos_disponibles.php')) ?>"
+  data-api-reserve="<?= e(base_url('api/reservar_asiento.php')) ?>"
+>
+  <div
+    class="re-seat-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="re-seat-modal-title"
+    data-cabin-theme="general"
+  >
+    <button class="re-modal-close" type="button" aria-label="Cerrar selector de asientos" data-modal-close>&times;</button>
+
+    <div class="re-modal-left">
+      <div class="re-left-topbar">
+        <div>
+          <h2 class="re-modal-title" id="re-seat-modal-title">Mapa de asientos</h2>
+          <p class="re-modal-subtitle" data-cabin-subtitle>Primer Piso</p>
+        </div>
+
+        <div class="re-floor-switch" role="group" aria-label="Seleccionar piso y clase de asiento">
+          <button class="re-floor-btn" type="button" data-floor-target="vip" aria-pressed="false">Asiento VIP</button>
+          <button class="re-floor-btn is-active" type="button" data-floor-target="general" aria-pressed="true">Asiento General</button>
+        </div>
+      </div>
+
+      <div class="re-bus-3d-stage" data-bus-3d-stage>
+        <span class="re-cam-hint">Arrastra para rotar · Rueda para zoom</span>
+        <div class="re-camera-controls" aria-label="Controles de cámara 3D">
+          <button class="re-cam-btn" type="button" data-cam-zoom="in" aria-label="Acercar cámara">+</button>
+          <button class="re-cam-btn" type="button" data-cam-zoom="out" aria-label="Alejar cámara">&minus;</button>
+          <button class="re-cam-btn" type="button" data-cam-reset>Centrar vista</button>
+        </div>
+      </div>
+
+      <div class="re-seat-legend" aria-label="Leyenda de estados de asiento">
+        <span class="re-legend-item"><span class="re-legend-dot is-available" aria-hidden="true"></span> Disponible</span>
+        <span class="re-legend-item"><span class="re-legend-dot is-occupied" aria-hidden="true"></span> Ocupado</span>
+        <span class="re-legend-item"><span class="re-legend-dot is-selected" aria-hidden="true"></span> Seleccionado</span>
+      </div>
+    </div>
+
+    <aside class="re-modal-right" aria-label="Resumen de reserva">
+      <p class="re-panel-brand">Rutas Express</p>
+
+      <div class="re-panel-head-row">
+        <h3 class="re-panel-heading">Elige tu<br>asiento</h3>
+        <p class="re-panel-price" data-panel-price>$<?= e(number_format((float) $selectedRoute['precio'], 2)) ?></p>
+      </div>
+
+      <p class="re-panel-meta" data-panel-meta><?= e($selectedRoute['origen']) ?> → <?= e($selectedRoute['destino']) ?> • Sin asientos seleccionados • 20 kg</p>
+
+      <div class="re-seat-chips" data-seat-chips aria-live="polite">
+        <span class="re-seat-chip-empty">Haz clic en los asientos 3D para agregarlos a tu orden.</span>
+      </div>
+
+      <button class="re-confirm-btn" type="button" data-confirm-seat disabled>Reservar</button>
+
+      <div class="re-panel-divider" aria-hidden="true"></div>
+
+      <div>
+        <p class="re-luggage-title">Equipaje</p>
+        <div class="re-luggage-body">
+          <div class="re-luggage-icons" aria-hidden="true">
+            <svg width="42" height="52" viewBox="0 0 42 52" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 10V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5"/>
+              <rect x="8" y="10" width="26" height="34" rx="5"/>
+              <path d="M15 17v20M21 17v20M27 17v20"/>
+              <circle cx="13" cy="47" r="2.2"/>
+              <circle cx="29" cy="47" r="2.2"/>
+            </svg>
+            <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 10V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3"/>
+              <rect x="4" y="10" width="26" height="19" rx="4"/>
+            </svg>
+          </div>
+
+          <div class="re-luggage-steppers">
+            <div class="re-stepper" aria-label="Maleta grande (15 kg cada una)">
+              <button class="re-stepper-btn" type="button" data-luggage-type="maleta" data-luggage-step="1" aria-label="Agregar maleta grande">+</button>
+              <span class="re-stepper-val" data-luggage-val="maleta">1</span>
+              <button class="re-stepper-btn" type="button" data-luggage-type="maleta" data-luggage-step="-1" aria-label="Quitar maleta grande">&minus;</button>
+            </div>
+            <div class="re-stepper" aria-label="Equipaje de mano (5 kg cada uno)">
+              <button class="re-stepper-btn" type="button" data-luggage-type="mano" data-luggage-step="1" aria-label="Agregar equipaje de mano">+</button>
+              <span class="re-stepper-val" data-luggage-val="mano">1</span>
+              <button class="re-stepper-btn" type="button" data-luggage-type="mano" data-luggage-step="-1" aria-label="Quitar equipaje de mano">&minus;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="re-status-banner" data-status-banner role="status" aria-live="polite">
+        Selecciona un asiento disponible en el mapa.
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module" src="<?= e(asset_url('assets/js/modal-asientos.js')) ?>"></script>
 <?php if (isset($_GET['reservar'])) { require __DIR__ . '/includes/seat-modal.php'; } ?>
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
