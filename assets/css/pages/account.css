@@ -3,12 +3,11 @@
 .account-nav { display:grid; gap:.25rem; }
 .account-nav-link { display:flex; align-items:center; gap:.75rem; padding:.85rem 1rem; border-radius:10px; color:var(--text); font-weight:500; min-height:44px; }
 .account-nav-link:hover { background:var(--bg-soft); }
-.account-nav-link.is-active { background:rgba(24,119,190,.08); color:var(--color-route-blue); font-weight:600; }
+.account-nav-link.is-active { background:rgba(24,119,190,.08); color:var(--color-route-ink); font-weight:600; }
 .account-main { padding:2rem; border-radius:20px; }
 .account-head { display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; margin-bottom:1.5rem; }
 .account-head h1 { font-size:clamp(1.8rem,3vw,2.5rem); margin-bottom:.25rem; }
-.account-note { font-size:.8rem; color:var(--color-danger); font-weight:700; letter-spacing:.03em; }
-.muted { color:var(--text-muted); }
+.account-note { font-size:.8rem; color:var(--color-danger-ink); font-weight:700; letter-spacing:.03em; }
 .security-block { padding:1.25rem 0; border-top:1px solid var(--border); }
 .security-block:first-of-type { border-top:0; padding-top:0; }
 .security-block h2 { font-size:1.15rem; margin-bottom:1rem; }
@@ -40,7 +39,7 @@
 .booking-progress span.is-done { background:var(--color-sky-cyan); }
 .booking-card-foot { display:flex; justify-content:space-between; align-items:center; gap:.75rem; flex-wrap:wrap; border-top:1px solid var(--border); padding-top:.75rem; font-size:.85rem; }
 .booking-note { font-size:.78rem; }
-.badge-soft { background:rgba(236,115,43,.14); color:var(--color-express); padding:.25rem .65rem; border-radius:999px; font-size:.75rem; font-weight:700; }
+.badge-soft { background:rgba(236,115,43,.14); color:var(--color-express-ink); padding:.25rem .65rem; border-radius:999px; font-size:.75rem; font-weight:700; }
 .booking-date-row { display:flex; gap:1rem; color:var(--text-muted); font-size:.85rem; }
 .booking-date-row span { display:inline-flex; align-items:center; gap:.3rem; }
 .booking-date-row .material-symbols-rounded { font-size:18px; }
@@ -78,12 +77,13 @@
 }
 
 /* Formularios de cuenta (WIREFRAMES 15) */
-.account-note { font-size:.75rem; color:var(--text-muted); font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
 .account-main .form-stack { gap:1.25rem; }
+.account-actions { display:flex; gap:.75rem; flex-wrap:wrap; }
+.form-compact { margin-top:1rem; min-width:min(320px,100%); }
+.text-small { font-size:.85rem; }
+.status-on { color:var(--color-success); font-weight:700; }
+.status-off { color:var(--color-express-ink); font-weight:700; }
 .account-main .form-row { grid-template-columns:1fr 1fr; gap:16px; }
-.account-main .field label { font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; color:var(--text-muted); }
+.account-main .field label, .account-main .field .upload-title { font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; color:var(--text-muted); font-weight:600; margin-bottom:.45rem; }
 .account-main .field input, .account-main .field textarea { background:var(--surface); border-color:var(--border); }
-.account-main .upload-inline { display:flex; align-items:center; gap:.5rem; padding:.85rem 1rem; border:1px dashed var(--border); border-radius:10px; cursor:pointer; color:var(--text-muted); font-size:.9rem; position:relative; }
-.account-main .upload-inline:hover { border-color:var(--color-route-blue); color:var(--color-route-blue); }
-.account-main .upload-inline input { position:absolute; opacity:0; width:1px; height:1px; }
 @media (max-width:767px) { .account-main .form-row { grid-template-columns:1fr; } }

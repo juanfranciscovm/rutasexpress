@@ -90,16 +90,15 @@ require_once __DIR__ . '/includes/header.php';
         <h1>Confirmar y pagar</h1>
         <?php if ($error): ?><div class="form-feedback error" role="alert"><?= e($error) ?></div><?php endif; ?>
 
-        <h2>Pagar con</h2>
-        <div class="pay-methods">
-          <label class="pay-method"><input type="radio" name="metodo_pago" value="paypal" <?= (($_POST['metodo_pago'] ?? '')==='paypal') ? 'checked' : '' ?>> PayPal</label>
+        <fieldset class="pay-methods">
+          <legend>Pagar con</legend>
+          <label class="pay-method"><input type="radio" name="metodo_pago" value="paypal" <?= (($_POST['metodo_pago'] ?? '')==='paypal') ? 'checked' : '' ?>> Cuenta digital</label>
           <label class="pay-method"><input type="radio" name="metodo_pago" value="tarjeta" <?= (($_POST['metodo_pago'] ?? 'tarjeta')==='tarjeta') ? 'checked' : '' ?>> Crédito o débito</label>
-        </div>
+        </fieldset>
 
-        <div class="card-form" aria-label="Datos de tarjeta">
+        <div class="card-form" role="group" aria-label="Datos de tarjeta">
           <div class="card-form-head">
             <span>Tarjeta de crédito o débito</span>
-            <span class="card-brands"><span>VISA</span><span>Mastercard</span></span>
           </div>
           <div class="field field-full">
             <label for="card_number">NÚMERO DE TARJETA</label>
@@ -119,7 +118,7 @@ require_once __DIR__ . '/includes/header.php';
               <input id="card_cvc" name="card_cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123" value="<?= e((string)($_POST['card_cvc'] ?? '')) ?>">
             </div>
           </div>
-          <label style="display:flex;gap:.5rem;align-items:flex-start;font-size:.9rem;color:var(--text-muted);">
+          <label class="save-method">
             <input type="checkbox" name="save_method" value="1" <?= isset($_POST['save_method']) ? 'checked' : '' ?>>
             <span>Guardar como método de pago preferido</span>
           </label>

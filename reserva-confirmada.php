@@ -55,7 +55,7 @@ require_once __DIR__ . '/includes/header.php';
         <div><span>EQUIPAJE</span><strong><?= e((string)(float)$first['kg']) ?> kg</strong></div>
         <div><span>DOCUMENTO</span><strong><?= e($first['doc_type'] === 'pasaporte' ? 'Pasaporte verificado' : 'Cédula/DNI verificado') ?></strong></div>
       </div>
-      <div class="boarding-foot">* Parada programada de comida en ruta · Cancelación hasta 4h antes (Fee 10%)</div>
+      <div class="boarding-foot">* Parada programada de comida en ruta · Cancelación hasta 4h antes (comisión del 10%)</div>
     </section>
 
     <section class="invoice-box" aria-labelledby="invoice-title">

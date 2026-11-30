@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!in_array($type,['Tarjeta','PayPal'],true) || strlen($last4) < 4) { $feedback='Ingresa un método válido (últimos 4 dígitos o referencia).'; $feedbackType='error'; }
             else {
                 $last4 = substr($last4,-4);
-                $_SESSION['payment_methods'][] = ['id'=>'pm'.bin2hex(random_bytes(4)),'type'=>$type,'masked'=> $type==='PayPal' ? "PayPal •••• {$last4}" : "•••• •••• •••• {$last4}", 'preferred'=>empty($_SESSION['payment_methods'])];
+                $_SESSION['payment_methods'][] = ['id'=>'pm'.bin2hex(random_bytes(4)),'type'=>$type,'masked'=> $type==='PayPal' ? "Cuenta digital •••• {$last4}" : "•••• •••• •••• {$last4}", 'preferred'=>empty($_SESSION['payment_methods'])];
                 $feedback='Método de pago agregado.';
             }
         } elseif ($action === 'prefer') {
@@ -55,7 +55,7 @@ require_once __DIR__ . '/includes/header.php';
         <?php foreach ($_SESSION['payment_methods'] as $pm): ?>
           <div class="security-row">
             <div><strong><?= e($pm['masked']) ?></strong><p class="muted"><?= e($pm['type']) ?> <?= $pm['preferred'] ? '· Preferido' : '' ?></p></div>
-            <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+            <div class="account-actions">
               <?php if (!$pm['preferred']): ?>
               <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="prefer"><input type="hidden" name="id" value="<?= e($pm['id']) ?>"><button class="btn btn-ghost btn-sm" type="submit">Hacer preferido</button></form>
               <?php endif; ?>
@@ -70,7 +70,7 @@ require_once __DIR__ . '/includes/header.php';
         <h2>+ Agregar método</h2>
         <form method="post" class="form-stack"><?= csrf_field() ?><input type="hidden" name="action" value="add">
           <div class="form-row">
-            <div class="field"><label for="type">Tipo</label><select id="type" name="type"><option>Tarjeta</option><option>PayPal</option></select></div>
+            <div class="field"><label for="type">Tipo</label><select id="type" name="type"><option value="Tarjeta">Tarjeta</option><option value="PayPal">Cuenta digital</option></select></div>
             <div class="field"><label for="last4">Últimos 4 dígitos / referencia</label><input id="last4" name="last4" inputmode="numeric" maxlength="4" required placeholder="4242"></div>
           </div>
           <div><button class="btn btn-primary btn-sm" type="submit">Agregar método</button></div>

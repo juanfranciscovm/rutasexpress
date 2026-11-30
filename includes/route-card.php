@@ -14,7 +14,7 @@ $tipo = ($route['tipo'] ?? 'nacional') === 'internacional' ? 'Internacional' : '
     <span class="route-badge route-badge-<?= $tipo === 'Internacional' ? 'int' : 'nac' ?>"><?= e($tipo) ?></span>
   </div>
   <div class="route-card-body">
-    <h3 class="route-card-title"><?= e($origen) ?> <span aria-hidden="true">→</span> <?= e($destino) ?></h3>
+    <h3 class="route-card-title"><?= e($origen) ?> <span class="sr-only">hacia</span><span aria-hidden="true">→</span> <?= e($destino) ?></h3>
     <p class="route-card-meta"><?= e($tipo) ?> · <?= e($duracion) ?></p>
     <p class="route-card-price">$<?= e(number_format($precio, 2)) ?> <span>USD total</span></p>
   </div>

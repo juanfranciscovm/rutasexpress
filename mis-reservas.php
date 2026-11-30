@@ -112,7 +112,7 @@ function booking_stage(array $b): int {
               </div>
               <a class="btn btn-secondary btn-sm" href="<?= e(base_url('mis-reservas.php?seguir=' . urlencode((string)$b['id']))) ?>#tracking-drawer">Seguir</a>
             </div>
-            <div class="booking-progress" aria-label="Progreso del viaje: etapa <?= $stage ?> de 4">
+            <div class="booking-progress" role="img" aria-label="Progreso del viaje: etapa <?= $stage ?> de 4">
               <?php for ($i = 1; $i <= 4; $i++): ?><span class="<?= $i <= $stage ? 'is-done' : '' ?>"></span><?php endfor; ?>
             </div>
             <div class="booking-card-foot">
@@ -172,7 +172,7 @@ function booking_stage(array $b): int {
           <article class="booking-card">
             <h3><?= e($b['origen']) ?> → <?= e($b['destino']) ?></h3>
             <p class="muted"><?= e($b['fecha']) ?> · Asiento #<?= e($b['seat']) ?> · <?= e(status_label($b['status'])) ?></p>
-            <?php if ($b['status']==='cancelada'): ?><p class="muted">Fee 10%: $<?= e(number_format((float)($b['fee']??0),2)) ?> · Reembolsado: $<?= e(number_format((float)($b['refund']??0),2)) ?></p><?php endif; ?>
+            <?php if ($b['status']==='cancelada'): ?><p class="muted">Comisión del 10%: $<?= e(number_format((float)($b['fee']??0),2)) ?> · Reembolsado: $<?= e(number_format((float)($b['refund']??0),2)) ?></p><?php endif; ?>
           </article>
         <?php endforeach; ?>
       </div>
@@ -185,7 +185,7 @@ function booking_stage(array $b): int {
 <div class="tracking-backdrop" aria-hidden="true"></div>
 <aside class="tracking-drawer is-open" id="tracking-drawer" role="dialog" aria-modal="true" aria-labelledby="tracking-title">
   <a class="tracking-close" href="<?= e(base_url('mis-reservas.php')) ?>" aria-label="Cerrar seguimiento"><span class="material-symbols-rounded" aria-hidden="true">close</span></a>
-  <div class="tracking-map" aria-hidden="true"><span class="material-symbols-rounded">route</span></div>
+  <div class="tracking-map" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">route</span></div>
   <div class="tracking-body">
     <p class="eyebrow">Seguimiento en vivo</p>
     <h2 id="tracking-title"><?= e($tracking['origen']) ?> → <?= e($tracking['destino']) ?></h2>
@@ -193,14 +193,14 @@ function booking_stage(array $b): int {
       <div><span class="muted">Salida estimada</span><strong><?= e($tracking['salida']) ?></strong></div>
       <div><span class="muted">Asiento</span><strong>#<?= e($tracking['seat']) ?></strong></div>
     </div>
-    <div class="booking-progress" aria-label="Progreso del viaje: etapa <?= $stage ?> de 4">
+    <div class="booking-progress" role="img" aria-label="Progreso del viaje: etapa <?= $stage ?> de 4">
       <?php for ($i = 1; $i <= 4; $i++): ?><span class="<?= $i <= $stage ? 'is-done' : '' ?>"></span><?php endfor; ?>
     </div>
     <ol class="tracking-timeline">
-      <li class="<?= $stage >= 4 ? 'is-done' : '' ?>"><span class="material-symbols-rounded">flag</span><div><strong>Llegada confirmada</strong><small><?= e($tracking['destino']) ?></small></div></li>
-      <li class="<?= $stage >= 3 ? 'is-done' : '' ?>"><span class="material-symbols-rounded">directions_bus</span><div><strong>En ruta</strong><small>Unidad Marcopolo G8</small></div></li>
-      <li class="<?= $stage >= 2 ? 'is-done' : '' ?>"><span class="material-symbols-rounded">check_circle</span><div><strong>Autobús listo</strong><small>Abordaje en puerta</small></div></li>
-      <li class="<?= $stage >= 1 ? 'is-done' : '' ?>"><span class="material-symbols-rounded">confirmation_number</span><div><strong>Reserva confirmada</strong><small>#<?= e((string)($tracking['booking_id'] ?? $tracking['id'])) ?></small></div></li>
+      <li class="<?= $stage >= 4 ? 'is-done' : '' ?>"><span class="material-symbols-rounded" aria-hidden="true">flag</span><div><strong>Llegada confirmada</strong><small><?= e($tracking['destino']) ?></small></div></li>
+      <li class="<?= $stage >= 3 ? 'is-done' : '' ?>"><span class="material-symbols-rounded" aria-hidden="true">directions_bus</span><div><strong>En ruta</strong><small>Unidad Marcopolo G8</small></div></li>
+      <li class="<?= $stage >= 2 ? 'is-done' : '' ?>"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span><div><strong>Autobús listo</strong><small>Abordaje en puerta</small></div></li>
+      <li class="<?= $stage >= 1 ? 'is-done' : '' ?>"><span class="material-symbols-rounded" aria-hidden="true">confirmation_number</span><div><strong>Reserva confirmada</strong><small>#<?= e((string)($tracking['booking_id'] ?? $tracking['id'])) ?></small></div></li>
     </ol>
     <a class="btn btn-primary" href="<?= e(base_url('mis-reservas.php')) ?>">Cerrar seguimiento</a>
   </div>

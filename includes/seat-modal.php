@@ -33,11 +33,11 @@ $isIntl = ($route['tipo'] ?? 'nacional') === 'internacional';
           </div>
           <div class="bus-shell">
             <div class="bus-top">
-              <span><span class="material-symbols-rounded" aria-hidden="true">search_hands_free</span> Conductor</span>
+              <span><span class="material-symbols-rounded" aria-hidden="true">directions_bus</span> Conductor</span>
               <span>Acceso <span class="material-symbols-rounded" aria-hidden="true">door_open</span></span>
             </div>
             <div class="bus-body">
-              <div class="bus-grid" aria-label="Mapa de asientos Marcopolo G8 Paradiso 1800 DD">
+              <div class="bus-grid" role="group" aria-label="Mapa de asientos Marcopolo G8 Paradiso 1800 DD">
                 <?php
                 $rows = ['01','02','03','04','05','06','07','08','09','10','11','12'];
                 foreach ($rows as $row):
@@ -53,22 +53,22 @@ $isIntl = ($route['tipo'] ?? 'nacional') === 'internacional';
                     $cls = $isOcc ? 'is-occupied' : ($isVip ? 'is-vip' : 'is-general');
                     $label = $seat . ($isVip ? ' VIP' : ' General') . ($isOcc ? ' ocupado' : ' disponible');
                 ?>
-                  <button type="button" class="seat-btn <?= $cls ?>" data-seat="<?= e($seat) ?>" data-class="<?= $isVip ? 'VIP' : 'General' ?>" <?= $isOcc ? 'disabled aria-disabled="true"' : '' ?> aria-label="<?= e($label) ?>">
+                  <button type="button" class="seat-btn <?= $cls ?>" data-seat="<?= e($seat) ?>" data-class="<?= $isVip ? 'VIP' : 'General' ?>" <?= $isOcc ? 'disabled aria-disabled="true"' : 'aria-pressed="false"' ?> aria-label="<?= e($label) ?>">
                     <?php if ($isOcc): ?><span class="material-symbols-rounded" aria-hidden="true">close</span><?php else: ?><?= e($seat) ?><?php endif; ?>
                   </button>
                 <?php endforeach; endforeach; ?>
               </div>
             </div>
           </div>
-          <div class="seat-legend" aria-label="Leyenda de asientos">
+          <div class="seat-legend" role="group" aria-label="Leyenda de asientos">
             <span><i class="legend-dot general"></i>General disponible</span>
             <span><i class="legend-dot vip"></i>VIP disponible</span>
             <span><i class="legend-dot selected"></i>Tu selección</span>
             <span><i class="legend-dot occupied"></i>Ocupado / en reserva</span>
           </div>
-          <div class="seat-tabs" role="tablist" aria-label="Tipo de asiento">
-            <button type="button" class="seat-tab is-active" data-focus-class="General" role="tab">Asiento General</button>
-            <button type="button" class="seat-tab" data-focus-class="VIP" role="tab">Asiento VIP</button>
+          <div class="seat-tabs" role="group" aria-label="Tipo de asiento">
+            <button type="button" class="seat-tab is-active" data-focus-class="General" aria-pressed="true">Asiento General</button>
+            <button type="button" class="seat-tab" data-focus-class="VIP" aria-pressed="false">Asiento VIP</button>
           </div>
         </div>
       </section>
@@ -107,7 +107,7 @@ $isIntl = ($route['tipo'] ?? 'nacional') === 'internacional';
           <span>Asiento seleccionado exitosamente</span>
         </div>
 
-        <button type="submit" class="btn btn-primary" style="width:100%;" data-add-seat disabled>Agregar a mi reserva</button>
+        <button type="submit" class="btn btn-primary seat-submit" data-add-seat disabled>Agregar a mi reserva</button>
       </section>
     </form>
   </div>

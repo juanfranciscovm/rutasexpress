@@ -30,7 +30,7 @@ $totalFound = $total ?? 0;
           $active = $activeTipo === $val;
         ?>
           <label class="filter-option <?= $active ? 'is-active' : '' ?>">
-            <span><input type="radio" name="tipo" value="<?= e($val) ?>" <?= $active ? 'checked' : '' ?> style="position:absolute;opacity:0;"> <?= e($label) ?></span>
+            <span><input type="radio" name="tipo" value="<?= e($val) ?>" <?= $active ? 'checked' : '' ?>> <?= e($label) ?></span>
             <span class="filter-count"><?= (int)($filterCounts[$val] ?? 0) ?></span>
           </label>
         <?php endforeach; ?>
@@ -40,12 +40,12 @@ $totalFound = $total ?? 0;
         <div class="price-inputs">
           <input id="filter-min" type="number" name="min" min="0" step="1" placeholder="$ mín" value="<?= e((string)$minVal) ?>">
           <span aria-hidden="true">—</span>
-          <input id="filter-max" type="number" name="max" min="0" step="1" placeholder="$ máx" value="<?= e((string)$maxVal) ?>">
+          <input id="filter-max" type="number" name="max" min="0" step="1" placeholder="$ máx" aria-label="Precio máximo" value="<?= e((string)$maxVal) ?>">
         </div>
       </div>
       <div class="filter-footer">
         <p class="filter-result-count"><span data-filter-count><?= (int)$totalFound ?></span> rutas encontradas</p>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Aplicar filtros</button>
+        <button type="submit" class="btn btn-primary filter-submit">Aplicar filtros</button>
       </div>
     </form>
   </div>

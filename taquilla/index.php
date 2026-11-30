@@ -1,8 +1,8 @@
 <?php
-$adminTitle = 'Venta en Taquilla (POS) | Rutas Express';
+$adminTitle = 'Venta en taquilla | Rutas Express';
 $adminActive = 'pos';
-$adminPageTitle = 'Venta en Taquilla (POS)';
-$adminBreadcrumb = 'Inicio / Ventas y Taquilla / POS';
+$adminPageTitle = 'Venta en taquilla';
+$adminBreadcrumb = 'Inicio / Ventas y taquilla';
 require __DIR__ . '/../includes/admin-shell-start.php';
 require_once __DIR__ . '/../config/booking.php';
 booking_ensure_session();
@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf()) {
 <?php if ($feedback): ?><div class="form-feedback success" role="status"><?= e($feedback) ?></div><?php endif; ?>
 <div class="bento-top">
   <article class="admin-card">
-    <h2 style="font-size:1.2rem;margin-bottom:1rem;">Nueva venta presencial</h2>
+    <h2 class="card-title">Nueva venta presencial</h2>
     <form method="post" class="form-stack"><?= csrf_field() ?>
       <div class="field"><label for="route_id">Ruta</label><select id="route_id" name="route_id" required><?php foreach($routes as $r): ?><option value="<?= e((string)$r['id']) ?>"><?= e($r['origen'].' → '.$r['destino'].' ($'.number_format($r['precio'],2).')') ?></option><?php endforeach; ?></select></div>
       <div class="form-row">
@@ -39,18 +39,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf()) {
         <div class="field"><label for="kg">Equipaje (kg)</label><input id="kg" name="kg" type="number" min="0" step="0.5" value="0"></div>
         <div class="field"><label for="doc">Documento (foto/PDF)</label><input id="doc" type="file" accept=".pdf,.jpg,.jpeg,.png"></div>
       </div>
-      <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
+      <div class="admin-actions">
         <button class="btn btn-primary" type="submit">Agregar a reserva</button>
         <a class="btn btn-ghost" href="<?= e(base_url('resumen-reserva.php')) ?>">Ir a cobro</a>
       </div>
     </form>
   </article>
   <article class="admin-card">
-    <h2 style="font-size:1.2rem;margin-bottom:1rem;">Reglas rápidas</h2>
-    <ul style="display:grid;gap:.6rem;color:var(--text-muted);">
+    <h2 class="card-title">Reglas rápidas</h2>
+    <ul class="rules-list">
       <li>Reservar hasta 20 días antes de la salida.</li>
       <li>Pago completo al menos 24 horas antes, o expira.</li>
-      <li>Cancelación hasta 4 horas antes, fee 10%.</li>
+      <li>Cancelación hasta 4 horas antes, comisión del 10%.</li>
       <li>Internacional: solicitar pasaporte vigente.</li>
       <li>Equipaje: $1.50 por kg.</li>
     </ul>

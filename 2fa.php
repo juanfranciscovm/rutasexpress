@@ -109,9 +109,9 @@ $qrUrl = $otpUrl ? 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&dat
       </div>
       <?php if ($error): ?><div class="alert-error"><?= e($error) ?></div><?php endif; ?>
       <?php if ($mode === 'setup'): ?>
-        <div style="text-align:center;margin-bottom:1rem;">
-          <?php if ($qrUrl): ?><img src="<?= e($qrUrl) ?>" alt="Código QR 2FA" width="180" height="180" style="margin:0 auto;border-radius:12px;background:#fff;padding:8px;"><?php endif; ?>
-          <p style="font-size:.8rem;color:#6B7280;margin-top:.5rem;word-break:break-all;">Secreto: <?= e($setupSecret) ?></p>
+        <div class="qr-block">
+          <?php if ($qrUrl): ?><img src="<?= e($qrUrl) ?>" alt="Código QR 2FA" width="180" height="180" class="qr-code"><?php endif; ?>
+          <p class="secret-text">Secreto: <?= e($setupSecret) ?></p>
         </div>
       <?php endif; ?>
       <form method="post" action="<?= e(base_url('2fa.php' . ($mode === 'setup' ? '?setup=1' : ''))) ?>" novalidate>
