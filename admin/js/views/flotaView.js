@@ -1,7 +1,7 @@
 import { rutasExpressService } from '../services/rutasExpressService.js';
 import { escapeHtml, showToast, validateForm } from '../components/ui.js';
 import { openModal } from '../components/modal.js';
-import { buildBusCabinHtml } from '../components/seatMap.js';
+import { mountBus3DViewer } from '../components/bus3DViewer.js';
 
 /**
  * Abre el modal de Crear / Editar Autobús.
@@ -114,9 +114,14 @@ function openDeleteBusModal(bus, onDone) {
 }
 
 export async function renderFlotaView(container) {
-  const { autobuses, modelos, propietarios, clasesAsientos } = await rutasExpressService.listFlota();
+  const { autobuses, modelos, propietarios, clasesAsientos, ocupadosPorBus = {}, ocupadosOnline = [] } = await rutasExpressService.listFlota();
 
   const refresh = () => renderFlotaView(container);
+
+  if (window.__reAdminBus3DViewer) {
+    try { window.__reAdminBus3DViewer.destroy(); } catch (e) {}
+    window.__reAdminBus3DViewer = null;
+  }
 
   container.innerHTML = `
     <header class="page-header">
@@ -182,8 +187,8 @@ export async function renderFlotaView(container) {
               </tr>
             </thead>
             <tbody>
-              ${autobuses.map((bus) => `
-                <tr>
+              ${autobuses.length ? autobuses.map((bus, idx) => `
+                <tr class="is-clickable ${idx === 0 ? 'is-selected-row' : ''}" data-select-bus="${bus.id_autobus}" tabindex="0">
                   <td><span class="badge badge-info">${escapeHtml(bus.placa)}</span></td>
                   <td>
                     <span class="cell-primary">${escapeHtml(bus.modelo?.marca)}</span>
@@ -214,7 +219,7 @@ export async function renderFlotaView(container) {
                     </div>
                   </td>
                 </tr>`
-              ).join('')}
+              ).join('') : `<tr><td colspan="5"><div class="empty-state" style="padding:20px;"><h3>Sin unidades</h3><p>Registra un autobús para comenzar.</p></div></td></tr>`}
             </tbody>
           </table>
         </div>
@@ -223,58 +228,113 @@ export async function renderFlotaView(container) {
       <article class="card">
         <div class="card-header" style="flex-wrap:wrap;">
           <div>
-            <h2 class="card-title">Distribución de Asientos por Modelo</h2>
-            <p class="card-subtitle">Plano de cabina 2+2 alineado con Detalle de Ruta</p>
+            <h2 class="card-title">Distribución de Asientos por Modelo (3D)</h2>
+            <p class="card-subtitle" id="flotaBusSubtitle">Marcopolo G8 Paradiso 1800 DD · Piso 1 General (1–20) / Piso 2 VIP (21–40)</p>
           </div>
-          <select id="flotaModelSelect" class="select-field" aria-label="Seleccionar modelo de autobús">
-            ${modelos
-              .map(
-                (m) => `<option value="${m.id_modelo_autobus}">${escapeHtml(m.marca)} ${escapeHtml(m.modelo)} (${m.capacidad} pax)</option>`
-              )
-              .join('')}
+          <select id="flotaModelSelect" class="select-field" aria-label="Seleccionar unidad o modelo">
+            ${autobuses.length
+              ? autobuses.map((b) => `<option value="bus:${b.id_autobus}">${escapeHtml(b.placa)} · ${escapeHtml(b.modelo?.marca)} ${escapeHtml(b.modelo?.modelo)}</option>`).join('')
+              : modelos.map((m) => `<option value="mod:${m.id_modelo_autobus}">${escapeHtml(m.marca)} ${escapeHtml(m.modelo)} (${m.capacidad} pax)</option>`).join('')}
           </select>
         </div>
 
         <div class="tabs-bar" id="flotaSeatTabs" style="margin-bottom:14px;">
-          <button type="button" class="tab-btn is-active" data-flota-filter="todos">Todos</button>
-          <button type="button" class="tab-btn" data-flota-filter="vip">Asiento VIP / Ejecutivo</button>
-          <button type="button" class="tab-btn" data-flota-filter="semicama">Semi-cama</button>
-          <button type="button" class="tab-btn" data-flota-filter="general">Asiento General</button>
+          <button type="button" class="tab-btn is-active" data-flota-filter="general">Asiento General (Piso 1)</button>
+          <button type="button" class="tab-btn" data-flota-filter="vip">Asiento VIP (Piso 2)</button>
+          <button type="button" class="tab-btn" data-flota-filter="todos">Todos (2 Pisos)</button>
         </div>
 
-        <div id="flotaCabinContainer" class="seat-cabin-backdrop"></div>
+        <div id="flotaBus3DStage" class="admin-bus-3d-stage">
+          <span class="admin-bus-cam-hint">Arrastra para rotar · Rueda para zoom</span>
+          <div class="admin-bus-cam-controls" aria-label="Controles de cámara 3D">
+            <button type="button" class="btn btn-secondary btn-sm" data-bus-cam="in" aria-label="Acercar">+</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-bus-cam="out" aria-label="Alejar">&minus;</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-bus-cam="reset">Centrar vista</button>
+          </div>
+        </div>
+
+        <div class="admin-bus-legend">
+          <span><i class="legend-dot is-general"></i> General (Piso 1)</span>
+          <span><i class="legend-dot is-vip"></i> VIP (Piso 2)</span>
+          <span><i class="legend-dot is-occupied"></i> Ocupado</span>
+          <span><i class="legend-dot is-selected"></i> Seleccionado</span>
+        </div>
+
+        <div id="flotaSeatInfo" class="admin-bus-seat-info">
+          Haz clic en cualquier asiento del autobús 3D para inspeccionar su número, piso y estado en tiempo real.
+        </div>
       </article>
     </div>
   `;
 
-  // Renderizado dinámico de cabina por modelo y clase
   const modelSelect = document.getElementById('flotaModelSelect');
-  const cabinWrap = document.getElementById('flotaCabinContainer');
-  let activeSeatFilter = 'todos';
+  const stageEl = document.getElementById('flotaBus3DStage');
+  const seatInfoEl = document.getElementById('flotaSeatInfo');
+  const subtitleEl = document.getElementById('flotaBusSubtitle');
 
-  const drawCabin = () => {
-    const modelId = Number(modelSelect?.value || modelos[0]?.id_modelo_autobus);
-    const modelo = modelos.find((m) => Number(m.id_modelo_autobus) === modelId) || modelos[0];
-    if (!cabinWrap || !modelo) return;
-
-    cabinWrap.innerHTML = buildBusCabinHtml({
-      title: `${modelo.marca} ${modelo.modelo}`,
-      subtitle: `Capacidad homologada: ${modelo.capacidad} asientos`,
-      asientos: modelo.asientos || [],
-      filterKey: activeSeatFilter,
-      interactive: false,
-    });
+  const getOccupiedForSelection = () => {
+    const val = String(modelSelect?.value || '');
+    if (val.startsWith('bus:')) {
+      const idBus = Number(val.split(':')[1]);
+      const busOcc = ocupadosPorBus[idBus] || [];
+      return [...new Set([...busOcc, ...ocupadosOnline])];
+    }
+    return ocupadosOnline;
   };
 
-  modelSelect?.addEventListener('change', drawCabin);
+  const viewer = mountBus3DViewer(stageEl, {
+    initialFloor: 'general',
+    occupiedSeats: getOccupiedForSelection(),
+    onSeatClick: (info) => {
+      if (!seatInfoEl) return;
+      seatInfoEl.innerHTML = `
+        <strong>Asiento #${info.numero}</strong> · Piso ${info.piso} · Clase <strong>${escapeHtml(info.clase)}</strong> ·
+        Estado: <span class="badge ${info.ocupado ? 'badge-danger' : 'badge-success'}">${info.ocupado ? 'Ocupado' : 'Disponible'}</span>
+      `;
+    },
+  });
+  window.__reAdminBus3DViewer = viewer;
+
+  modelSelect?.addEventListener('change', () => {
+    viewer?.setOccupiedSeats(getOccupiedForSelection());
+    const val = String(modelSelect.value || '');
+    if (val.startsWith('bus:')) {
+      const idBus = Number(val.split(':')[1]);
+      const bus = autobuses.find((b) => Number(b.id_autobus) === idBus);
+      if (bus && subtitleEl) {
+        subtitleEl.textContent = `Unidad ${bus.placa} · ${bus.modelo?.marca || ''} ${bus.modelo?.modelo || ''} · ${getOccupiedForSelection().length} asiento(s) ocupado(s)`;
+      }
+      container.querySelectorAll('[data-select-bus]').forEach((r) => {
+        r.classList.toggle('is-selected-row', Number(r.dataset.selectBus) === idBus);
+      });
+    }
+  });
+
   container.querySelectorAll('[data-flota-filter]').forEach((tab) => {
     tab.addEventListener('click', () => {
-      activeSeatFilter = tab.dataset.flotaFilter;
       container.querySelectorAll('[data-flota-filter]').forEach((t) => t.classList.toggle('is-active', t === tab));
-      drawCabin();
+      viewer?.setFloor(tab.dataset.flotaFilter);
     });
   });
-  drawCabin();
+
+  container.querySelectorAll('[data-bus-cam]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const act = btn.dataset.busCam;
+      if (act === 'reset') viewer?.resetCamera();
+      else viewer?.zoom(act);
+    });
+  });
+
+  container.querySelectorAll('[data-select-bus]').forEach((row) => {
+    row.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      const idBus = row.dataset.selectBus;
+      if (modelSelect) {
+        modelSelect.value = `bus:${idBus}`;
+        modelSelect.dispatchEvent(new Event('change'));
+      }
+    });
+  });
 
   // Botón Nuevo autobús
   document.getElementById('btnNuevoBus')?.addEventListener('click', () => {
@@ -283,7 +343,8 @@ export async function renderFlotaView(container) {
 
   // Botones Editar
   container.querySelectorAll('[data-edit-bus]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
       const bus = autobuses.find((b) => b.id_autobus === Number(btn.dataset.editBus));
       if (bus) openBusModal(bus, modelos, propietarios, refresh);
     });
@@ -291,7 +352,8 @@ export async function renderFlotaView(container) {
 
   // Botones Eliminar
   container.querySelectorAll('[data-delete-bus]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
       const bus = autobuses.find((b) => b.id_autobus === Number(btn.dataset.deleteBus));
       if (bus) openDeleteBusModal(bus, refresh);
     });

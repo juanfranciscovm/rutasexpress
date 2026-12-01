@@ -4,13 +4,12 @@ import { escapeHtml, formatCurrency, formatDateTime, renderBadge } from './ui.js
 
 /**
  * Normaliza etiquetas de clase de asiento para alinear el esquema ER
- * (Ejecutivo / Semi-cama / Estándar) con los tabs visuales del sitio público (VIP / General).
+ * (Ejecutivo / Estándar) con los tabs visuales del sitio público (VIP / General).
  */
 function matchesClassFilter(claseNombre, filterKey) {
   if (filterKey === 'todos') return true;
   const norm = String(claseNombre || '').toLowerCase();
   if (filterKey === 'vip') return norm.includes('ejecutivo') || norm.includes('vip');
-  if (filterKey === 'semicama') return norm.includes('semi');
   if (filterKey === 'general') return norm.includes('estándar') || norm.includes('estandar') || norm.includes('general');
   return true;
 }
@@ -39,9 +38,7 @@ export function buildBusCabinHtml({
     const normClass = String(seat.claseNombre || '').toLowerCase();
     const classMod = normClass.includes('ejecutivo') || normClass.includes('vip')
       ? 'is-vip'
-      : normClass.includes('semi')
-        ? 'is-semicama'
-        : 'is-general';
+      : 'is-general';
 
     const stateCls = isSelected ? 'is-selected' : isOccupied ? 'is-occupied' : 'is-available';
     const tag = interactive ? 'button' : 'div';
@@ -190,7 +187,6 @@ export function openTripSeatMapModal({ viaje, asientos }) {
           <div class="tabs-bar seat-class-tabs" role="tablist" aria-label="Filtrar clase de asiento">
             <button type="button" class="tab-btn ${activeFilter === 'todos' ? 'is-active' : ''}" data-seat-filter="todos">Todos (${asientos.length})</button>
             <button type="button" class="tab-btn ${activeFilter === 'vip' ? 'is-active' : ''}" data-seat-filter="vip">Asiento VIP / Ejecutivo</button>
-            <button type="button" class="tab-btn ${activeFilter === 'semicama' ? 'is-active' : ''}" data-seat-filter="semicama">Semi-cama</button>
             <button type="button" class="tab-btn ${activeFilter === 'general' ? 'is-active' : ''}" data-seat-filter="general">Asiento General</button>
           </div>
         </div>

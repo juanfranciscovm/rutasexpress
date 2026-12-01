@@ -66,7 +66,7 @@ export const INITIAL_DB = {
 
   clases_asientos: [
     { id_clase_asiento: 1, clase_asiento: 'Ejecutivo' },
-    { id_clase_asiento: 2, clase_asiento: 'Semi-cama' },
+    { id_clase_asiento: 2, clase_asiento: 'VIP' },
     { id_clase_asiento: 3, clase_asiento: 'Estándar' },
   ],
 

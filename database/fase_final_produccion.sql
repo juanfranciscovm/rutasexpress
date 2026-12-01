@@ -27,3 +27,11 @@ PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 SET @col_exists = (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='usuarios' AND COLUMN_NAME='ciudad');
 SET @sql = IF(@col_exists=0, 'ALTER TABLE usuarios ADD COLUMN ciudad VARCHAR(120) DEFAULT NULL AFTER telefono', 'SELECT 1');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- Unidades iniciales de flota (idempotente)
+INSERT INTO autobuses (placa, id_propietario_bus, id_modelo_autobus)
+SELECT 'RE-101', 1, 1 WHERE NOT EXISTS (SELECT 1 FROM autobuses WHERE placa = 'RE-101');
+INSERT INTO autobuses (placa, id_propietario_bus, id_modelo_autobus)
+SELECT 'RE-102', 1, 1 WHERE NOT EXISTS (SELECT 1 FROM autobuses WHERE placa = 'RE-102');
+INSERT INTO autobuses (placa, id_propietario_bus, id_modelo_autobus)
+SELECT 'RE-103', 1, 1 WHERE NOT EXISTS (SELECT 1 FROM autobuses WHERE placa = 'RE-103');

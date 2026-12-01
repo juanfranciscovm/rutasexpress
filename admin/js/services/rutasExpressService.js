@@ -35,8 +35,10 @@ const db = structuredClone(INITIAL_DB);
 const byId = (list, key, id) => list.find((item) => item[key] === id) || null;
 
 async function requestApi(resource, options = {}) {
+  const [resName, ...extraParts] = String(resource).split('&');
   const separator = API_CONFIG.baseUrl.includes('?') ? '&' : '?';
-  const url = `${API_CONFIG.baseUrl}${separator}resource=${encodeURIComponent(resource)}`;
+  const extraQuery = extraParts.length ? `&${extraParts.join('&')}` : '';
+  const url = `${API_CONFIG.baseUrl}${separator}resource=${encodeURIComponent(resName)}${extraQuery}`;
   const fetchOptions = {
     credentials: 'include',
     headers: {

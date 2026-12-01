@@ -65,7 +65,6 @@
               <button type="button" class="nav-item-btn" data-route="pagos">
                 <span class="nav-icon-box"><span class="material-symbols-rounded" aria-hidden="true">payments</span></span>
                 <span>Pagos</span>
-                <span class="nav-item-badge">1 rev.</span>
               </button>
             </li>
             <li>
@@ -214,6 +213,14 @@
   <!-- Contenedor de toasts -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
   <script type="module" src="./js/app.js"></script>
 </body>
 </html>

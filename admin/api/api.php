@@ -1295,12 +1295,34 @@ try {
             $propietarios   = $pdo->query("SELECT id_propietario_bus, propietario_bus FROM " . safeTable($T, 'propietarios_buses'))->fetchAll(PDO::FETCH_ASSOC);
             $clasesAsientos = $pdo->query("SELECT id_clase_asiento, clase_asiento FROM " . safeTable($T, 'clases_asientos'))->fetchAll(PDO::FETCH_ASSOC);
 
+            $ocupadosPorBus = [];
+            try {
+                $occRows = $pdo->query("
+                    SELECT v.id_autobus, asi.numero
+                    FROM " . safeTable($T, 'reservas') . " r
+                    INNER JOIN " . safeTable($T, 'viajes') . " v ON v.id_viaje = r.id_viaje
+                    INNER JOIN " . safeTable($T, 'asientos') . " asi ON asi.id_asiento = r.id_asiento
+                    WHERE r.estado <> 'cancelada'
+                ")->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($occRows as $or) {
+                    $ocupadosPorBus[(int) $or['id_autobus']][] = (int) $or['numero'];
+                }
+            } catch (Throwable $e) {}
+
+            $ocupadosOnline = [];
+            try {
+                $raRows = $pdo->query("SELECT DISTINCT numero_asiento FROM reservas_asientos WHERE estado <> 'cancelado'")->fetchAll(PDO::FETCH_COLUMN);
+                $ocupadosOnline = array_values(array_map('intval', $raRows));
+            } catch (Throwable $e) {}
+
             jsonResponse([
-                'ok'             => true,
-                'autobuses'      => $autobuses,
-                'modelos'        => $modelos,
-                'propietarios'   => $propietarios,
-                'clasesAsientos' => $clasesAsientos,
+                'ok'              => true,
+                'autobuses'       => $autobuses,
+                'modelos'         => $modelos,
+                'propietarios'    => $propietarios,
+                'clasesAsientos'  => $clasesAsientos,
+                'ocupadosPorBus'  => $ocupadosPorBus,
+                'ocupadosOnline'  => $ocupadosOnline,
             ]);
         }
 

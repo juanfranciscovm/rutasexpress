@@ -400,11 +400,6 @@
   color: var(--re-azul-ruta);
 }
 
-.seat-pill.is-semicama {
-  border-color: rgba(30, 195, 216, 0.45);
-  background-color: var(--re-celeste-soft);
-  color: #0E7490;
-}
 
 /* Tabs secundarias */
 .tabs-bar {
@@ -789,11 +784,7 @@ div.bus-seat-btn {
 }
 
 .bus-seat-btn.is-vip {
-  border-color: rgba(29, 126, 189, 0.55);
-}
-
-.bus-seat-btn.is-semicama {
-  border-color: rgba(30, 195, 216, 0.65);
+  border-color: rgba(236, 115, 43, 0.55);
 }
 
 .bus-seat-btn.is-available:hover {
@@ -961,4 +952,88 @@ body.dark-mode .legend-dot.is-selected {
     background: #fff;
     color: #111;
   }
+}
+
+/* Visor 3D Marcopolo G8 Paradiso 1800 DD en Flota y Asientos */
+.admin-bus-3d-stage {
+  position: relative;
+  width: 100%;
+  height: 390px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 35%, #162238 0%, #0b111e 100%);
+  border: 1px solid var(--re-border);
+  overflow: hidden;
+}
+
+.admin-bus-cam-hint {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  z-index: 2;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(248, 250, 252, 0.78);
+  background: rgba(15, 23, 42, 0.65);
+  padding: 5px 10px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.admin-bus-cam-controls {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+}
+
+.admin-bus-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--re-text-muted);
+}
+
+.admin-bus-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-bus-legend .legend-dot.is-general {
+  background: #1877BE;
+  border-color: #1877BE;
+}
+
+.admin-bus-legend .legend-dot.is-vip {
+  background: #EC732B;
+  border-color: #EC732B;
+}
+
+.admin-bus-legend .legend-dot.is-occupied {
+  background: #c62828;
+  border-color: #c62828;
+}
+
+.admin-bus-legend .legend-dot.is-selected {
+  background: #19B5D8;
+  border-color: #19B5D8;
+}
+
+.admin-bus-seat-info {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--re-bg-subtle);
+  border: 1px solid var(--re-border);
+  font-size: 0.8rem;
+  color: var(--re-text);
+}
+
+.data-table tr.is-selected-row {
+  background: rgba(24, 119, 190, 0.08);
 }
