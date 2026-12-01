@@ -192,12 +192,16 @@ html[data-theme="dark"] .detail-price { color:var(--color-route-ink); }
 
 /* Contact */
 .contact-grid { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:stretch; padding:56px 0; }
-.contact-copy h1 { font-size:clamp(2.2rem,5vw,3.5rem); margin-bottom:1rem; }
+.contact-copy .eyebrow { color:var(--color-route-ink); font-family:var(--font-sans); font-weight:700; letter-spacing:.06em; }
+.contact-copy h1 { font-family:var(--font-titulos); font-size:clamp(2.2rem,5vw,3.5rem); color:var(--text); margin-bottom:1rem; }
 .contact-copy > p { color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem; max-width:60ch; }
-.contact-visual { border-radius:20px; min-height:620px; overflow:hidden; border:1px solid var(--border); background:var(--bg-muted); display:grid; place-items:center; padding:2rem; color:var(--text-muted); text-align:center; }
-.contact-visual-content { display:grid; justify-items:center; gap:.75rem; }
-.contact-visual-content .material-symbols-rounded { font-size:72px; display:block; }
-.contact-visual-content p { max-width:38ch; color:var(--text); }
+.contact-submit-btn { background:var(--color-express); color:var(--color-white); border-radius:var(--radius-sm); padding:.85rem 1.75rem; font-weight:700; letter-spacing:.03em; box-shadow:var(--shadow-btn); }
+.contact-submit-btn:hover { background:var(--color-express-hover); }
+.contact-draft-notice { padding:.85rem 1rem; border-radius:var(--radius-sm); background:rgba(24,119,190,.10); border:1px solid rgba(24,119,190,.28); color:var(--text); font-size:.9rem; line-height:1.5; }
+.contact-draft-notice a { color:var(--color-route-ink); font-weight:700; text-decoration:underline; margin-left:4px; }
+html[data-theme="dark"] .contact-draft-notice { background:rgba(25,181,216,.12); border-color:rgba(25,181,216,.32); }
+.contact-visual { border-radius:20px; min-height:520px; overflow:hidden; border:1px solid var(--border); background:var(--bg-muted); padding:0; display:flex; box-shadow:var(--shadow-md); }
+.contact-photo { width:100%; height:100%; object-fit:cover; display:block; border-radius:20px; }
 /* FAQ */
 .faq-layout { display:grid; grid-template-columns:340px 1fr; gap:24px; max-width:960px; margin:32px auto 0; }
 .faq-list, .faq-answer { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:1rem; box-shadow:var(--shadow); }
