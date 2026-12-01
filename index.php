@@ -2,7 +2,7 @@
 require_once __DIR__ . '/config/app.php';
 require_once __DIR__ . '/config/auth.php';
 
-$pageTitle = 'Rutas Express | Es posma de larga distancia';
+$pageTitle = 'Rutas Express | Inicio';
 $pageDescription = 'Reserva y compra pasajes de larga distancia con Rutas Express. Flota climatizada, selección de asiento y viajes seguros.';
 $bodyClass = 'page-home';
 $extraCss = ['assets/css/pages/public.css'];
@@ -32,6 +32,8 @@ try {
     $popularRoutes = [
         ['id' => '1', 'origen' => 'Puerto La Cruz', 'destino' => 'Caracas', 'duracion' => '5 h aprox. · Servicio diurno', 'precio' => 25.00, 'tipo' => 'nacional', 'imagen_url' => 'assets/img/bus-ruta-popular.png'],
         ['id' => '2', 'origen' => 'Caracas', 'destino' => 'Maracaibo', 'duracion' => '10 h aprox. · Servicio nocturno', 'precio' => 45.00, 'tipo' => 'nacional', 'imagen_url' => 'assets/img/bus-ruta-popular.png'],
+        ['id' => '3', 'origen' => 'Valencia', 'destino' => 'Puerto Ordaz', 'duracion' => '9 h aprox. · Servicio cómodo', 'precio' => 38.00, 'tipo' => 'nacional', 'imagen_url' => 'assets/img/bus-ruta-popular.png'],
+        ['id' => '4', 'origen' => 'Caracas', 'destino' => 'Bogotá', 'duracion' => 'Ruta internacional · Pasaporte', 'precio' => 120.00, 'tipo' => 'internacional', 'imagen_url' => 'assets/img/bus-ruta-popular.png'],
     ];
 }
 
@@ -50,7 +52,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
       </div>
       <div class="hero-visual" aria-hidden="true">
-        <img src="<?= e(base_url('assets/bus.png')) ?>" alt="Autobús Marcopolo G8 de Rutas Express" width="1024" height="512" loading="eager">
+        <img src="<?= e(base_url('assets/img/bus-hero-banner.png')) ?>" alt="Autobús Marcopolo G8 de Rutas Express" width="1024" height="512" loading="eager">
       </div>
     </div>
   </section>

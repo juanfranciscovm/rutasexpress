@@ -259,6 +259,26 @@
     renderDots();
   });
 
+  const getVisibleLimit = () => {
+    if (window.innerWidth <= 767) return 1;
+    if (window.innerWidth <= 1023) return 2;
+    return 4;
+  };
+
+  const syncCarouselVisibility = (track) => {
+    if (!track) return;
+    const limit = getVisibleLimit();
+    Array.from(track.children).forEach((card, idx) => {
+      card.style.display = idx < limit ? '' : 'none';
+    });
+  };
+
+  const popularTrack = document.getElementById('popular-routes');
+  if (popularTrack) {
+    syncCarouselVisibility(popularTrack);
+    window.addEventListener('resize', () => syncCarouselVisibility(popularTrack));
+  }
+
   document.querySelectorAll('[data-carousel]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const targetId = btn.dataset.carouselTarget || '';
@@ -272,6 +292,9 @@
         const cards = Array.from(track.children);
         if (btn.dataset.carousel === 'next') track.appendChild(cards[0]);
         else track.insertBefore(cards[cards.length - 1], cards[0]);
+      }
+      if (track.id === 'popular-routes') {
+        syncCarouselVisibility(track);
       }
     });
   });
