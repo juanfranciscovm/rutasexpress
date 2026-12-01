@@ -100,8 +100,8 @@ async function hydrateShellMetadata() {
   const envDot = document.querySelector('.sidebar-env-dot');
   if (envPillText) {
     envPillText.textContent = conn.activeSource === 'api'
-      ? `MySQL En Vivo · ${conn.database}`
-      : 'Preview Local · API Lista';
+      ? `MySQL · ${conn.database}`
+      : 'Vista Local';
   }
   if (envDot) {
     envDot.style.backgroundColor = conn.activeSource === 'api' ? '#16A34A' : 'var(--re-celeste)';
@@ -150,10 +150,7 @@ function handleLogoutPreview() {
     title: 'Salir o Cerrar Sesión',
     bodyHtml: `
       <p style="color:var(--re-text-body); margin-bottom:10px;">
-        El Panel Administrativo está conectado al proyecto principal de <strong>Rutas Express</strong>.
-      </p>
-      <p style="font-size:0.8rem; color:var(--re-text-muted);">
-        Puedes volver a la página principal (<code>index.php</code>) para seguir probando o cerrar la sesión activa en <code>logout.php</code>.
+        Elige si deseas volver al sitio principal de <strong>Rutas Express</strong> o cerrar tu sesión activa.
       </p>
     `,
     footerHtml: `
@@ -221,25 +218,33 @@ function bindShellEvents() {
     renderCurrentRoute();
   });
 
-  // ── Dark Mode Toggle ──────────────────────────────────────
+  // ── Tema Global (re-theme compartido con sitio principal) ─
   const darkToggle = document.getElementById('darkModeToggle');
   const darkIcon   = document.getElementById('darkModeIcon');
 
-  function applyDarkMode(enabled) {
-    document.body.classList.toggle('dark-mode', enabled);
+  function applyTheme(theme) {
+    const enabled = theme === 'dark';
+    document.documentElement.setAttribute('data-theme', enabled ? 'dark' : 'light');
     if (darkIcon) darkIcon.textContent = enabled ? 'light_mode' : 'dark_mode';
     darkToggle?.setAttribute('aria-label', enabled ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
     darkToggle?.setAttribute('title', enabled ? 'Modo claro' : 'Modo oscuro');
   }
 
-  // Cargar preferencia guardada
-  const savedDark = localStorage.getItem('re_darkMode') === 'true';
-  applyDarkMode(savedDark);
+  const initialTheme = document.documentElement.getAttribute('data-theme')
+    || localStorage.getItem('re-theme')
+    || 'light';
+  applyTheme(initialTheme);
 
   darkToggle?.addEventListener('click', () => {
-    const enabled = !document.body.classList.contains('dark-mode');
-    applyDarkMode(enabled);
-    localStorage.setItem('re_darkMode', String(enabled));
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('re-theme', next);
+    applyTheme(next);
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 're-theme' && e.newValue) {
+      applyTheme(e.newValue);
+    }
   });
 
   // ── Ripple en botones del sidebar ─────────────────────────

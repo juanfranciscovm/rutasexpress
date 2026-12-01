@@ -248,7 +248,7 @@ a {
 }
 
 .nav-item-btn.is-danger:hover .nav-icon-box {
-  background-color: #FECACA;
+  background-color: var(--re-danger-bg);
   color: var(--re-danger-text);
 }
 
@@ -647,34 +647,34 @@ a {
 /* ============================================================
    Dark mode — transiciones del shell y sidebar
    ============================================================ */
-body.dark-mode .sidebar {
+html[data-theme="dark"] .sidebar {
   background-color: var(--re-surface);
   border-right-color: var(--re-border);
 }
 
-body.dark-mode .topbar {
+html[data-theme="dark"] .topbar {
   background-color: rgba(17, 20, 24, 0.90);
   border-bottom-color: var(--re-border);
 }
 
-body.dark-mode .topbar-search input {
+html[data-theme="dark"] .topbar-search input {
   background-color: var(--re-surface-subtle);
   border-color: var(--re-border);
   color: var(--re-text-dark);
 }
 
-body.dark-mode .icon-action-btn,
-body.dark-mode .profile-chip {
+html[data-theme="dark"] .icon-action-btn,
+html[data-theme="dark"] .profile-chip {
   background-color: var(--re-surface-subtle);
   border-color: var(--re-border);
 }
 
-body.dark-mode .popover-panel {
+html[data-theme="dark"] .popover-panel {
   background-color: var(--re-surface);
   border-color: var(--re-border);
 }
 
-body.dark-mode .sidebar-brand-title .brand-rutas {
+html[data-theme="dark"] .sidebar-brand-title .brand-rutas {
   color: var(--re-azul-ruta);
 }
 
@@ -725,7 +725,7 @@ body.dark-mode .sidebar-brand-title .brand-rutas {
   background-color: var(--re-azul-ruta-soft);
 }
 
-body.dark-mode #darkModeToggle {
+html[data-theme="dark"] #darkModeToggle {
   background-color: var(--re-surface-subtle);
   border-color: var(--re-border);
   color: var(--re-celeste);

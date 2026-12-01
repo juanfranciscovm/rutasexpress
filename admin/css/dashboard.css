@@ -669,7 +669,7 @@
   justify-content: center;
 }
 
-body.dark-mode .seat-cabin-backdrop {
+html[data-theme="dark"] .seat-cabin-backdrop {
   background: linear-gradient(145deg, #1E2530 0%, #151A22 100%);
   border: 1px solid var(--re-border);
 }
@@ -794,15 +794,15 @@ div.bus-seat-btn {
 }
 
 .bus-seat-btn.is-occupied {
-  background: #E2E8F0;
-  border-color: #CBD5E1;
-  color: #64748B;
+  background: var(--re-neutral-bg);
+  border-color: var(--re-border-strong);
+  color: var(--re-text-muted);
 }
 
-body.dark-mode .bus-seat-btn.is-occupied {
-  background: #334155;
-  border-color: #475569;
-  color: #94A3B8;
+html[data-theme="dark"] .bus-seat-btn.is-occupied {
+  background: var(--re-surface-subtle);
+  border-color: var(--re-border-strong);
+  color: var(--re-text-label);
 }
 
 .bus-seat-btn.is-selected {
@@ -812,7 +812,7 @@ body.dark-mode .bus-seat-btn.is-occupied {
   box-shadow: 0 4px 10px rgba(34, 37, 42, 0.28);
 }
 
-body.dark-mode .bus-seat-btn.is-selected {
+html[data-theme="dark"] .bus-seat-btn.is-selected {
   background: var(--re-azul-ruta);
   border-color: var(--re-azul-ruta);
 }
@@ -857,7 +857,7 @@ body.dark-mode .bus-seat-btn.is-selected {
   border-color: var(--re-asfalto);
 }
 
-body.dark-mode .legend-dot.is-selected {
+html[data-theme="dark"] .legend-dot.is-selected {
   background: var(--re-azul-ruta);
   border-color: var(--re-azul-ruta);
 }

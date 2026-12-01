@@ -62,13 +62,13 @@ export function renderSmoothLineChart(container, { labels, ingresos, reservas })
     const y = pad.top + plotH * (1 - ratio);
     const tickVal = Math.round(maxVal * ratio);
     return `
-      <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${width - pad.right}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-dasharray="3 4" />
-      <text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#64748B" font-size="10" font-weight="600">$${tickVal >= 1000 ? `${(tickVal / 1000).toFixed(1)}k` : tickVal}</text>
+      <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${width - pad.right}" y2="${y.toFixed(1)}" stroke="var(--re-border)" stroke-dasharray="3 4" />
+      <text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--re-text-muted)" font-size="10" font-weight="600">$${tickVal >= 1000 ? `${(tickVal / 1000).toFixed(1)}k` : tickVal}</text>
     `;
   }).join('');
 
   const xLabels = pts.map((p) => `
-    <text x="${p.x.toFixed(1)}" y="${height - 6}" text-anchor="middle" fill="#64748B" font-size="10.5" font-weight="600">${escapeHtml(p.label)}</text>
+    <text x="${p.x.toFixed(1)}" y="${height - 6}" text-anchor="middle" fill="var(--re-text-muted)" font-size="10.5" font-weight="600">${escapeHtml(p.label)}</text>
   `).join('');
 
   const dots = pts.map((p, i) => `
@@ -77,8 +77,8 @@ export function renderSmoothLineChart(container, { labels, ingresos, reservas })
       cx="${p.x.toFixed(1)}"
       cy="${p.y.toFixed(1)}"
       r="4.5"
-      fill="#FFFFFF"
-      stroke="#1D7EBD"
+      fill="var(--re-surface)"
+      stroke="var(--re-azul-ruta)"
       stroke-width="2.5"
       tabindex="0"
       data-idx="${i}"
@@ -92,22 +92,22 @@ export function renderSmoothLineChart(container, { labels, ingresos, reservas })
       <svg class="line-chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Evolución de ingresos y reservas del período">
         <defs>
           <linearGradient id="reAreaGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#1D7EBD" stop-opacity="0.22" />
-            <stop offset="100%" stop-color="#1D7EBD" stop-opacity="0.01" />
+            <stop offset="0%" stop-color="var(--re-azul-ruta)" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="var(--re-azul-ruta)" stop-opacity="0.01" />
           </linearGradient>
         </defs>
         ${gridLines}
         <path d="${areaPath}" fill="url(#reAreaGradient)" />
-        <path d="${resPath}" fill="none" stroke="#1EC3D8" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" />
-        <path d="${linePath}" fill="none" stroke="#1D7EBD" stroke-width="3" stroke-linecap="round" />
+        <path d="${resPath}" fill="none" stroke="var(--re-celeste)" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" />
+        <path d="${linePath}" fill="none" stroke="var(--re-azul-ruta)" stroke-width="3" stroke-linecap="round" />
         ${xLabels}
         ${dots}
       </svg>
       <div class="chart-tooltip" hidden></div>
     </div>
     <div class="chart-legend-inline">
-      <span><span class="legend-swatch" style="background:#1D7EBD"></span>Ingresos por boletos</span>
-      <span><span class="legend-swatch" style="background:#1EC3D8"></span>Volumen de reservas</span>
+      <span><span class="legend-swatch" style="background:var(--re-azul-ruta)"></span>Ingresos por boletos</span>
+      <span><span class="legend-swatch" style="background:var(--re-celeste)"></span>Volumen de reservas</span>
     </div>
   `;
 
@@ -173,7 +173,7 @@ export function renderDonutChart(container, { items, centerValue, centerLabel })
           return circleHtml;
         })
         .join('')
-    : `<circle cx="75" cy="75" r="${radius}" fill="none" stroke="#E2E8F0" stroke-width="18" />`;
+    : `<circle cx="75" cy="75" r="${radius}" fill="none" stroke="var(--re-border)" stroke-width="18" />`;
 
   const legendHtml = items.map((item) => {
     const pct = total > 0 ? Math.round((item.count / total) * 100) : 0;
@@ -183,7 +183,7 @@ export function renderDonutChart(container, { items, centerValue, centerLabel })
           <span class="legend-swatch" style="background:${item.color}; margin-right:0; border-radius:50%;"></span>
           <span class="donut-legend-name">${escapeHtml(item.label)}</span>
         </span>
-        <span class="donut-legend-val">${item.count} <span style="color:#64748B; font-weight:600;">(${pct}%)</span></span>
+        <span class="donut-legend-val">${item.count} <span style="color:var(--re-text-muted); font-weight:600;">(${pct}%)</span></span>
       </li>
     `;
   }).join('');
@@ -192,7 +192,7 @@ export function renderDonutChart(container, { items, centerValue, centerLabel })
     <div class="donut-layout">
       <div class="donut-svg-wrap">
         <svg class="donut-svg" viewBox="0 0 150 150" role="img" aria-label="Distribución de ${escapeHtml(centerLabel)}: ${escapeHtml(centerValue)}">
-          <circle cx="75" cy="75" r="${radius}" fill="none" stroke="#F4F7FB" stroke-width="18" />
+          <circle cx="75" cy="75" r="${radius}" fill="none" stroke="var(--re-surface-subtle)" stroke-width="18" />
           ${segments}
         </svg>
         <div class="donut-center">

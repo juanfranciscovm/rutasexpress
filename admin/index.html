@@ -1,9 +1,24 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Panel Administrativo — Rutas Express</title>
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('re-theme');
+        if (!stored && localStorage.getItem('re_darkMode') === 'true') {
+          stored = 'dark';
+          localStorage.setItem('re-theme', 'dark');
+        }
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -111,9 +126,9 @@
             </li>
           </ul>
 
-          <div class="sidebar-env-pill" title="Módulo desacoplado listo para conectar al backend PHP">
+          <div class="sidebar-env-pill" title="Estado de conexión del panel">
             <span class="sidebar-env-dot" aria-hidden="true"></span>
-            <span>Modo Independiente · ER Listo</span>
+            <span>Panel Activo</span>
           </div>
         </div>
       </div>

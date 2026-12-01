@@ -378,9 +378,9 @@ td.cell-primary {
 }
 
 .kpi-mini-icon.is-blue { background: var(--re-azul-ruta-soft); color: var(--re-azul-ruta); }
-.kpi-mini-icon.is-cyan { background: var(--re-celeste-soft); color: #0E7490; }
+.kpi-mini-icon.is-cyan { background: var(--re-celeste-soft); color: var(--re-info-text); }
 .kpi-mini-icon.is-orange { background: var(--re-naranja-soft); color: var(--re-naranja); }
-.kpi-mini-icon.is-dark { background: #E2E8F0; color: var(--re-asfalto); }
+.kpi-mini-icon.is-dark { background: var(--re-neutral-bg); color: var(--re-text-dark); }
 
 /* Empty state & Alert banner */
 .empty-state {
@@ -700,85 +700,85 @@ td.cell-primary {
 /* ============================================================
    Dark mode — componentes
    ============================================================ */
-body.dark-mode .card,
-body.dark-mode .kpi-mini-card {
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .kpi-mini-card {
   background-color: var(--re-surface);
   border-color: var(--re-border);
 }
 
-body.dark-mode .data-table th {
+html[data-theme="dark"] .data-table th {
   background-color: var(--re-surface-subtle);
   color: var(--re-text-label);
   border-bottom-color: var(--re-border);
 }
 
-body.dark-mode .data-table td {
+html[data-theme="dark"] .data-table td {
   border-bottom-color: var(--re-border);
   color: var(--re-text-body);
 }
 
-body.dark-mode .data-table tbody tr:hover {
+html[data-theme="dark"] .data-table tbody tr:hover {
   background-color: var(--re-surface-hover);
 }
 
-body.dark-mode .modal-dialog {
+html[data-theme="dark"] .modal-dialog {
   background-color: var(--re-surface);
   border-color: var(--re-border);
 }
 
-body.dark-mode .modal-header,
-body.dark-mode .modal-footer {
+html[data-theme="dark"] .modal-header,
+html[data-theme="dark"] .modal-footer {
   border-color: var(--re-border);
 }
 
-body.dark-mode .modal-footer {
+html[data-theme="dark"] .modal-footer {
   background-color: var(--re-surface-subtle);
 }
 
-body.dark-mode .detail-box,
-body.dark-mode .kpi-mini-card,
-body.dark-mode .departure-item,
-body.dark-mode .quick-ops-row,
-body.dark-mode .mini-stat-box,
-body.dark-mode .info-banner {
+html[data-theme="dark"] .detail-box,
+html[data-theme="dark"] .kpi-mini-card,
+html[data-theme="dark"] .departure-item,
+html[data-theme="dark"] .quick-ops-row,
+html[data-theme="dark"] .mini-stat-box,
+html[data-theme="dark"] .info-banner {
   background-color: var(--re-surface-subtle);
   border-color: var(--re-border);
 }
 
-body.dark-mode .tab-btn {
+html[data-theme="dark"] .tab-btn {
   background-color: var(--re-surface-subtle);
   border-color: var(--re-border);
   color: var(--re-text-label);
 }
 
-body.dark-mode .tab-btn.is-active {
+html[data-theme="dark"] .tab-btn.is-active {
   background-color: var(--re-azul-ruta);
   border-color: var(--re-azul-ruta);
   color: #fff;
 }
 
-body.dark-mode .toast {
+html[data-theme="dark"] .toast {
   background-color: var(--re-surface);
   border: 1px solid var(--re-border);
 }
 
-body.dark-mode .popover-item {
+html[data-theme="dark"] .popover-item {
   background-color: var(--re-surface-subtle);
 }
 
-body.dark-mode .popover-item:hover {
+html[data-theme="dark"] .popover-item:hover {
   background-color: var(--re-azul-ruta-soft);
 }
 
-body.dark-mode .form-field input,
-body.dark-mode .form-field select,
-body.dark-mode .form-field textarea {
+html[data-theme="dark"] .form-field input,
+html[data-theme="dark"] .form-field select,
+html[data-theme="dark"] .form-field textarea {
   background-color: var(--re-surface-subtle);
   border-color: var(--re-border);
   color: var(--re-text-dark);
 }
 
-body.dark-mode .sidebar-env-pill {
+html[data-theme="dark"] .sidebar-env-pill {
   background-color: var(--re-surface-subtle);
   border: 1px solid var(--re-border);
 }

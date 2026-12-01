@@ -83,6 +83,7 @@
    Modo Oscuro (Dark Mode) — Rutas Express Admin
    Se activa añadiendo .dark-mode al <body>
    ============================================================ */
+html[data-theme="dark"],
 body.dark-mode {
   --re-bg-page:          #111418;
   --re-surface:          #1C2027;
