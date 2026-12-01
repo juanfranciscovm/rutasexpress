@@ -68,12 +68,6 @@
         <a class="footer-brand-link" href="<?= e(base_url('index.php')) ?>" aria-label="Rutas Express inicio">
           <img src="<?= e(base_url('assets/img/logo-rutas-express-blanco.png')) ?>" alt="Rutas Express" class="footer-white-logo" height="32">
         </a>
-        <label class="lang-select" for="site-lang">Idioma
-          <select id="site-lang" aria-label="Seleccionar idioma">
-            <option value="es" selected>Español</option>
-            <option value="en" disabled>English</option>
-          </select>
-        </label>
       </div>
       <p>© Rutas Express 2026. Todos los derechos reservados.</p>
     </div>

@@ -45,7 +45,7 @@ require_once __DIR__ . '/includes/header.php';
       <div class="hero-copy-box">
         <div class="hero-copy">
           <h1>Tu próximo destino comienza con Rutas Express</h1>
-          <p>Compra y reserva pasajes nacionales e internacionales con la comodidad de nuestra flota Marcopolo G8 Paradiso 1800 DD. <strong>Es posma de larga distancia.</strong></p>
+          <p>Compra y reserva pasajes nacionales e internacionales con la comodidad de nuestra flota Marcopolo G8 Paradiso 1800 DD.</p>
           <a class="btn btn-primary hero-cta" href="<?= e(base_url('rutas.php')) ?>">Ver rutas</a>
         </div>
       </div>
