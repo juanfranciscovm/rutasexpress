@@ -171,7 +171,7 @@ require_once __DIR__ . '/includes/head.php';
     --re-card-shadow: 0 14px 40px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.06);
     --re-logo-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
     --re-pill-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
-    --re-pill-ink: #212429;
+    --re-pill-ink: var(--color-white, #FFFFFF);
 
     --re-toggle-desktop-bg: rgba(255, 255, 255, 0.18);
     --re-toggle-desktop-border: rgba(255, 255, 255, 0.38);
@@ -194,7 +194,7 @@ require_once __DIR__ . '/includes/head.php';
     --re-card-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 6px 16px rgba(0, 0, 0, 0.25);
     --re-logo-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
     --re-pill-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
-    --re-pill-ink: #212429;
+    --re-pill-ink: var(--color-white, #FFFFFF);
 
     --re-toggle-mobile-bg: rgba(255, 255, 255, 0.1);
     --re-toggle-mobile-border: rgba(255, 255, 255, 0.22);
