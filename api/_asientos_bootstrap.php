@@ -137,6 +137,23 @@ function re_ensure_reservas_asientos_table(PDO $pdo): void
     if (!$hasSeatEstadoPago) {
         $pdo->exec("ALTER TABLE reservas_asientos ADD COLUMN estado_pago ENUM('por_pagar','pagada','cancelada','expirada') NOT NULL DEFAULT 'por_pagar' AFTER estado");
     }
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS documentos_identidad (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            usuario_id INT UNSIGNED DEFAULT NULL,
+            codigo_orden VARCHAR(28) DEFAULT NULL,
+            tipo_documento ENUM('Cédula / DNI', 'Pasaporte') NOT NULL,
+            numero_documento VARCHAR(40) NOT NULL,
+            archivo_ruta VARCHAR(255) NOT NULL,
+            mime_type VARCHAR(80) NOT NULL,
+            tamano_bytes INT UNSIGNED NOT NULL DEFAULT 0,
+            creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            KEY idx_doc_usuario (usuario_id),
+            KEY idx_doc_orden (codigo_orden)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ");
 }
 
 function re_demo_occupied_store(): array
@@ -277,6 +294,24 @@ function re_finalize_order_payment(
             $iva,
             $total,
         ]);
+
+        // Validar y vincular documento de identidad obligatorio
+        $docId = (int) ($billingData['documento_id'] ?? ($_SESSION['re_last_doc_id'] ?? 0));
+        $docRow = null;
+        if ($docId > 0) {
+            $dSt = $pdo->prepare("SELECT id FROM documentos_identidad WHERE id = ? LIMIT 1");
+            $dSt->execute([$docId]);
+            $docRow = $dSt->fetch(PDO::FETCH_ASSOC);
+        } elseif ($usuarioId !== null) {
+            $dSt = $pdo->prepare("SELECT id FROM documentos_identidad WHERE usuario_id = ? ORDER BY id DESC LIMIT 1");
+            $dSt->execute([$usuarioId]);
+            $docRow = $dSt->fetch(PDO::FETCH_ASSOC);
+        }
+        if (!$docRow) {
+            throw new RuntimeException('Debes subir tu Cédula/DNI o Pasaporte antes de confirmar el pago.');
+        }
+        $pdo->prepare("UPDATE documentos_identidad SET codigo_orden = COALESCE(codigo_orden, ?), usuario_id = COALESCE(usuario_id, ?) WHERE id = ?")
+            ->execute([$primaryOrderCode, $usuarioId, (int) $docRow['id']]);
 
         $pdo->commit();
 

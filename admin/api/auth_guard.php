@@ -36,38 +36,47 @@ foreach ($authCandidates as $authPath) {
     }
 }
 
-function requireAdminAccess(bool $requireSession = false, bool $isApiRequest = true): ?array
+function requireAdminAccess(bool $requireSession = true, bool $isApiRequest = true): ?array
 {
     if (session_status() === PHP_SESSION_NONE) {
         session_start();
     }
 
     $idRol = (int) ($_SESSION['id_rol'] ?? 0);
-    $hasSession = !empty($_SESSION['loggedin']) && in_array($idRol, [2, 3], true);
+    $rolStr = strtolower(trim((string) ($_SESSION['rol'] ?? '')));
+    $isLoggedIn = !empty($_SESSION['loggedin']) && !empty($_SESSION['user_id']);
+    $isAdminUser = $isLoggedIn && ($rolStr === 'admin' || $idRol === 3);
 
-    if ($requireSession && !$hasSession) {
+    if ($requireSession && !$isAdminUser) {
         if ($isApiRequest) {
-            http_response_code(401);
+            http_response_code($isLoggedIn ? 403 : 401);
             header('Content-Type: application/json; charset=utf-8');
             echo json_encode([
-                'ok' => false,
-                'error' => 'Acceso restringido. Inicia sesión como jefe o vendedor.',
-                'requires_auth' => true,
+                'ok'            => false,
+                'error'         => $isLoggedIn ? 'Acceso denegado. Se requiere rol administrador.' : 'Acceso restringido. Inicia sesión como administrador.',
+                'requires_auth' => !$isLoggedIn,
             ], JSON_UNESCAPED_UNICODE);
         } else {
-            $loginUrl = function_exists('base_url') ? base_url('login.php') : '../../login.php';
-            header('Location: ' . $loginUrl);
+            if ($isLoggedIn) {
+                http_response_code(403);
+                $homeUrl = function_exists('base_url') ? base_url('index.php') : '../../index.php';
+                header('Location: ' . $homeUrl);
+            } else {
+                $loginUrl = function_exists('base_url') ? base_url('login.php') : '../../login.php';
+                header('Location: ' . $loginUrl);
+            }
         }
         exit();
     }
 
-    if ($hasSession) {
+    if ($isAdminUser) {
         return [
             'id_usuario'   => (int) ($_SESSION['user_id'] ?? 0),
             'username'     => (string) ($_SESSION['username'] ?? 'Admin'),
             'email'        => (string) ($_SESSION['user_email'] ?? ''),
             'id_rol'       => $idRol,
-            'role'         => function_exists('role_name_from_id') ? role_name_from_id($idRol) : ($idRol === 3 ? 'jefe' : 'vendedor'),
+            'rol'          => 'admin',
+            'role'         => 'jefe',
             'from_session' => true,
         ];
     }

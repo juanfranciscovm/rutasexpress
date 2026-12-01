@@ -4,7 +4,7 @@ require_once __DIR__ . '/config/csrf.php';
 require_once __DIR__ . '/config/auth.php';
 
 if (is_logged_in()) {
-    header('Location: ' . base_url('index.php'));
+    header('Location: ' . base_url(is_admin() ? 'admin/index.php' : 'index.php'));
     exit();
 }
 
@@ -13,20 +13,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf()) {
         $error = 'La sesión del formulario expiró. Intenta nuevamente.';
     } else {
-        $email    = filter_var(trim($_POST['email'] ?? ''), FILTER_SANITIZE_EMAIL);
-        $password = trim($_POST['password'] ?? '');
+        $loginInput = trim((string) ($_POST['email'] ?? ''));
+        $password   = trim((string) ($_POST['password'] ?? ''));
 
-        if (empty($email) || empty($password)) {
+        if ($loginInput === '' || $password === '') {
             $error = 'Por favor completa todos los campos.';
         } else {
             try {
                 require_once __DIR__ . '/config/puente.php';
                 $stmt = $pdo->prepare(
-                    "SELECT id_usuario, username, email, password_hash, id_rol, 
-                            COALESCE(2FA_activo, two_fa_activo, 0) AS two_fa_activo
-                     FROM usuarios WHERE email = ? LIMIT 1"
+                    "SELECT id_usuario, username, email, password_hash, id_rol, rol,
+                            COALESCE(2FA_activo, 0) AS two_fa_activo
+                     FROM usuarios WHERE email = ? OR username = ? LIMIT 1"
                 );
-                $stmt->execute([$email]);
+                $stmt->execute([$loginInput, $loginInput]);
                 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
                 if ($user && password_verify($password, $user['password_hash'])) {
@@ -38,20 +38,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         exit();
                     }
                     $_SESSION['2fa_verified'] = true;
-                    header('Location: ' . base_url('index.php'));
+                    header('Location: ' . base_url(is_admin() ? 'admin/index.php' : 'index.php'));
                     exit();
                 }
                 $error = 'Credenciales inválidas';
             } catch (PDOException $e) {
                 try {
                     require_once __DIR__ . '/config/puente.php';
-                    $stmt = $pdo->prepare("SELECT id_usuario, username, email, password_hash, id_rol FROM usuarios WHERE email = ? LIMIT 1");
-                    $stmt->execute([$email]);
+                    $stmt = $pdo->prepare("SELECT id_usuario, username, email, password_hash, id_rol FROM usuarios WHERE email = ? OR username = ? LIMIT 1");
+                    $stmt->execute([$loginInput, $loginInput]);
                     $user = $stmt->fetch(PDO::FETCH_ASSOC);
                     if ($user && password_verify($password, $user['password_hash'])) {
                         login_user($user);
                         $_SESSION['2fa_verified'] = true;
-                        header('Location: ' . base_url('index.php'));
+                        header('Location: ' . base_url(is_admin() ? 'admin/index.php' : 'index.php'));
                         exit();
                     }
                     $error = 'Credenciales inválidas';

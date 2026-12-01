@@ -101,6 +101,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($action === 'create_order') {
         try {
+            $docId = (int) ($billing['documento_id'] ?? ($_SESSION['re_last_doc_id'] ?? 0));
+            $hasDoc = false;
+            if ($docId > 0) {
+                $dCheck = $pdo->prepare("SELECT id FROM documentos_identidad WHERE id = ? LIMIT 1");
+                $dCheck->execute([$docId]);
+                $hasDoc = (bool) $dCheck->fetchColumn();
+            } elseif ($usuarioId !== null) {
+                $dCheck = $pdo->prepare("SELECT id FROM documentos_identidad WHERE usuario_id = ? ORDER BY id DESC LIMIT 1");
+                $dCheck->execute([$usuarioId]);
+                $hasDoc = (bool) $dCheck->fetchColumn();
+            }
+            if (!$hasDoc) {
+                re_json_response(['ok' => false, 'message' => 'Debes subir tu Cédula/DNI o Pasaporte antes de pagar.'], 422);
+            }
+
             $calc = $computeOrdersTotal($pdo, $orderCodes);
             $amountStr = number_format($calc['total'], 2, '.', '');
             $token = $getPayPalToken();

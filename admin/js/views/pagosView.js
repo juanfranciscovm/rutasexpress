@@ -112,9 +112,12 @@ export async function renderPagosView(container, { state }) {
               <td class="num-tabular">${formatCurrency(p.monto_total)}</td>
               <td>${renderBadge(p.estado)}</td>
               <td>
-                ${p.estado === 'en_revision'
-                  ? `<button type="button" class="btn btn-brand btn-sm" data-aprobar-pago="${p.id_pago}">Aprobar</button>`
-                  : '<span class="cell-secondary">Conciliado</span>'}
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                  ${p.estado === 'en_revision'
+                    ? `<button type="button" class="btn btn-brand btn-sm" data-aprobar-pago="${p.id_pago}">Aprobar</button>`
+                    : '<span class="cell-secondary">Conciliado</span>'}
+                  ${p.boleto_url ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(p.boleto_url)}" target="_blank" rel="noopener">${escapeHtml(p.factura_numero || 'Boleto')}</a>` : ''}
+                </div>
               </td>
             </tr>`
           )

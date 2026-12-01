@@ -26,14 +26,6 @@ $displayName = $user ? ($user['username'] ?? $user['nombre'] ?? 'Usuario') : '';
       </nav>
 
       <div class="nav-actions nav-actions-desktop">
-        <?php if (true): ?>
-        <a class="icon-btn nav-admin-btn" href="<?= e(base_url('admin/index.php')) ?>"
-           aria-label="Panel Administrativo (prueba)"
-           title="Panel Administrativo">
-          <span class="material-symbols-rounded" aria-hidden="true">admin_panel_settings</span>
-        </a>
-        <?php endif; ?>
-        <span class="nav-sep" aria-hidden="true"></span>
         <button class="theme-switch" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Cambiar a modo oscuro" title="Cambiar entre modo claro y oscuro">
           <span class="theme-switch-icon theme-switch-sun material-symbols-rounded" aria-hidden="true">light_mode</span>
           <span class="theme-switch-thumb" aria-hidden="true"></span>
@@ -42,7 +34,7 @@ $displayName = $user ? ($user['username'] ?? $user['nombre'] ?? 'Usuario') : '';
         <span class="nav-sep" aria-hidden="true"></span>
 
         <?php if ($user): ?>
-          <a class="nav-user-pill" href="<?= e(base_url('mis-reservas.php')) ?>" aria-label="Mi cuenta">
+          <a class="nav-user-pill" href="<?= e(base_url('perfil.php')) ?>" aria-label="Mi perfil">
             <span class="material-symbols-rounded" aria-hidden="true">account_circle</span>
             <span>Hola! <?= e($displayName) ?></span>
           </a>
@@ -81,7 +73,7 @@ $displayName = $user ? ($user['username'] ?? $user['nombre'] ?? 'Usuario') : '';
     <div class="mobile-dropdown" id="mobile-dropdown" data-mobile-dropdown aria-hidden="true">
       <div class="mobile-dropdown-head">
         <?php if ($user): ?>
-          <a class="mobile-dropdown-user" href="<?= e(base_url('mis-reservas.php')) ?>">
+          <a class="mobile-dropdown-user" href="<?= e(base_url('perfil.php')) ?>">
             <span class="material-symbols-rounded mobile-dropdown-avatar" aria-hidden="true">account_circle</span>
             <span class="mobile-dropdown-greeting">Hola, <?= e($displayName) ?>!</span>
           </a>

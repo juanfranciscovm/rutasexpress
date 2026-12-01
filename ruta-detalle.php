@@ -48,13 +48,31 @@ $catalog = [
 $route = $catalog[$id] ?? null;
 try {
     require __DIR__ . '/config/puente.php';
-    $stmt = $pdo->prepare("SELECT id_ruta, origen, destino, duracion_estimada, descripcion_ruta, precio_base, es_internacional FROM rutas WHERE id_ruta = ? LIMIT 1");
+    $stmt = $pdo->prepare("SELECT id_ruta, origen, destino, duracion_estimada, descripcion_ruta, precio_base, precio_vip, es_internacional, imagen_url, hora_salida, hora_llegada FROM rutas WHERE id_ruta = ? AND COALESCE(activo, 1) = 1 LIMIT 1");
     $stmt->execute([$id]);
     $r = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($r) {
         $durText = trim((string) ($r['duracion_estimada'] ?: 'Duración estimada'));
         preg_match('/(\d+)/', $durText, $durMatches);
         $fallback = $catalog[(int) $r['id_ruta']] ?? $catalog[2];
+        $precioBase = (float) $r['precio_base'];
+        $precioVip = isset($r['precio_vip']) && $r['precio_vip'] !== null ? (float) $r['precio_vip'] : ($precioBase + 15.0);
+        $horaSalidaRaw = !empty($r['hora_salida']) ? substr((string) $r['hora_salida'], 0, 5) : null;
+        $horaLlegadaRaw = !empty($r['hora_llegada']) ? substr((string) $r['hora_llegada'], 0, 5) : null;
+        $formatTime = static function (?string $hhmm, string $fallbackFull, string $fallbackNum, string $fallbackAmpm): array {
+            if (!$hhmm || strpos($hhmm, ':') === false) {
+                return [$fallbackFull, $fallbackNum, $fallbackAmpm];
+            }
+            [$h, $m] = array_map('intval', explode(':', $hhmm));
+            $ampm = $h >= 12 ? 'PM' : 'AM';
+            $h12 = $h % 12;
+            if ($h12 === 0) $h12 = 12;
+            $num = sprintf('%d:%02d', $h12, $m);
+            return [$num . ' ' . $ampm, $num, $ampm];
+        };
+        [$salidaFull, $salidaNum, $salidaAmpm] = $formatTime($horaSalidaRaw, $fallback['salida'], $fallback['salida_num'], $fallback['salida_ampm']);
+        [$llegadaFull, $llegadaNum, $llegadaAmpm] = $formatTime($horaLlegadaRaw, $fallback['llegada'], $fallback['llegada_num'], $fallback['llegada_ampm']);
+
         $route = [
             'id' => (int) $r['id_ruta'],
             'origen' => $r['origen'],
@@ -62,14 +80,16 @@ try {
             'duracion' => $durText,
             'duracion_num' => $durMatches[1] ?? $fallback['duracion_num'],
             'duracion_unit' => $fallback['duracion_unit'],
-            'precio' => (float) $r['precio_base'],
+            'precio' => $precioBase,
+            'precio_vip' => $precioVip,
             'tipo' => ((int) $r['es_internacional'] === 1) ? 'internacional' : 'nacional',
-            'salida' => $fallback['salida'],
-            'salida_num' => $fallback['salida_num'],
-            'salida_ampm' => $fallback['salida_ampm'],
-            'llegada' => $fallback['llegada'],
-            'llegada_num' => $fallback['llegada_num'],
-            'llegada_ampm' => $fallback['llegada_ampm'],
+            'imagen_url' => !empty($r['imagen_url']) ? $r['imagen_url'] : 'assets/img/bus-ruta-popular.png',
+            'salida' => $salidaFull,
+            'salida_num' => $salidaNum,
+            'salida_ampm' => $salidaAmpm,
+            'llegada' => $llegadaFull,
+            'llegada_num' => $llegadaNum,
+            'llegada_ampm' => $llegadaAmpm,
             'unidad' => $fallback['unidad'],
             'descripcion' => $r['descripcion_ruta'] ?: 'Viaje cómodo y seguro con Rutas Express.',
         ];
@@ -92,8 +112,36 @@ $pageTitle = $selectedRoute['origen'] . ' - ' . $selectedRoute['destino'] . ' | 
 $pageDescription = 'Detalle de ruta ' . $selectedRoute['origen'] . ' a ' . $selectedRoute['destino'] . ' con Rutas Express.';
 $bodyClass = 'page-route-detail';
 $extraCss = ['assets/css/pages/public.css', 'assets/css/pages/booking.css', 'assets/css/modal-asientos.css', 'assets/css/post-compra.css'];
-$related = array_values(array_filter($catalog, fn($r) => $r['id'] !== $selectedRoute['id']));
-$related = array_slice($related, 0, 3);
+$related = [];
+try {
+    if (isset($pdo) && $pdo instanceof PDO) {
+        $relStmt = $pdo->prepare("
+            SELECT id_ruta, origen, destino, duracion_estimada, precio_base, es_internacional, imagen_url
+            FROM rutas
+            WHERE id_ruta <> ? AND COALESCE(activo, 1) = 1
+            ORDER BY id_ruta ASC
+            LIMIT 3
+        ");
+        $relStmt->execute([$selectedRoute['id']]);
+        foreach ($relStmt->fetchAll(PDO::FETCH_ASSOC) as $rr) {
+            $related[] = [
+                'id' => (int) $rr['id_ruta'],
+                'origen' => $rr['origen'],
+                'destino' => $rr['destino'],
+                'duracion' => $rr['duracion_estimada'] ?: 'Duración estimada',
+                'precio' => (float) $rr['precio_base'],
+                'tipo' => ((int) $rr['es_internacional'] === 1) ? 'internacional' : 'nacional',
+                'imagen_url' => !empty($rr['imagen_url']) ? $rr['imagen_url'] : 'assets/img/bus-ruta-popular.png',
+                'popular' => false,
+                'vendida' => false,
+            ];
+        }
+    }
+} catch (Throwable $e) {}
+if (!$related) {
+    $related = array_values(array_filter($catalog, fn($r) => $r['id'] !== $selectedRoute['id']));
+    $related = array_slice($related, 0, 3);
+}
 $reserveHref = base_url('ruta-detalle.php?id=' . urlencode((string) $selectedRoute['id']) . '&reservar=1#seat-modal');
 
 require_once __DIR__ . '/includes/head.php';
@@ -104,7 +152,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container">
       <div class="detail-hero-grid">
         <div class="detail-hero-media">
-          <img src="<?= e(base_url('assets/img/bus-ruta-popular.png')) ?>" alt="Autobús de la ruta <?= e($selectedRoute['origen']) ?> a <?= e($selectedRoute['destino']) ?>">
+          <img src="<?= e(base_url(!empty($selectedRoute['imagen_url']) ? $selectedRoute['imagen_url'] : 'assets/img/bus-ruta-popular.png')) ?>" alt="Autobús de la ruta <?= e($selectedRoute['origen']) ?> a <?= e($selectedRoute['destino']) ?>">
         </div>
         <div class="detail-hero-info">
           <span class="detail-type-badge"><?= e(strtoupper($selectedRoute['tipo'])) ?></span>
@@ -122,7 +170,7 @@ require_once __DIR__ . '/includes/header.php';
             data-origen="<?= e($selectedRoute['origen']) ?>"
             data-destino="<?= e($selectedRoute['destino']) ?>"
             data-price-general="<?= e(number_format((float) $selectedRoute['precio'], 2, '.', '')) ?>"
-            data-price-vip="<?= e(number_format((float) $selectedRoute['precio'] + 15.0, 2, '.', '')) ?>"
+            data-price-vip="<?= e(number_format((float) ($selectedRoute['precio_vip'] ?? ($selectedRoute['precio'] + 15.0)), 2, '.', '')) ?>"
           >Reservar</a>
         </div>
       </div>

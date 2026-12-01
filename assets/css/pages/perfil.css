@@ -1,0 +1,381 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Rutas Express – Perfil de Usuario (perfil.php)
+   Coherente con paleta oficial, tipografía Alexandria y modo claro/oscuro
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Layout general ──────────────────────────────────────────────────── */
+.perfil-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 24px;
+  padding-top: 36px;
+  padding-bottom: 60px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .perfil-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Sidebar / Tarjeta resumen ───────────────────────────────────────── */
+.perfil-sidebar {
+  position: sticky;
+  top: 90px;
+}
+
+@media (max-width: 860px) {
+  .perfil-sidebar {
+    position: static;
+  }
+}
+
+.perfil-card-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 32px 24px 24px;
+}
+
+.perfil-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: #fff;
+  background: linear-gradient(135deg, #1877BE 0%, #19B5D8 100%);
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+
+.perfil-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0 0 2px;
+  color: var(--re-text);
+}
+
+.perfil-email {
+  font-size: .82rem;
+  color: var(--re-text-muted);
+  margin: 0 0 10px;
+  word-break: break-all;
+}
+
+.perfil-role-badge {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: #fff;
+  background: #1877BE;
+  margin-bottom: 8px;
+}
+
+.perfil-since {
+  font-size: .72rem;
+  color: var(--re-text-muted);
+  margin: 0 0 18px;
+}
+
+.perfil-quick-links {
+  width: 100%;
+}
+
+.perfil-quick-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: .82rem;
+}
+
+.perfil-divider {
+  width: 100%;
+  border: none;
+  border-top: 1px solid var(--re-border);
+  margin: 16px 0;
+}
+
+.perfil-logout-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: .82rem;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 10px;
+  color: #DC3545;
+  background: transparent;
+  border: 1.5px solid #DC3545;
+  transition: background .2s, color .2s;
+  text-decoration: none;
+}
+
+.perfil-logout-btn:hover,
+.perfil-logout-btn:focus-visible {
+  background: #DC3545;
+  color: #fff;
+}
+
+/* ── Columna principal ───────────────────────────────────────────────── */
+.perfil-main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ── Secciones (tarjetas) ────────────────────────────────────────────── */
+.perfil-section {
+  padding: 28px 28px 24px;
+}
+
+@media (max-width: 600px) {
+  .perfil-section {
+    padding: 20px 16px 18px;
+  }
+}
+
+.perfil-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0 0 20px;
+  color: var(--re-text);
+}
+
+.perfil-section-title .material-symbols-rounded {
+  font-size: 22px;
+  color: #1877BE;
+}
+
+/* ── Alertas ─────────────────────────────────────────────────────────── */
+.perfil-alert {
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: .84rem;
+  font-weight: 500;
+  margin-bottom: 18px;
+}
+
+.perfil-alert.is-success {
+  background: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.perfil-alert.is-error {
+  background: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+[data-theme="dark"] .perfil-alert.is-success {
+  background: rgba(25, 135, 84, .18);
+  color: #75d3a0;
+  border-color: rgba(25, 135, 84, .35);
+}
+
+[data-theme="dark"] .perfil-alert.is-error {
+  background: rgba(220, 53, 69, .15);
+  color: #f5a3ad;
+  border-color: rgba(220, 53, 69, .3);
+}
+
+/* ── Formularios ─────────────────────────────────────────────────────── */
+.perfil-form {
+  margin: 0;
+}
+
+.perfil-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.perfil-form-grid-narrow {
+  max-width: 480px;
+}
+
+@media (max-width: 600px) {
+  .perfil-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.perfil-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.perfil-field.is-full {
+  grid-column: 1 / -1;
+}
+
+.perfil-field label {
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--re-text-muted);
+  letter-spacing: .01em;
+}
+
+.perfil-req {
+  color: #DC3545;
+}
+
+.perfil-field input,
+.perfil-field select,
+.perfil-field textarea {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--re-border);
+  background: var(--re-bg-card, var(--re-bg));
+  color: var(--re-text);
+  font-size: .88rem;
+  font-family: inherit;
+  transition: border-color .2s, box-shadow .2s;
+  width: 100%;
+}
+
+.perfil-field input:focus,
+.perfil-field select:focus,
+.perfil-field textarea:focus {
+  outline: none;
+  border-color: #1877BE;
+  box-shadow: 0 0 0 3px rgba(24, 119, 190, .15);
+}
+
+.perfil-field input[type="file"] {
+  padding: 7px 10px;
+  font-size: .82rem;
+}
+
+/* ── Password toggle ────────────────────────────────────────────────── */
+.perfil-pw-wrap {
+  position: relative;
+}
+
+.perfil-pw-wrap input {
+  padding-right: 40px;
+}
+
+.perfil-pw-toggle {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--re-text-muted);
+  padding: 4px;
+  display: flex;
+  align-items: center;
+}
+
+.perfil-pw-toggle .material-symbols-rounded {
+  font-size: 20px;
+}
+
+/* ── Botón de acción del formulario ──────────────────────────────────── */
+.perfil-form-actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.perfil-form-actions .btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── Documento actual ────────────────────────────────────────────────── */
+.perfil-doc-current {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.perfil-doc-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.perfil-doc-thumb {
+  width: 120px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1.5px solid var(--re-border);
+}
+
+.perfil-doc-pdf-icon {
+  width: 120px;
+  height: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 8px;
+  border: 1.5px solid var(--re-border);
+  background: var(--re-bg);
+  color: #DC3545;
+}
+
+.perfil-doc-pdf-icon .material-symbols-rounded {
+  font-size: 32px;
+}
+
+.perfil-doc-pdf-icon span:last-child {
+  font-size: .7rem;
+  font-weight: 700;
+}
+
+.perfil-doc-meta {
+  font-size: .82rem;
+  color: var(--re-text);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.perfil-doc-meta strong {
+  color: var(--re-text-muted);
+  font-weight: 600;
+}
+
+.perfil-doc-replace-label {
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--re-text-muted);
+  margin-bottom: 10px;
+}
+
+.perfil-doc-empty {
+  font-size: .86rem;
+  color: var(--re-text-muted);
+  padding: 12px 0 8px;
+}

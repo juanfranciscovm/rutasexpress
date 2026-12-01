@@ -374,25 +374,80 @@ export const rutasExpressService = {
     return { viaje, asientos };
   },
 
-  async createRuta({ origen, destino, duracion_estimada, descripcion_ruta }) {
+  async createRuta(payload) {
     const source = await resolveDataSource();
     if (source === 'api') {
       return requestApi('ruta', {
         method: 'POST',
-        body: JSON.stringify({ origen, destino, duracion_estimada, descripcion_ruta }),
+        body: JSON.stringify(payload),
       });
     }
 
     const nextId = Math.max(0, ...db.rutas.map((r) => r.id_ruta)) + 1;
     const nueva = {
       id_ruta: nextId,
-      origen: origen.trim(),
-      destino: destino.trim(),
-      duracion_estimada: duracion_estimada.trim(),
-      descripcion_ruta: descripcion_ruta.trim(),
+      origen: String(payload.origen || '').trim(),
+      destino: String(payload.destino || '').trim(),
+      duracion_estimada: String(payload.duracion_estimada || '').trim(),
+      descripcion_ruta: String(payload.descripcion_ruta || '').trim(),
+      precio_base: Number(payload.precio_base || 0),
+      precio_vip: Number(payload.precio_vip || 0),
+      es_internacional: Number(payload.es_internacional || 0),
+      hora_salida: payload.hora_salida || null,
+      hora_llegada: payload.hora_llegada || null,
+      activo: 1,
     };
     db.rutas.unshift(nueva);
     return nueva;
+  },
+
+  async updateRuta(payload) {
+    const source = await resolveDataSource();
+    if (source === 'api') {
+      return requestApi('ruta', {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      });
+    }
+    const target = byId(db.rutas, 'id_ruta', Number(payload.id_ruta));
+    if (target) Object.assign(target, payload);
+    return target;
+  },
+
+  async deleteUsuario(id_usuario) {
+    const source = await resolveDataSource();
+    if (source === 'api') {
+      return requestApi(`usuarios&id=${encodeURIComponent(id_usuario)}`, { method: 'DELETE' });
+    }
+    const idx = db.usuarios.findIndex((u) => u.id_usuario === Number(id_usuario));
+    if (idx !== -1) db.usuarios.splice(idx, 1);
+    return { ok: true };
+  },
+
+  async deleteRuta(id_ruta) {
+    const source = await resolveDataSource();
+    if (source === 'api') {
+      return requestApi(`ruta&id=${encodeURIComponent(id_ruta)}`, { method: 'DELETE' });
+    }
+    const idx = db.rutas.findIndex((r) => r.id_ruta === Number(id_ruta));
+    if (idx !== -1) db.rutas.splice(idx, 1);
+    return { ok: true };
+  },
+
+  async uploadRutaFoto(id_ruta, file) {
+    const fd = new FormData();
+    fd.append('id_ruta', String(id_ruta));
+    fd.append('foto', file);
+    const res = await fetch(`${API_CONFIG.baseUrl}?resource=ruta_foto`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      body: fd,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data?.ok === false) {
+      throw new Error(data?.error || `Error ${res.status} al subir foto`);
+    }
+    return data;
   },
 
   async createViaje({ id_ruta, id_autobus, fecha_hora_salida }) {
@@ -432,12 +487,17 @@ export const rutasExpressService = {
     };
   },
 
-  async updateReservaEstado(id_reserva, nuevoEstado) {
+  async updateReservaEstado(id_reserva, nuevoEstado, meta = {}) {
     const source = await resolveDataSource();
     if (source === 'api') {
       return requestApi('reservas', {
         method: 'PATCH',
-        body: JSON.stringify({ id_reserva: Number(id_reserva), estado: nuevoEstado }),
+        body: JSON.stringify({
+          id_reserva: Number(id_reserva),
+          estado: nuevoEstado,
+          codigo: meta.codigo || '',
+          source: meta.source || '',
+        }),
       });
     }
 
@@ -524,6 +584,16 @@ export const rutasExpressService = {
     return target;
   },
 
+  async deleteUsuario(id_usuario) {
+    const source = await resolveDataSource();
+    if (source === 'api') {
+      return requestApi(`usuarios&id=${encodeURIComponent(id_usuario)}`, { method: 'DELETE' });
+    }
+    const idx = db.usuarios.findIndex((u) => u.id_usuario === Number(id_usuario));
+    if (idx !== -1) db.usuarios.splice(idx, 1);
+    return { ok: true };
+  },
+
   async listUsuariosYPasajeros() {
     const source = await resolveDataSource();
     if (source === 'api') {
@@ -593,6 +663,16 @@ export const rutasExpressService = {
     return target;
   },
 
+  async deleteUsuario(id_usuario) {
+    const source = await resolveDataSource();
+    if (source === 'api') {
+      return requestApi(`usuarios&id=${encodeURIComponent(id_usuario)}`, { method: 'DELETE' });
+    }
+    const idx = db.usuarios.findIndex((u) => u.id_usuario === Number(id_usuario));
+    if (idx !== -1) db.usuarios.splice(idx, 1);
+    return { ok: true };
+  },
+
   async deleteAutobus(id_autobus) {
     const source = await resolveDataSource();
     if (source === 'api') {
@@ -617,6 +697,16 @@ export const rutasExpressService = {
       id_rol: Number(data.id_rol),
     });
     return target;
+  },
+
+  async deleteUsuario(id_usuario) {
+    const source = await resolveDataSource();
+    if (source === 'api') {
+      return requestApi(`usuarios&id=${encodeURIComponent(id_usuario)}`, { method: 'DELETE' });
+    }
+    const idx = db.usuarios.findIndex((u) => u.id_usuario === Number(id_usuario));
+    if (idx !== -1) db.usuarios.splice(idx, 1);
+    return { ok: true };
   },
 
   async getNotificaciones() {

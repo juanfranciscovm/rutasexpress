@@ -31,24 +31,33 @@ $allRoutes = [
 
 try {
     require __DIR__ . '/config/puente.php';
-    $stmt = $pdo->query("SELECT id_ruta, origen, destino, duracion_estimada, descripcion_ruta, precio_base, es_internacional FROM rutas ORDER BY id_ruta DESC");
+    $stmt = $pdo->query("
+        SELECT id_ruta, origen, destino, duracion_estimada, descripcion_ruta, precio_base, precio_vip,
+               es_internacional, imagen_url, hora_salida, hora_llegada
+        FROM rutas
+        WHERE COALESCE(activo, 1) = 1
+        ORDER BY id_ruta ASC
+    ");
     $dbRoutes = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    if ($dbRoutes) {
-        $mapped = [];
-        foreach ($dbRoutes as $r) {
-            $mapped[] = [
-                'id' => (int)$r['id_ruta'],
-                'origen' => $r['origen'],
-                'destino' => $r['destino'],
-                'duracion' => $r['duracion_estimada'] ?: 'Duración estimada',
-                'precio' => (float)$r['precio_base'],
-                'tipo' => ((int)$r['es_internacional'] === 1) ? 'internacional' : 'nacional',
-                'popular' => false,
-                'vendida' => false,
-            ];
-        }
-        $allRoutes = $mapped;
+    $mapped = [];
+    foreach ($dbRoutes as $idx => $r) {
+        $mapped[] = [
+            'id' => (int)$r['id_ruta'],
+            'origen' => $r['origen'],
+            'destino' => $r['destino'],
+            'duracion' => $r['duracion_estimada'] ?: 'Duración estimada',
+            'descripcion' => $r['descripcion_ruta'] ?: '',
+            'precio' => (float)$r['precio_base'],
+            'precio_vip' => isset($r['precio_vip']) && $r['precio_vip'] !== null ? (float)$r['precio_vip'] : ((float)$r['precio_base'] + 15.0),
+            'tipo' => ((int)$r['es_internacional'] === 1) ? 'internacional' : 'nacional',
+            'imagen_url' => !empty($r['imagen_url']) ? $r['imagen_url'] : 'assets/img/bus-ruta-popular.png',
+            'hora_salida' => $r['hora_salida'] ?? null,
+            'hora_llegada' => $r['hora_llegada'] ?? null,
+            'popular' => $idx === 0,
+            'vendida' => $idx === 1,
+        ];
     }
+    $allRoutes = $mapped;
 } catch (Throwable $e) {
     // Fallback a datos demo para que la UI sea navegable sin BD.
 }

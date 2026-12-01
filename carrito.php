@@ -62,6 +62,23 @@ if ($pdo !== null) {
         }
     }
 
+    $savedDoc = null;
+    if ($usuarioId !== null) {
+        $dSt = $pdo->prepare(
+            "SELECT id, tipo_documento, numero_documento, archivo_ruta, mime_type
+             FROM documentos_identidad WHERE usuario_id = ? ORDER BY id DESC LIMIT 1"
+        );
+        $dSt->execute([$usuarioId]);
+        $savedDoc = $dSt->fetch(PDO::FETCH_ASSOC) ?: null;
+    } elseif (!empty($_SESSION['re_last_doc_id'])) {
+        $dSt = $pdo->prepare(
+            "SELECT id, tipo_documento, numero_documento, archivo_ruta, mime_type
+             FROM documentos_identidad WHERE id = ? LIMIT 1"
+        );
+        $dSt->execute([(int) $_SESSION['re_last_doc_id']]);
+        $savedDoc = $dSt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
     // Cargar órdenes pendientes reales desde MySQL
     $orderRows = [];
     if (count($requestedCodes) > 0) {
@@ -227,6 +244,48 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
               </div>
             </div>
+
+            <div class="cart-card" id="doc-identidad-card">
+              <h2 class="cart-card-title">
+                <span class="material-symbols-rounded" aria-hidden="true">fact_check</span>
+                <span>Documento de Identidad Obligatorio</span>
+              </h2>
+              <p class="muted" style="margin:0 0 14px;font-size:0.88rem;">
+                Para emitir tus boletos debes tener registrada una foto o PDF legible de tu Cédula/DNI o Pasaporte (máx. 5 MB).
+              </p>
+
+              <div data-doc-saved-box <?= $savedDoc ? '' : 'hidden' ?> style="margin-bottom:14px;padding:12px 14px;border-radius:12px;background:rgba(34,197,94,0.10);border:1px solid rgba(34,197,94,0.35);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+                <div>
+                  <strong style="color:#16A34A;">✓ Documento verificado</strong><br>
+                  <span style="font-size:0.85rem;" data-doc-saved-label>
+                    <?= $savedDoc ? e($savedDoc['tipo_documento'] . ' · ' . $savedDoc['numero_documento']) : '' ?>
+                  </span>
+                </div>
+                <a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" data-doc-view-link href="<?= $savedDoc ? e(base_url('api/ver_documento.php?id=' . (int) $savedDoc['id'])) : '#' ?>">Ver archivo</a>
+              </div>
+
+              <div class="cart-form-grid">
+                <div class="cart-field">
+                  <label for="doc-tipo">Tipo de documento *</label>
+                  <select id="doc-tipo" data-doc-tipo style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;font-size:0.92rem;">
+                    <option value="Cédula / DNI" <?= ($savedDoc['tipo_documento'] ?? '') === 'Cédula / DNI' ? 'selected' : '' ?>>Cédula / DNI</option>
+                    <option value="Pasaporte" <?= ($savedDoc['tipo_documento'] ?? '') === 'Pasaporte' ? 'selected' : '' ?>>Pasaporte</option>
+                  </select>
+                </div>
+                <div class="cart-field">
+                  <label for="doc-numero">Número de documento *</label>
+                  <input id="doc-numero" type="text" data-doc-numero value="<?= e($savedDoc['numero_documento'] ?? $billingDefaults['cedula']) ?>" placeholder="Ej. V-25123456">
+                </div>
+                <div class="cart-field is-full">
+                  <label for="doc-archivo"><?= $savedDoc ? 'Subir nuevo documento (opcional para reemplazar)' : 'Adjuntar foto o PDF del documento *' ?></label>
+                  <input id="doc-archivo" type="file" data-doc-archivo accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf">
+                </div>
+              </div>
+              <div style="margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" data-doc-upload-btn>Subir / Guardar documento</button>
+                <span data-doc-feedback style="font-size:0.84rem;font-weight:600;"></span>
+              </div>
+            </div>
           </div>
 
           <!-- Resumen Sticky -->
@@ -272,7 +331,7 @@ require_once __DIR__ . '/includes/header.php';
 </main>
 
 <script id="re-carrito-data" type="application/json">
-<?= json_encode(['orders' => $orders], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>
+<?= json_encode(['orders' => $orders, 'savedDoc' => $savedDoc ?? null], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>
 </script>
 <script src="https://www.paypal.com/sdk/js?client-id=<?= e($paypalSdkClientId) ?>&currency=USD&intent=capture" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>

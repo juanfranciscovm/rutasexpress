@@ -290,9 +290,15 @@ export async function renderUsuariosView(container, { state }) {
             <td>${renderBadge(u.rolNombre || (Number(u.id_rol) === 3 ? 'jefe' : Number(u.id_rol) === 2 ? 'vendedor' : 'cliente'), u.rolNombre)}</td>
             <td class="num-tabular">${Number(u.totalReservas || 0)}</td>
             <td>
-              <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.74rem;" data-edit-usuario="${u.id_usuario}" aria-label="Editar ${escapeHtml(u.username)}">
-                <span class="material-symbols-rounded" style="font-size:15px;" aria-hidden="true">manage_accounts</span>
-              </button>
+              <div style="display:flex; gap:6px; align-items:center;">
+                ${u.documento_identidad?.view_url ? `<a class="btn btn-secondary" style="padding:5px 8px; font-size:0.74rem;" href="${escapeHtml(u.documento_identidad.view_url)}" target="_blank" rel="noopener" title="Ver documento de identidad">Doc</a>` : ''}
+                <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.74rem;" data-edit-usuario="${u.id_usuario}" aria-label="Editar ${escapeHtml(u.username)}">
+                  <span class="material-symbols-rounded" style="font-size:15px;" aria-hidden="true">manage_accounts</span>
+                </button>
+                <button type="button" class="btn btn-secondary" style="padding:5px 8px; font-size:0.74rem;" data-del-usuario="${u.id_usuario}" aria-label="Eliminar ${escapeHtml(u.username)}">
+                  <span class="material-symbols-rounded" style="font-size:15px;" aria-hidden="true">delete</span>
+                </button>
+              </div>
             </td>
           </tr>`
         ).join('')
@@ -302,6 +308,19 @@ export async function renderUsuariosView(container, { state }) {
       btn.addEventListener('click', () => {
         const u = usuarios.find((x) => Number(x.id_usuario) === Number(btn.dataset.editUsuario));
         if (u) openUsuarioModal(u, refresh);
+      });
+    });
+
+    usrTbody.querySelectorAll('[data-del-usuario]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('¿Eliminar esta cuenta de usuario?')) return;
+        try {
+          await rutasExpressService.deleteUsuario(btn.dataset.delUsuario);
+          showToast('Usuario eliminado.', 'success');
+          refresh();
+        } catch (err) {
+          showToast(err.message || 'No se pudo eliminar el usuario.', 'error');
+        }
       });
     });
   };

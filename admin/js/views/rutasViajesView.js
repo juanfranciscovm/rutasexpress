@@ -6,39 +6,105 @@ import { escapeHtml, formatDateTime, renderBadge, showToast } from '../component
 export async function renderRutasViajesView(container, { state }) {
   const { rutas, viajes, autobuses } = await rutasExpressService.listRutasYViajes();
 
-  const openNuevaRutaModal = () => {
+  const openRutaModal = (editing = null) => {
+    const isEdit = Boolean(editing);
+    const previewSrc = editing?.imagen_url ? `../${editing.imagen_url}` : '../assets/img/bus-ruta-popular.png';
     openModal({
-      title: 'Registrar Nueva Ruta',
+      title: isEdit ? `Editar Ruta #${editing.id_ruta}` : 'Registrar Nueva Ruta',
       bodyHtml: `
         <form id="formNuevaRuta" class="form-grid">
           <div class="form-field">
             <label for="rutaOrigen">Origen</label>
-            <input id="rutaOrigen" name="origen" required placeholder="Ej. Caracas (La Bandera)">
+            <input id="rutaOrigen" name="origen" required value="${escapeHtml(editing?.origen || '')}" placeholder="Ej. Caracas (La Bandera)">
           </div>
           <div class="form-field">
             <label for="rutaDestino">Destino</label>
-            <input id="rutaDestino" name="destino" required placeholder="Ej. San Cristóbal">
+            <input id="rutaDestino" name="destino" required value="${escapeHtml(editing?.destino || '')}" placeholder="Ej. San Cristóbal">
           </div>
           <div class="form-field">
             <label for="rutaDuracion">Duración estimada</label>
-            <input id="rutaDuracion" name="duracion_estimada" required placeholder="Ej. 08h 30m">
+            <input id="rutaDuracion" name="duracion_estimada" required value="${escapeHtml(editing?.duracion_estimada || '')}" placeholder="Ej. 08h 30m">
+          </div>
+          <div class="form-field">
+            <label for="rutaTipo">Tipo de ruta</label>
+            <select id="rutaTipo" name="es_internacional">
+              <option value="0" ${Number(editing?.es_internacional || 0) === 0 ? 'selected' : ''}>Nacional</option>
+              <option value="1" ${Number(editing?.es_internacional || 0) === 1 ? 'selected' : ''}>Internacional</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="rutaPrecioBase">Precio Estándar ($)</label>
+            <input id="rutaPrecioBase" name="precio_base" type="number" step="0.01" min="0" required value="${escapeHtml(String(editing?.precio_base ?? '25.00'))}">
+          </div>
+          <div class="form-field">
+            <label for="rutaPrecioVip">Precio VIP ($)</label>
+            <input id="rutaPrecioVip" name="precio_vip" type="number" step="0.01" min="0" value="${escapeHtml(String(editing?.precio_vip ?? '40.00'))}">
+          </div>
+          <div class="form-field">
+            <label for="rutaHoraSalida">Hora salida</label>
+            <input id="rutaHoraSalida" name="hora_salida" type="time" value="${escapeHtml((editing?.hora_salida || '').slice(0, 5))}">
+          </div>
+          <div class="form-field">
+            <label for="rutaHoraLlegada">Hora llegada</label>
+            <input id="rutaHoraLlegada" name="hora_llegada" type="time" value="${escapeHtml((editing?.hora_llegada || '').slice(0, 5))}">
+          </div>
+          <div class="form-field is-full">
+            <label for="rutaFoto">Foto de la ruta (JPG, PNG, WebP · máx 5 MB)</label>
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+              <img id="rutaFotoPreview" src="${escapeHtml(previewSrc)}" alt="Vista previa" style="width:84px; height:54px; object-fit:cover; border-radius:8px; border:1px solid var(--re-border);">
+              <input id="rutaFoto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" style="flex:1;">
+            </div>
           </div>
           <div class="form-field is-full">
             <label for="rutaDesc">Descripción de la ruta</label>
-            <textarea id="rutaDesc" name="descripcion_ruta" rows="3" required placeholder="Paradas técnicas, autopista o corredor vial..."></textarea>
+            <textarea id="rutaDesc" name="descripcion_ruta" rows="3" required placeholder="Paradas técnicas, autopista o corredor vial...">${escapeHtml(editing?.descripcion_ruta || '')}</textarea>
           </div>
         </form>
       `,
       footerHtml: `
         <button type="button" class="btn btn-secondary" data-modal-close>Cancelar</button>
-        <button type="submit" form="formNuevaRuta" class="btn btn-primary">Guardar ruta</button>
+        <button type="submit" form="formNuevaRuta" class="btn btn-primary">${isEdit ? 'Guardar cambios' : 'Guardar ruta'}</button>
       `,
       onMount: ({ close }) => {
+        const fotoInput = document.getElementById('rutaFoto');
+        const previewImg = document.getElementById('rutaFotoPreview');
+        fotoInput?.addEventListener('change', () => {
+          const f = fotoInput.files?.[0];
+          if (f && previewImg) {
+            previewImg.src = URL.createObjectURL(f);
+          }
+        });
+
         document.getElementById('formNuevaRuta')?.addEventListener('submit', async (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
-          await rutasExpressService.createRuta(Object.fromEntries(fd.entries()));
-          showToast('Ruta creada en el entorno de prueba.', 'success');
+          const payload = {
+            origen: fd.get('origen'),
+            destino: fd.get('destino'),
+            duracion_estimada: fd.get('duracion_estimada'),
+            es_internacional: Number(fd.get('es_internacional') || 0),
+            precio_base: Number(fd.get('precio_base') || 0),
+            precio_vip: Number(fd.get('precio_vip') || 0),
+            hora_salida: fd.get('hora_salida') || null,
+            hora_llegada: fd.get('hora_llegada') || null,
+            descripcion_ruta: fd.get('descripcion_ruta'),
+            activo: 1,
+          };
+
+          let savedId = editing?.id_ruta;
+          if (isEdit) {
+            await rutasExpressService.updateRuta({ ...payload, id_ruta: savedId });
+          } else {
+            const res = await rutasExpressService.createRuta(payload);
+            savedId = res?.id_ruta;
+          }
+
+          const file = fotoInput?.files?.[0];
+          if (file && savedId) {
+            await rutasExpressService.uploadRutaFoto(savedId, file);
+          }
+
+          showToast(isEdit ? 'Ruta actualizada en MySQL.' : 'Ruta creada en MySQL.', 'success');
           close();
           renderRutasViajesView(container, { state });
         });
@@ -172,9 +238,10 @@ export async function renderRutasViajesView(container, { state }) {
           <table class="data-table">
             <thead>
               <tr>
+                <th>Foto</th>
                 <th>Origen → Destino</th>
-                <th>Duración</th>
-                <th>Descripción</th>
+                <th>Duración / Tarifa</th>
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -183,11 +250,26 @@ export async function renderRutasViajesView(container, { state }) {
                   (r) => `
                   <tr>
                     <td>
+                      <img src="../${escapeHtml(r.imagen_url || 'assets/img/bus-ruta-popular.png')}" alt="${escapeHtml(r.destino)}" style="width:52px; height:36px; object-fit:cover; border-radius:6px; border:1px solid var(--re-border);">
+                    </td>
+                    <td>
                       <span class="cell-primary">${escapeHtml(r.origen)}</span>
                       <span class="cell-secondary">→ ${escapeHtml(r.destino)}</span>
                     </td>
-                    <td class="num-tabular">${escapeHtml(r.duracion_estimada)}</td>
-                    <td style="font-size:0.75rem; color:var(--re-text-muted);">${escapeHtml(r.descripcion_ruta)}</td>
+                    <td class="num-tabular">
+                      <span class="cell-primary">${escapeHtml(r.duracion_estimada)}</span>
+                      <span class="cell-secondary">$${Number(r.precio_base || 0).toFixed(2)} · VIP $${Number(r.precio_vip || 0).toFixed(2)}</span>
+                    </td>
+                    <td>
+                      <div style="display:flex; gap:6px;">
+                        <button type="button" class="btn btn-secondary btn-sm" data-edit-ruta="${r.id_ruta}" title="Editar ruta">
+                          <span class="material-symbols-rounded" style="font-size:15px;" aria-hidden="true">edit</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-del-ruta="${r.id_ruta}" title="Eliminar / desactivar ruta">
+                          <span class="material-symbols-rounded" style="font-size:15px;" aria-hidden="true">delete</span>
+                        </button>
+                      </div>
+                    </td>
                   </tr>`
                 )
                 .join('')}
@@ -198,8 +280,28 @@ export async function renderRutasViajesView(container, { state }) {
     </div>
   `;
 
-  document.getElementById('btnNuevaRuta')?.addEventListener('click', openNuevaRutaModal);
+  document.getElementById('btnNuevaRuta')?.addEventListener('click', () => openRutaModal(null));
   document.getElementById('btnNuevoViaje')?.addEventListener('click', openNuevoViajeModal);
+
+  container.querySelectorAll('[data-edit-ruta]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = rutas.find((x) => Number(x.id_ruta) === Number(btn.dataset.editRuta));
+      if (target) openRutaModal(target);
+    });
+  });
+
+  container.querySelectorAll('[data-del-ruta]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!confirm('¿Eliminar o desactivar esta ruta?')) return;
+      try {
+        const res = await rutasExpressService.deleteRuta(btn.dataset.delRuta);
+        showToast(res?.deactivated ? 'Ruta desactivada (tenía viajes asociados).' : 'Ruta eliminada de MySQL.', 'success');
+        renderRutasViajesView(container, { state });
+      } catch (err) {
+        showToast(err.message || 'No se pudo eliminar la ruta.', 'error');
+      }
+    });
+  });
 
   const searchInput = document.getElementById('searchViajes');
   const tbody = document.getElementById('viajesTbody');

@@ -226,10 +226,14 @@ export async function renderReservasView(container, { state }) {
               <td class="num-tabular">${formatCurrency(r.precio_cobrado)}</td>
               <td>${renderBadge(r.estado)}</td>
               <td>
-                <button type="button" class="btn btn-secondary btn-sm" data-factura-id="${r.id_reserva}" aria-label="Ver factura de ${escapeHtml(r.codigo)}">
-                  <span class="material-symbols-rounded" style="font-size:15px;" aria-hidden="true">receipt_long</span>
-                  Factura
-                </button>
+                <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-sm" data-factura-id="${r.id_reserva}" aria-label="Ver factura de ${escapeHtml(r.codigo)}">
+                    <span class="material-symbols-rounded" style="font-size:15px;" aria-hidden="true">receipt_long</span>
+                    Factura
+                  </button>
+                  ${r.documento_identidad?.view_url ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(r.documento_identidad.view_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Ver documento de identidad">Doc</a>` : ''}
+                  ${r.boleto_url ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(r.boleto_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Ver boleto y factura fiscal">Boleto</a>` : ''}
+                </div>
               </td>
             </tr>`
           )

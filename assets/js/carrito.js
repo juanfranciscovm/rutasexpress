@@ -9,7 +9,17 @@
   } catch (e) {}
 
   let orders = Array.isArray(stateData.orders) ? stateData.orders : [];
+  let savedDoc = stateData.savedDoc || null;
   let paypalRendered = false;
+
+  const docSavedBox = root.querySelector('[data-doc-saved-box]');
+  const docSavedLabel = root.querySelector('[data-doc-saved-label]');
+  const docViewLink = root.querySelector('[data-doc-view-link]');
+  const docTipoInput = root.querySelector('[data-doc-tipo]');
+  const docNumInput = root.querySelector('[data-doc-numero]');
+  const docFileInput = root.querySelector('[data-doc-archivo]');
+  const docUploadBtn = root.querySelector('[data-doc-upload-btn]');
+  const docFeedback = root.querySelector('[data-doc-feedback]');
 
   const stepPills = Array.from(root.querySelectorAll('[data-step-pill]'));
   const stepPanels = Array.from(root.querySelectorAll('[data-step-panel]'));
@@ -74,7 +84,70 @@
     cedula: (inputCedula?.value || '').trim(),
     correo: (inputCorreo?.value || '').trim(),
     telefono: (inputTel?.value || '').trim(),
+    documento_id: savedDoc ? Number(savedDoc.id) : 0,
   });
+
+  const uploadIdentityDocument = async () => {
+    const file = docFileInput?.files?.[0];
+    const tipo = (docTipoInput?.value || '').trim();
+    const num = (docNumInput?.value || '').trim();
+    if (!file) {
+      if (docFeedback) {
+        docFeedback.style.color = '#EF4444';
+        docFeedback.textContent = 'Selecciona una imagen (JPG/PNG/WebP) o PDF primero.';
+      }
+      return false;
+    }
+    if (num.length < 5) {
+      if (docFeedback) {
+        docFeedback.style.color = '#EF4444';
+        docFeedback.textContent = 'Ingresa un número de documento válido.';
+      }
+      return false;
+    }
+
+    const fd = new FormData();
+    fd.append('tipo_documento', tipo);
+    fd.append('numero_documento', num);
+    fd.append('documento_archivo', file);
+
+    if (docUploadBtn) docUploadBtn.disabled = true;
+    if (docFeedback) {
+      docFeedback.style.color = 'var(--muted)';
+      docFeedback.textContent = 'Subiendo documento...';
+    }
+
+    try {
+      const res = await fetch('api/documento_identidad.php', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok || !data?.ok || !data?.documento) {
+        if (docFeedback) {
+          docFeedback.style.color = '#EF4444';
+          docFeedback.textContent = data?.message || 'No se pudo subir el documento.';
+        }
+        return false;
+      }
+      savedDoc = data.documento;
+      if (docSavedBox) docSavedBox.hidden = false;
+      if (docSavedLabel) docSavedLabel.textContent = `${savedDoc.tipo_documento} · ${savedDoc.numero_documento}`;
+      if (docViewLink) docViewLink.href = `api/ver_documento.php?id=${savedDoc.id}`;
+      if (docFeedback) {
+        docFeedback.style.color = '#16A34A';
+        docFeedback.textContent = '✓ Documento guardado en MySQL.';
+      }
+      return true;
+    } catch (e) {
+      if (docFeedback) {
+        docFeedback.style.color = '#EF4444';
+        docFeedback.textContent = 'Error de conexión al subir el documento.';
+      }
+      return false;
+    } finally {
+      if (docUploadBtn) docUploadBtn.disabled = false;
+    }
+  };
+
+  docUploadBtn?.addEventListener('click', uploadIdentityDocument);
 
   // Quitar / cancelar una reserva pendiente antes de pagar
   root.querySelectorAll('[data-cancel-order]').forEach((btn) => {
@@ -271,7 +344,7 @@
   };
 
   // Paso 1 -> Paso 2
-  root.querySelector('[data-to-step2]')?.addEventListener('click', () => {
+  root.querySelector('[data-to-step2]')?.addEventListener('click', async () => {
     if (orders.length === 0) {
       setError('No tienes reservas pendientes en el carrito.');
       return;
@@ -280,6 +353,20 @@
     const { nombre, cedula, correo, telefono } = getBillingPayload();
     if (!nombre || cedula.length < 5 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
       setError('Completa Nombre completo, Cédula/RIF y Correo electrónico válidos para tu factura.');
+      return;
+    }
+
+    // Si el usuario adjuntó un archivo nuevo sin pulsar Guardar, subirlo automáticamente
+    if (docFileInput?.files?.length > 0) {
+      const uploaded = await uploadIdentityDocument();
+      if (!uploaded) {
+        setError('Verifica y sube correctamente tu documento de identidad para continuar.');
+        return;
+      }
+    }
+
+    if (!savedDoc || !savedDoc.id) {
+      setError('Debes subir tu Cédula/DNI o Pasaporte (foto o PDF) antes de continuar al pago.');
       return;
     }
 

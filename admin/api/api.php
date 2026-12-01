@@ -18,8 +18,8 @@ header('Content-Type: application/json; charset=utf-8');
  * Ajusta aquí cuando la BD y login.php estén completamente integrados.
  */
 $ADMIN_API_CONFIG = [
-    // Cambiar a true cuando se exija sesión iniciada en producción
-    'require_admin_session' => false,
+    // Exige sesión iniciada de administrador (rol = 'admin' / id_rol = 3)
+    'require_admin_session' => true,
 
     // Roles reales según database/rutas_express.sql y config/auth.php:
     // 1 = cliente, 2 = vendedor, 3 = jefe (administrador)
@@ -408,6 +408,134 @@ function fetchEnrichedReservas(PDO $pdo, array $T): array
         ];
     }
 
+    // Incluir órdenes del flujo de compra online (carrito + PayPal / tarjeta)
+    try {
+        $ordRows = $pdo->query("
+            SELECT o.*,
+                   u.username AS usuario_username, u.email AS usuario_email,
+                   po.id AS pago_orden_id, po.metodo_pago, po.referencia_pago, po.estado AS pago_orden_estado, po.created_at AS pago_orden_fecha,
+                   ff.numero_factura, ff.razon_social, ff.documento_fiscal,
+                   di.id AS doc_id, di.tipo_documento AS doc_tipo, di.numero_documento AS doc_numero, di.nombre_archivo AS doc_nombre
+            FROM ordenes_reserva o
+            LEFT JOIN " . safeTable($T, 'usuarios') . " u ON u.id_usuario = o.usuario_id
+            LEFT JOIN pagos_ordenes po ON po.codigo_orden = o.codigo_orden
+            LEFT JOIN facturas_fiscales ff ON ff.codigo_orden = o.codigo_orden
+            LEFT JOIN documentos_identidad di ON di.id = (
+                SELECT d2.id FROM documentos_identidad d2
+                WHERE d2.codigo_orden = o.codigo_orden OR (o.usuario_id IS NOT NULL AND d2.usuario_id = o.usuario_id)
+                ORDER BY (d2.codigo_orden = o.codigo_orden) DESC, d2.id DESC
+                LIMIT 1
+            )
+            ORDER BY o.created_at DESC
+        ")->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($ordRows as $ord) {
+            $estPago = strtolower((string) ($ord['estado_pago'] ?? 'pendiente'));
+            $estadoNorm = $estPago === 'pagado' ? 'confirmada' : ($estPago === 'cancelado' ? 'cancelada' : 'pendiente_pago');
+            $ordId = (int) $ord['id'];
+            $codigo = (string) $ord['codigo_orden'];
+            $asientosRaw = json_decode((string) ($ord['asientos_json'] ?? '[]'), true);
+            $asientosLabels = [];
+            $claseOrden = 'Estándar';
+            if (is_array($asientosRaw)) {
+                foreach ($asientosRaw as $aItem) {
+                    if (is_array($aItem)) {
+                        $asientosLabels[] = (string) ($aItem['label'] ?? $aItem['numero'] ?? $aItem['code'] ?? '');
+                        if (stripos((string) ($aItem['tipo'] ?? $aItem['clase'] ?? ''), 'vip') !== false) {
+                            $claseOrden = 'Ejecutivo / VIP';
+                        }
+                    } else {
+                        $asientosLabels[] = (string) $aItem;
+                    }
+                }
+            }
+            $asientosStr = implode(', ', array_filter($asientosLabels)) ?: '—';
+
+            $result[] = [
+                'source'         => 'orden',
+                'id_orden'       => $ordId,
+                'id_reserva'     => -$ordId,
+                'codigo'         => $codigo,
+                'fecha_creacion' => date('c', strtotime((string) ($ord['created_at'] ?? 'now')) ?: time()),
+                'estado'         => $estadoNorm,
+                'precio_cobrado' => (float) ($ord['total'] ?? 0),
+                'id_usuario'     => $ord['usuario_id'] !== null ? (int) $ord['usuario_id'] : null,
+                'id_pasajero'    => 0,
+                'id_viaje'       => 0,
+                'id_asiento'     => 0,
+                'id_pago'        => $ord['pago_orden_id'] ? -(int) $ord['pago_orden_id'] : null,
+                'boleto_url'     => '../boleto.php?codigo=' . urlencode($codigo),
+                'factura'        => !empty($ord['numero_factura']) ? [
+                    'numero_factura'   => (string) $ord['numero_factura'],
+                    'razon_social'     => (string) ($ord['razon_social'] ?? ''),
+                    'documento_fiscal' => (string) ($ord['documento_fiscal'] ?? ''),
+                ] : null,
+                'documento_identidad' => !empty($ord['doc_id']) ? [
+                    'id'               => (int) $ord['doc_id'],
+                    'tipo_documento'   => (string) ($ord['doc_tipo'] ?? ''),
+                    'numero_documento' => (string) ($ord['doc_numero'] ?? ''),
+                    'nombre_archivo'   => (string) ($ord['doc_nombre'] ?? ''),
+                    'view_url'         => '../api/ver_documento.php?id=' . (int) $ord['doc_id'],
+                ] : null,
+                'usuario'        => !empty($ord['usuario_username']) ? [
+                    'id_usuario' => (int) $ord['usuario_id'],
+                    'username'   => (string) $ord['usuario_username'],
+                    'email'      => (string) ($ord['usuario_email'] ?? ''),
+                ] : null,
+                'pasajero' => [
+                    'id_pasajero'         => 0,
+                    'nombre'              => (string) ($ord['nombre_pasajero'] ?? 'Pasajero'),
+                    'apellido'            => '',
+                    'numero_documento'    => (string) ($ord['doc_numero'] ?? $ord['telefono'] ?? '—'),
+                    'foto_documento'      => !empty($ord['doc_id']) ? '../api/ver_documento.php?id=' . (int) $ord['doc_id'] : null,
+                    'tipoDocumentoNombre' => (string) ($ord['doc_tipo'] ?? 'Identidad'),
+                ],
+                'viaje' => [
+                    'id_viaje'          => 0,
+                    'fecha_hora_salida' => date('c', strtotime((string) ($ord['fecha_viaje'] ?? $ord['created_at'] ?? 'now')) ?: time()),
+                    'ruta' => [
+                        'id_ruta'           => (int) ($ord['id_ruta'] ?? 0),
+                        'origen'            => (string) ($ord['origen'] ?? 'Origen'),
+                        'destino'           => (string) ($ord['destino'] ?? 'Destino'),
+                        'duracion_estimada' => (string) ($ord['hora_salida'] ?? ''),
+                    ],
+                    'autobus' => [
+                        'id_autobus' => 0,
+                        'placa'      => 'Online',
+                    ],
+                    'modelo' => [
+                        'id_modelo_autobus' => 0,
+                        'marca'             => 'Rutas Express',
+                        'modelo'            => 'Web Checkout',
+                        'capacidad'         => 40,
+                    ],
+                ],
+                'asiento' => [
+                    'id_asiento'  => 0,
+                    'numero'      => $asientosStr,
+                    'claseNombre' => $claseOrden,
+                ],
+                'pago' => $ord['pago_orden_id'] ? [
+                    'id_pago'           => -(int) $ord['pago_orden_id'],
+                    'monto_total'       => (float) ($ord['total'] ?? 0),
+                    'fecha_pago'        => !empty($ord['pago_orden_fecha']) ? date('c', strtotime((string) $ord['pago_orden_fecha'])) : null,
+                    'estado'            => (string) ($ord['pago_orden_estado'] ?? 'pagado'),
+                    'referencia'        => (string) ($ord['referencia_pago'] ?? $codigo),
+                    'metodoNombre'      => strtoupper((string) ($ord['metodo_pago'] ?? 'PayPal')),
+                    'datosEnmascarados' => (string) ($ord['email'] ?? '—'),
+                ] : null,
+                'equipajes'         => [],
+                'pesoEquipajeTotal' => 0.0,
+                'cancelacion'       => null,
+                'serviciosExtra'    => [],
+            ];
+        }
+    } catch (Throwable $e) {
+        // Si las tablas de ordenes_reserva no existen aún, se omiten sin romper el módulo ER.
+    }
+
+    usort($result, static fn($a, $b) => strtotime((string) $b['fecha_creacion']) <=> strtotime((string) $a['fecha_creacion']));
+
     return $result;
 }
 
@@ -606,7 +734,13 @@ try {
         // RUTAS Y VIAJES
         // --------------------------------------------------------------------
         case 'rutas_viajes': {
-            $rutas = $pdo->query("SELECT id_ruta, origen, destino, duracion_estimada, descripcion_ruta FROM " . safeTable($T, 'rutas') . " ORDER BY id_ruta DESC")->fetchAll(PDO::FETCH_ASSOC);
+            $rutas = $pdo->query("
+                SELECT id_ruta, origen, destino, duracion_estimada, descripcion_ruta,
+                       precio_base, precio_vip, es_internacional, imagen_url, hora_salida, hora_llegada,
+                       COALESCE(activo, 1) AS activo
+                FROM " . safeTable($T, 'rutas') . "
+                ORDER BY id_ruta DESC
+            ")->fetchAll(PDO::FETCH_ASSOC);
             $viajesRaw = $pdo->query("
                 SELECT v.id_viaje, v.fecha_hora_salida, v.id_ruta, v.id_autobus,
                        ru.origen, ru.destino, ru.duracion_estimada, ru.descripcion_ruta,
@@ -659,16 +793,140 @@ try {
         }
 
         case 'ruta': {
-            if ($method !== 'POST') jsonResponse(['ok' => false, 'error' => 'Método no permitido'], 405);
             $body = getJsonBody();
-            $stmt = $pdo->prepare("INSERT INTO " . safeTable($T, 'rutas') . " (origen, destino, duracion_estimada, descripcion_ruta) VALUES (?, ?, ?, ?)");
-            $stmt->execute([
-                trim((string) ($body['origen'] ?? '')),
-                trim((string) ($body['destino'] ?? '')),
-                trim((string) ($body['duracion_estimada'] ?? '')),
-                trim((string) ($body['descripcion_ruta'] ?? '')),
-            ]);
-            jsonResponse(['ok' => true, 'id_ruta' => (int) $pdo->lastInsertId()], 201);
+            $tblRutas = safeTable($T, 'rutas');
+            if ($method === 'POST') {
+                $origen = trim((string) ($body['origen'] ?? ''));
+                $destino = trim((string) ($body['destino'] ?? ''));
+                $duracion = trim((string) ($body['duracion_estimada'] ?? ''));
+                $desc = trim((string) ($body['descripcion_ruta'] ?? ''));
+                $precioBase = (float) ($body['precio_base'] ?? 0);
+                $precioVip = isset($body['precio_vip']) && $body['precio_vip'] !== '' ? (float) $body['precio_vip'] : ($precioBase + 15.0);
+                $esIntl = !empty($body['es_internacional']) ? 1 : 0;
+                $horaSalida = trim((string) ($body['hora_salida'] ?? '')) ?: null;
+                $horaLlegada = trim((string) ($body['hora_llegada'] ?? '')) ?: null;
+                $activo = isset($body['activo']) ? ((int) $body['activo'] ? 1 : 0) : 1;
+
+                if ($origen === '' || $destino === '') {
+                    jsonResponse(['ok' => false, 'error' => 'Origen y destino son obligatorios'], 400);
+                }
+
+                $stmt = $pdo->prepare("
+                    INSERT INTO {$tblRutas}
+                        (origen, destino, duracion_estimada, descripcion_ruta, precio_base, precio_vip, es_internacional, hora_salida, hora_llegada, activo)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ");
+                $stmt->execute([$origen, $destino, $duracion, $desc, $precioBase, $precioVip, $esIntl, $horaSalida, $horaLlegada, $activo]);
+                jsonResponse(['ok' => true, 'id_ruta' => (int) $pdo->lastInsertId()], 201);
+            }
+            if ($method === 'PUT' || $method === 'PATCH') {
+                $idRuta = (int) ($body['id_ruta'] ?? 0);
+                if ($idRuta <= 0) {
+                    jsonResponse(['ok' => false, 'error' => 'id_ruta inválido'], 400);
+                }
+                $origen = trim((string) ($body['origen'] ?? ''));
+                $destino = trim((string) ($body['destino'] ?? ''));
+                $duracion = trim((string) ($body['duracion_estimada'] ?? ''));
+                $desc = trim((string) ($body['descripcion_ruta'] ?? ''));
+                $precioBase = (float) ($body['precio_base'] ?? 0);
+                $precioVip = isset($body['precio_vip']) && $body['precio_vip'] !== '' ? (float) $body['precio_vip'] : ($precioBase + 15.0);
+                $esIntl = !empty($body['es_internacional']) ? 1 : 0;
+                $horaSalida = trim((string) ($body['hora_salida'] ?? '')) ?: null;
+                $horaLlegada = trim((string) ($body['hora_llegada'] ?? '')) ?: null;
+                $activo = isset($body['activo']) ? ((int) $body['activo'] ? 1 : 0) : 1;
+
+                $stmt = $pdo->prepare("
+                    UPDATE {$tblRutas}
+                    SET origen = ?, destino = ?, duracion_estimada = ?, descripcion_ruta = ?,
+                        precio_base = ?, precio_vip = ?, es_internacional = ?,
+                        hora_salida = ?, hora_llegada = ?, activo = ?
+                    WHERE id_ruta = ?
+                ");
+                $stmt->execute([$origen, $destino, $duracion, $desc, $precioBase, $precioVip, $esIntl, $horaSalida, $horaLlegada, $activo, $idRuta]);
+                jsonResponse(['ok' => true, 'id_ruta' => $idRuta]);
+            }
+            if ($method === 'DELETE') {
+                $idRuta = (int) ($_GET['id'] ?? $body['id_ruta'] ?? 0);
+                if ($idRuta <= 0) {
+                    jsonResponse(['ok' => false, 'error' => 'id_ruta inválido'], 400);
+                }
+                try {
+                    $stmt = $pdo->prepare("DELETE FROM {$tblRutas} WHERE id_ruta = ?");
+                    $stmt->execute([$idRuta]);
+                    jsonResponse(['ok' => true, 'deleted' => true]);
+                } catch (PDOException $ex) {
+                    // Si tiene viajes/reservas asociadas, desactivar lógicamente
+                    $stmt = $pdo->prepare("UPDATE {$tblRutas} SET activo = 0 WHERE id_ruta = ?");
+                    $stmt->execute([$idRuta]);
+                    jsonResponse(['ok' => true, 'deleted' => false, 'deactivated' => true, 'message' => 'La ruta tiene viajes asociados y fue desactivada.']);
+                }
+            }
+            jsonResponse(['ok' => false, 'error' => 'Método no permitido'], 405);
+        }
+
+        case 'ruta_foto': {
+            if ($method !== 'POST') {
+                jsonResponse(['ok' => false, 'error' => 'Método no permitido'], 405);
+            }
+            $idRuta = (int) ($_POST['id_ruta'] ?? 0);
+            if ($idRuta <= 0) {
+                jsonResponse(['ok' => false, 'error' => 'id_ruta inválido'], 400);
+            }
+            if (!isset($_FILES['foto']) || !is_array($_FILES['foto'])) {
+                jsonResponse(['ok' => false, 'error' => 'No se recibió ningún archivo'], 400);
+            }
+            $file = $_FILES['foto'];
+            if ((int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                jsonResponse(['ok' => false, 'error' => 'Error al subir la imagen (código ' . (int) $file['error'] . ')'], 400);
+            }
+            $maxBytes = 5 * 1024 * 1024;
+            if ((int) ($file['size'] ?? 0) <= 0 || (int) $file['size'] > $maxBytes) {
+                jsonResponse(['ok' => false, 'error' => 'La imagen debe pesar máximo 5 MB'], 400);
+            }
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $mime = (string) $finfo->file($file['tmp_name']);
+            $extMap = [
+                'image/jpeg' => 'jpg',
+                'image/png'  => 'png',
+                'image/webp' => 'webp',
+            ];
+            if (!isset($extMap[$mime])) {
+                jsonResponse(['ok' => false, 'error' => 'Formato inválido. Usa JPG, PNG o WebP.'], 400);
+            }
+
+            $tblRutas = safeTable($T, 'rutas');
+            $curStmt = $pdo->prepare("SELECT imagen_url FROM {$tblRutas} WHERE id_ruta = ? LIMIT 1");
+            $curStmt->execute([$idRuta]);
+            $currentImg = $curStmt->fetchColumn();
+            if ($currentImg === false) {
+                jsonResponse(['ok' => false, 'error' => 'Ruta no encontrada'], 404);
+            }
+
+            $rootDir = dirname(__DIR__, 2);
+            $uploadDir = $rootDir . '/uploads/rutas';
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0775, true);
+            }
+            $fileName = 'ruta_' . $idRuta . '_' . bin2hex(random_bytes(6)) . '.' . $extMap[$mime];
+            $destPath = $uploadDir . '/' . $fileName;
+            if (!move_uploaded_file($file['tmp_name'], $destPath)) {
+                jsonResponse(['ok' => false, 'error' => 'No se pudo guardar la imagen en el servidor'], 500);
+            }
+            @chmod($destPath, 0644);
+
+            $relativeUrl = 'uploads/rutas/' . $fileName;
+            $updStmt = $pdo->prepare("UPDATE {$tblRutas} SET imagen_url = ? WHERE id_ruta = ?");
+            $updStmt->execute([$relativeUrl, $idRuta]);
+
+            // Limpiar imagen anterior si estaba en uploads/rutas/
+            if (is_string($currentImg) && str_starts_with($currentImg, 'uploads/rutas/')) {
+                $oldPath = $rootDir . '/' . $currentImg;
+                if (is_file($oldPath)) {
+                    @unlink($oldPath);
+                }
+            }
+
+            jsonResponse(['ok' => true, 'id_ruta' => $idRuta, 'imagen_url' => $relativeUrl]);
         }
 
         case 'viaje': {
@@ -785,9 +1043,43 @@ try {
             if ($method === 'PATCH' || $method === 'PUT') {
                 $body      = getJsonBody();
                 $idReserva = (int) ($body['id_reserva'] ?? 0);
+                $codigo    = trim((string) ($body['codigo'] ?? ''));
+                $source    = trim((string) ($body['source'] ?? ''));
                 $estado    = trim((string) ($body['estado'] ?? ''));
-                if ($idReserva <= 0 || $estado === '') {
+                if (($idReserva === 0 && $codigo === '') || $estado === '') {
                     jsonResponse(['ok' => false, 'error' => 'Datos incompletos'], 400);
+                }
+
+                // Si es una orden del flujo web (carrito / PayPal)
+                if ($source === 'orden' || $idReserva < 0 || str_starts_with($codigo, 'ORD-')) {
+                    $ordId = $idReserva < 0 ? abs($idReserva) : (int) ($body['id_orden'] ?? 0);
+                    $pdo->beginTransaction();
+                    try {
+                        if ($codigo === '' && $ordId > 0) {
+                            $qCod = $pdo->prepare("SELECT codigo_orden FROM ordenes_reserva WHERE id = ? LIMIT 1");
+                            $qCod->execute([$ordId]);
+                            $codigo = (string) ($qCod->fetchColumn() ?: '');
+                        }
+                        if ($codigo === '') {
+                            throw new RuntimeException('Orden no encontrada');
+                        }
+                        $estadoOrden = $estado === 'cancelada' ? 'cancelado' : (($estado === 'confirmada' || $estado === 'abordada') ? 'pagado' : 'pendiente');
+                        $updOrd = $pdo->prepare("UPDATE ordenes_reserva SET estado_pago = ? WHERE codigo_orden = ?");
+                        $updOrd->execute([$estadoOrden, $codigo]);
+
+                        if ($estado === 'cancelada') {
+                            // Liberar asientos reservados en reservas_asientos
+                            $updSeats = $pdo->prepare("UPDATE reservas_asientos SET estado = 'cancelado' WHERE codigo_orden = ?");
+                            $updSeats->execute([$codigo]);
+                        }
+                        $pdo->commit();
+                    } catch (Throwable $ex) {
+                        if ($pdo->inTransaction()) {
+                            $pdo->rollBack();
+                        }
+                        jsonResponse(['ok' => false, 'error' => $ex->getMessage()], 400);
+                    }
+                    jsonResponse(['ok' => true, 'id_reserva' => $idReserva, 'codigo' => $codigo, 'estado' => $estado]);
                 }
 
                 $pdo->beginTransaction();
@@ -943,6 +1235,7 @@ try {
                 ";
                 $pagosRaw = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
                 $pagos = array_map(static fn($p) => [
+                    'source'             => 'er',
                     'id_pago'            => (int) $p['id_pago'],
                     'monto_total'        => (float) $p['monto_total'],
                     'fecha_pago'         => date('c', strtotime((string) $p['fecha_pago']) ?: time()),
@@ -953,7 +1246,44 @@ try {
                     'tipo_metodo'        => (string) $p['tipo_metodo'],
                     'usuario_nombre'     => (string) $p['usuario_nombre'],
                     'codigo_reserva'     => $p['id_reserva'] ? 'RES-' . $p['id_reserva'] : 'Servicio Extra',
+                    'factura_numero'     => null,
+                    'boleto_url'         => null,
                 ], $pagosRaw);
+
+                // Incluir pagos online (pagos_ordenes + facturas_fiscales)
+                try {
+                    $poRows = $pdo->query("
+                        SELECT po.id, po.codigo_orden, po.metodo_pago, po.referencia_pago, po.monto, po.estado, po.created_at,
+                               o.nombre_pasajero, o.email, u.username,
+                               ff.numero_factura
+                        FROM pagos_ordenes po
+                        LEFT JOIN ordenes_reserva o ON o.codigo_orden = po.codigo_orden
+                        LEFT JOIN " . safeTable($T, 'usuarios') . " u ON u.id_usuario = o.usuario_id
+                        LEFT JOIN facturas_fiscales ff ON ff.codigo_orden = po.codigo_orden
+                        ORDER BY po.created_at DESC
+                    ")->fetchAll(PDO::FETCH_ASSOC);
+
+                    foreach ($poRows as $po) {
+                        $estPo = strtolower((string) ($po['estado'] ?? 'pagado'));
+                        $estadoNorm = ($estPo === 'pagado' || $estPo === 'completado') ? 'completado' : ($estPo === 'fallido' || $estPo === 'cancelado' ? 'rechazado' : 'en_revision');
+                        $pagos[] = [
+                            'source'             => 'orden',
+                            'id_pago'            => -(int) $po['id'],
+                            'monto_total'        => (float) ($po['monto'] ?? 0),
+                            'fecha_pago'         => date('c', strtotime((string) ($po['created_at'] ?? 'now')) ?: time()),
+                            'estado'             => $estadoNorm,
+                            'referencia'         => (string) ($po['referencia_pago'] ?: $po['codigo_orden']),
+                            'id_metodo_pago'     => 0,
+                            'datos_enmascarados' => (string) ($po['email'] ?: 'Checkout Online'),
+                            'tipo_metodo'        => strtoupper((string) ($po['metodo_pago'] ?: 'PayPal')),
+                            'usuario_nombre'     => (string) ($po['username'] ?: $po['nombre_pasajero'] ?: 'Cliente Web'),
+                            'codigo_reserva'     => (string) $po['codigo_orden'],
+                            'factura_numero'     => $po['numero_factura'] ?: null,
+                            'boleto_url'         => '../boleto.php?codigo=' . urlencode((string) $po['codigo_orden']),
+                        ];
+                    }
+                    usort($pagos, static fn($a, $b) => strtotime((string) $b['fecha_pago']) <=> strtotime((string) $a['fecha_pago']));
+                } catch (Throwable $e) {}
 
                 $tiposMetodos = $pdo->query("SELECT id_tipo_metodo_pago, nombre, estado FROM " . safeTable($T, 'tipos_metodos_pago'))->fetchAll(PDO::FETCH_ASSOC);
 
@@ -962,8 +1292,16 @@ try {
 
             if ($method === 'PATCH' || $method === 'PUT') {
                 $body = getJsonBody();
+                $idPago = (int) ($body['id_pago'] ?? 0);
+                $estado = trim((string) ($body['estado'] ?? ''));
+                if ($idPago < 0) {
+                    $poId = abs($idPago);
+                    $stmt = $pdo->prepare("UPDATE pagos_ordenes SET estado = ? WHERE id = ?");
+                    $stmt->execute([$estado === 'completado' ? 'pagado' : $estado, $poId]);
+                    jsonResponse(['ok' => true]);
+                }
                 $stmt = $pdo->prepare("UPDATE " . safeTable($T, 'pagos') . " SET estado = ? WHERE id_pago = ?");
-                $stmt->execute([trim((string) ($body['estado'] ?? '')), (int) ($body['id_pago'] ?? 0)]);
+                $stmt->execute([$estado, $idPago]);
                 jsonResponse(['ok' => true]);
             }
 
@@ -976,13 +1314,38 @@ try {
         case 'usuarios': {
             if ($method === 'GET') {
                 $usuariosSql = "
-                    SELECT u.id_usuario, u.username, u.email, u.id_rol, ro.rol AS rolNombre,
-                           (SELECT COUNT(*) FROM " . safeTable($T, 'reservas') . " r WHERE r.id_usuario = u.id_usuario) AS totalReservas
+                    SELECT u.id_usuario, u.username, u.email, u.id_rol, COALESCE(u.rol, IF(u.id_rol = 3, 'admin', 'cliente')) AS rol, ro.rol AS rolNombre,
+                           ((SELECT COUNT(*) FROM " . safeTable($T, 'reservas') . " r WHERE r.id_usuario = u.id_usuario)
+                            + (SELECT COUNT(*) FROM ordenes_reserva o WHERE o.usuario_id = u.id_usuario)) AS totalReservas
                     FROM " . safeTable($T, 'usuarios') . " u
                     INNER JOIN " . safeTable($T, 'roles') . " ro ON ro.id_rol = u.id_rol
                     ORDER BY u.id_usuario ASC
                 ";
                 $usuarios = $pdo->query($usuariosSql)->fetchAll(PDO::FETCH_ASSOC);
+
+                // Adjuntar último documento de identidad subido por usuario
+                $docsByUser = [];
+                try {
+                    $docRows = $pdo->query("SELECT id, usuario_id, tipo_documento, numero_documento, nombre_archivo, created_at FROM documentos_identidad ORDER BY id DESC")->fetchAll(PDO::FETCH_ASSOC);
+                    foreach ($docRows as $d) {
+                        $uid = (int) ($d['usuario_id'] ?? 0);
+                        if ($uid > 0 && !isset($docsByUser[$uid])) {
+                            $docsByUser[$uid] = [
+                                'id'               => (int) $d['id'],
+                                'tipo_documento'   => (string) $d['tipo_documento'],
+                                'numero_documento' => (string) $d['numero_documento'],
+                                'nombre_archivo'   => (string) $d['nombre_archivo'],
+                                'view_url'         => '../api/ver_documento.php?id=' . (int) $d['id'],
+                            ];
+                        }
+                    }
+                } catch (Throwable $e) {}
+
+                foreach ($usuarios as &$uItem) {
+                    $uid = (int) $uItem['id_usuario'];
+                    $uItem['documento_identidad'] = $docsByUser[$uid] ?? null;
+                }
+                unset($uItem);
 
                 $pasajerosSql = "
                     SELECT p.id_pasajero, p.nombre, p.apellido, p.numero_documento, p.foto_documento,
@@ -1005,13 +1368,37 @@ try {
 
             if ($method === 'PUT' || $method === 'PATCH') {
                 $body = getJsonBody();
-                $stmt = $pdo->prepare("UPDATE " . safeTable($T, 'usuarios') . " SET username = ?, email = ?, id_rol = ? WHERE id_usuario = ?");
+                $idUsuario = (int) ($body['id_usuario'] ?? 0);
+                $idRol = (int) ($body['id_rol'] ?? 1);
+                if ($idUsuario <= 0) {
+                    jsonResponse(['ok' => false, 'error' => 'id_usuario inválido'], 400);
+                }
+                if ($sessionAdmin && $idUsuario === (int) ($sessionAdmin['id_usuario'] ?? 0) && $idRol !== 3) {
+                    jsonResponse(['ok' => false, 'error' => 'No puedes quitarte el rol de administrador a ti mismo.'], 403);
+                }
+                $rolEnum = $idRol === 3 ? 'admin' : 'cliente';
+                $stmt = $pdo->prepare("UPDATE " . safeTable($T, 'usuarios') . " SET username = ?, email = ?, id_rol = ?, rol = ? WHERE id_usuario = ?");
                 $stmt->execute([
                     trim((string) ($body['username'] ?? '')),
                     trim((string) ($body['email'] ?? '')),
-                    (int) ($body['id_rol'] ?? 1),
-                    (int) ($body['id_usuario'] ?? 0),
+                    $idRol,
+                    $rolEnum,
+                    $idUsuario,
                 ]);
+                jsonResponse(['ok' => true]);
+            }
+
+            if ($method === 'DELETE') {
+                $body = getJsonBody();
+                $idUsuario = (int) ($_GET['id'] ?? $body['id_usuario'] ?? 0);
+                if ($idUsuario <= 0) {
+                    jsonResponse(['ok' => false, 'error' => 'id_usuario inválido'], 400);
+                }
+                if ($sessionAdmin && $idUsuario === (int) ($sessionAdmin['id_usuario'] ?? 0)) {
+                    jsonResponse(['ok' => false, 'error' => 'No puedes eliminar tu propia cuenta de administrador.'], 403);
+                }
+                $stmt = $pdo->prepare("DELETE FROM " . safeTable($T, 'usuarios') . " WHERE id_usuario = ?");
+                $stmt->execute([$idUsuario]);
                 jsonResponse(['ok' => true]);
             }
 

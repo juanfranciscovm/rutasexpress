@@ -9,9 +9,16 @@ function current_user(): ?array {
         'id' => (int) $_SESSION['user_id'],
         'username' => (string) ($_SESSION['username'] ?? ''),
         'email' => (string) ($_SESSION['user_email'] ?? ''),
+        'rol' => (string) ($_SESSION['rol'] ?? (((int) ($_SESSION['id_rol'] ?? 0) === 3) ? 'admin' : 'cliente')),
         'role' => (string) ($_SESSION['role_name'] ?? role_name_from_id((int) ($_SESSION['id_rol'] ?? 0))),
         'id_rol' => (int) ($_SESSION['id_rol'] ?? 0),
     ];
+}
+
+function is_admin(): bool {
+    $user = current_user();
+    if (!$user) return false;
+    return ($user['rol'] ?? '') === 'admin' || ($user['role'] ?? '') === 'jefe' || (int) ($user['id_rol'] ?? 0) === 3;
 }
 
 function role_name_from_id(int $idRol): string {
@@ -63,12 +70,18 @@ function require_role(array $roles, string $redirect = 'index.php'): void {
 
 function login_user(array $user): void {
     session_regenerate_id(true);
+    $idRol = (int) ($user['id_rol'] ?? 1);
+    $rolCol = strtolower(trim((string) ($user['rol'] ?? '')));
+    if ($rolCol === 'admin' && $idRol !== 3) {
+        $idRol = 3;
+    }
     $_SESSION['loggedin'] = true;
     $_SESSION['user_id'] = (int) $user['id_usuario'];
     $_SESSION['username'] = (string) ($user['username'] ?? '');
     $_SESSION['user_email'] = (string) ($user['email'] ?? '');
-    $_SESSION['id_rol'] = (int) ($user['id_rol'] ?? 1);
-    $_SESSION['role_name'] = role_name_from_id((int) ($user['id_rol'] ?? 1));
+    $_SESSION['id_rol'] = $idRol;
+    $_SESSION['rol'] = ($rolCol === 'admin' || $idRol === 3) ? 'admin' : 'cliente';
+    $_SESSION['role_name'] = role_name_from_id($idRol);
     $_SESSION['login_time'] = time();
 }
 
