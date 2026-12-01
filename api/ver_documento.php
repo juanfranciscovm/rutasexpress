@@ -48,8 +48,10 @@ if (!is_file($fullPath)) {
     exit('Archivo no encontrado en disco.');
 }
 
+$disposition = !empty($_GET['download']) ? 'attachment' : 'inline';
 header('Content-Type: ' . ($doc['mime_type'] ?: 'application/octet-stream'));
 header('Content-Length: ' . filesize($fullPath));
-header('Content-Disposition: inline; filename="' . basename($fullPath) . '"');
+header('Content-Disposition: ' . $disposition . '; filename="' . basename($fullPath) . '"');
+header('X-Content-Type-Options: nosniff');
 readfile($fullPath);
 exit;

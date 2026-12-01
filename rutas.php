@@ -69,6 +69,20 @@ $counts = [
     'especial' => 1,
 ];
 
+$isSearching = ($q !== '' || ($tipo !== '' && $tipo !== 'todas') || $min !== '' || $max !== '');
+
+require_once __DIR__ . '/config/booking.php';
+require_once __DIR__ . '/config/rutas_analytics.php';
+booking_ensure_session();
+$uCur = current_user();
+$curUserId = $uCur ? (int) $uCur['id'] : null;
+
+if ($q !== '' || ($tipo === 'nacional' || $tipo === 'internacional')) {
+    re_log_route_event($pdo ?? null, $curUserId, 'busqueda', null, $q !== '' ? $q : null, [
+        'es_internacional' => $tipo === 'internacional' ? 1 : ($tipo === 'nacional' ? 0 : null),
+    ]);
+}
+
 $filtered = array_values(array_filter($allRoutes, function ($r) use ($q, $tipo, $min, $max) {
     if ($tipo !== '' && $tipo !== 'todas' && $tipo !== 'especial' && $r['tipo'] !== $tipo) return false;
     if ($tipo === 'especial') return false;
@@ -81,13 +95,15 @@ $filtered = array_values(array_filter($allRoutes, function ($r) use ($q, $tipo, 
     return true;
 }));
 
-$total = count($filtered);
-$pages = max(1, (int) ceil($total / $perPage));
+$allTotal = count($allRoutes);
+$pages = max(1, (int) ceil($allTotal / $perPage));
 $page = min($page, $pages);
 $offset = ($page - 1) * $perPage;
-$routesPage = array_slice($filtered, $offset, $perPage);
-$recommended = array_slice(array_values(array_filter($allRoutes, fn($r) => $r['popular'])), 0, 4);
-$bestSellers = array_slice(array_values(array_filter($allRoutes, fn($r) => $r['vendida'])), 0, 4);
+$routesPage = array_slice($allRoutes, $offset, $perPage);
+
+$analytics = re_get_recommended_and_bestsellers($pdo ?? null, $allRoutes, $curUserId);
+$recommended = $analytics['recommended'];
+$bestSellers = $analytics['bestSellers'];
 
 require_once __DIR__ . '/includes/head.php';
 require_once __DIR__ . '/includes/header.php';
@@ -97,9 +113,9 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container">
       <div class="catalog-top">
         <h1 class="catalog-title">RUTAS<br>DISPONIBLES</h1>
-        <div class="catalog-brand" aria-hidden="true">
-          <span class="brand-wordmark"><span class="brand-rutas">RUTAS</span> <span class="brand-express">EXPRESS</span></span>
-          <p class="slogan"><?= e(APP_SLOGAN) ?></p>
+        <div class="catalog-brand">
+          <img src="<?= e(base_url('assets/LOGO COMPLETO A COLOR.png')) ?>" alt="Rutas Express" class="catalog-brand-logo catalog-logo-light">
+          <img src="<?= e(base_url('assets/LOGO COMPLETO BLANCO.png')) ?>" alt="Rutas Express" class="catalog-brand-logo catalog-logo-dark">
         </div>
       </div>
 
@@ -118,6 +134,47 @@ require_once __DIR__ . '/includes/header.php';
     </div>
   </section>
 
+  <?php if ($isSearching): ?>
+    <?php
+      $matchCount = count($filtered);
+      $matchLabel = $matchCount === 1 ? '1 ruta' : "{$matchCount} rutas";
+      $searchHeading = $q !== ''
+        ? "Resultados para '" . $q . "' ({$matchLabel})"
+        : "Resultados de búsqueda ({$matchLabel})";
+    ?>
+    <section class="catalog-section catalog-search-results" aria-labelledby="search-results-title">
+      <div class="container">
+        <div class="catalog-section-head" style="flex-wrap:wrap; gap:12px;">
+          <h2 id="search-results-title"><?= e($searchHeading) ?></h2>
+          <a class="btn btn-ghost btn-sm" href="<?= e(base_url('rutas.php')) ?>">
+            <span class="material-symbols-rounded" aria-hidden="true">close</span>
+            Limpiar búsqueda
+          </a>
+        </div>
+        <?php if ($tipo === 'especial'): ?>
+          <div class="placeholder-card card">
+            <h3>Servicios Especiales</h3>
+            <p>La Chiva Rumbera y servicios grupales configurables se coordinan directamente con nuestro equipo.</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <a class="btn btn-primary" href="<?= e(base_url('contacto.php')) ?>">Contactar</a>
+              <a class="btn btn-ghost" href="<?= e(base_url('rutas.php')) ?>">Limpiar búsqueda</a>
+            </div>
+          </div>
+        <?php elseif ($matchCount === 0): ?>
+          <div class="placeholder-card card">
+            <h3>No se encontraron rutas</h3>
+            <p>No hay coincidencias para tu búsqueda actual. Prueba con otra ciudad o limpia los filtros.</p>
+            <a class="btn btn-primary" href="<?= e(base_url('rutas.php')) ?>">Limpiar búsqueda</a>
+          </div>
+        <?php else: ?>
+          <div class="card-grid-4">
+            <?php foreach ($filtered as $route): ?><?php require __DIR__ . '/includes/route-card.php'; ?><?php endforeach; ?>
+          </div>
+        <?php endif; ?>
+      </div>
+    </section>
+  <?php endif; ?>
+
   <section class="catalog-section">
     <div class="container">
       <div class="catalog-section-head">
@@ -130,7 +187,7 @@ require_once __DIR__ . '/includes/header.php';
       <div class="card-grid-4" id="recommended-routes">
         <?php foreach ($recommended as $route): ?><?php require __DIR__ . '/includes/route-card.php'; ?><?php endforeach; ?>
       </div>
-      <div class="dots" aria-hidden="true"><span class="dot is-active"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="dots" data-carousel-dots="recommended-routes" aria-label="Indicadores de rutas recomendadas"></div>
     </div>
   </section>
 
@@ -146,7 +203,7 @@ require_once __DIR__ . '/includes/header.php';
       <div class="card-grid-4" id="bestseller-routes">
         <?php foreach ($bestSellers as $route): ?><?php require __DIR__ . '/includes/route-card.php'; ?><?php endforeach; ?>
       </div>
-      <div class="dots" aria-hidden="true"><span class="dot is-active"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="dots" data-carousel-dots="bestseller-routes" aria-label="Indicadores de rutas más vendidas"></div>
     </div>
   </section>
 
@@ -155,19 +212,35 @@ require_once __DIR__ . '/includes/header.php';
       <div class="catalog-section-head">
         <h2 id="all-routes-title">Todas las rutas</h2>
       </div>
-      <?php if ($tipo === 'especial'): ?>
-        <div class="placeholder-card card"><h3>Servicios Especiales</h3><p>La Chiva Rumbera y servicios grupales configurables se mostrarán aquí desde configuración. Contáctanos para coordinar tu servicio especial.</p><a class="btn btn-primary" href="<?= e(base_url('contacto.php')) ?>">Contactar</a></div>
-      <?php elseif (!$routesPage): ?>
-        <div class="placeholder-card card"><h3>No se encontraron rutas</h3><p>Prueba ajustando la búsqueda o los filtros.</p></div>
+      <?php if (!$routesPage): ?>
+        <div class="placeholder-card card"><h3>No hay rutas disponibles</h3><p>Pronto agregaremos nuevas salidas.</p></div>
       <?php else: ?>
         <div class="card-grid-4">
           <?php foreach ($routesPage as $route): ?><?php require __DIR__ . '/includes/route-card.php'; ?><?php endforeach; ?>
         </div>
         <nav class="pagination" aria-label="Paginación de rutas">
+          <?php
+            $prevPage = max(1, $page - 1);
+            $nextPage = min($pages, $page + 1);
+            $prevQuery = http_build_query(['page'=>$prevPage]);
+            $nextQuery = http_build_query(['page'=>$nextPage]);
+          ?>
+          <a class="page-btn <?= $page <= 1 ? 'is-disabled' : '' ?>"
+             href="<?= $page <= 1 ? '#' : e(base_url('rutas.php?' . $prevQuery)) ?>"
+             <?= $page <= 1 ? 'aria-disabled="true" tabindex="-1"' : '' ?>
+             aria-label="Página anterior">
+            <span class="material-symbols-rounded" aria-hidden="true">chevron_left</span>
+          </a>
           <?php for ($i = 1; $i <= $pages; $i++): ?>
-            <?php $query = http_build_query(['q'=>$q,'tipo'=>$tipo,'min'=>$min,'max'=>$max,'page'=>$i]); ?>
+            <?php $query = http_build_query(['page'=>$i]); ?>
             <a class="page-btn <?= $i === $page ? 'is-active' : '' ?>" href="<?= e(base_url('rutas.php?' . $query)) ?>" <?= $i === $page ? 'aria-current="page"' : '' ?>><?= $i ?></a>
           <?php endfor; ?>
+          <a class="page-btn <?= $page >= $pages ? 'is-disabled' : '' ?>"
+             href="<?= $page >= $pages ? '#' : e(base_url('rutas.php?' . $nextQuery)) ?>"
+             <?= $page >= $pages ? 'aria-disabled="true" tabindex="-1"' : '' ?>
+             aria-label="Página siguiente">
+            <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
+          </a>
         </nav>
       <?php endif; ?>
     </div>

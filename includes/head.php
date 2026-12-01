@@ -1,4 +1,7 @@
 <?php
+if (!headers_sent()) {
+    header('Content-Type: text/html; charset=UTF-8');
+}
 $pageTitle = $pageTitle ?? APP_NAME;
 $pageDescription = $pageDescription ?? 'Reserva y compra pasajes de larga distancia con Rutas Express.';
 $bodyClass = $bodyClass ?? '';

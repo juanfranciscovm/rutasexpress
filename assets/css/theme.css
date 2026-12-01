@@ -395,6 +395,12 @@ html[data-theme="dark"] .form-feedback.error { color: #FCA5A5; }
 .nav-user-pill { display: inline-flex; align-items: center; gap: 8px; color: var(--color-nav-text); font-weight: 600; font-size: .9rem; padding: 6px 12px; border-radius: 999px; transition: background var(--transition); white-space: nowrap; }
 .nav-user-pill:hover { background: rgba(255,255,255,.14); }
 .nav-user-pill .material-symbols-rounded { font-size: 28px; }
+.nav-admin-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; background: rgba(33, 36, 41, 0.85); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.35); font-size: .78rem; font-weight: 600; white-space: nowrap; transition: background var(--transition), border-color var(--transition), transform var(--transition); }
+.nav-admin-btn:hover { background: var(--color-asphalt); border-color: var(--color-sky-cyan); color: #FFFFFF; }
+.nav-admin-btn .material-symbols-rounded { font-size: 16px; color: var(--color-sky-cyan); }
+html[data-theme="dark"] .nav-admin-btn { background: rgba(25, 181, 216, 0.18); border-color: rgba(25, 181, 216, 0.55); }
+html[data-theme="dark"] .nav-admin-btn:hover { background: var(--color-sky-cyan); color: var(--color-asphalt); }
+html[data-theme="dark"] .nav-admin-btn:hover .material-symbols-rounded { color: var(--color-asphalt); }
 
 .nav-toggle { display: none; margin-left: auto; align-items: center; gap: .4rem; min-height: 44px; padding: .45rem .85rem; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; font-weight: 600; color: var(--color-nav-text); }
 .nav-toggle:hover { background: rgba(255,255,255,.14); }

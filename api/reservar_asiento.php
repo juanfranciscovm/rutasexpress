@@ -164,6 +164,12 @@ if ($pdo !== null) {
 
         $pdo->commit();
 
+        require_once __DIR__ . '/../config/rutas_analytics.php';
+        $rMetaStmt = $pdo->prepare("SELECT origen, destino, es_internacional FROM rutas WHERE id_ruta = ? LIMIT 1");
+        $rMetaStmt->execute([$rutaId]);
+        $rMeta = $rMetaStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+        re_log_route_event($pdo, $usuarioId, 'reserva', $rutaId, null, $rMeta);
+
         $_SESSION['re_orders'][$codigoOrden] = [
             'codigo_orden' => $codigoOrden,
             'ruta_id'      => $rutaId,

@@ -312,6 +312,11 @@
   display: block;
 }
 
+td.cell-primary {
+  display: table-cell;
+  vertical-align: middle;
+}
+
 .cell-secondary {
   font-size: 0.72rem;
   color: var(--re-text-muted);

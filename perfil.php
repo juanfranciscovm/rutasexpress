@@ -103,17 +103,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_document'])) {
     } else {
         $docTipo   = trim((string) ($_POST['doc_tipo'] ?? ''));
         $docNumero = trim((string) ($_POST['doc_numero'] ?? ''));
+        $hasFile   = !empty($_FILES['doc_archivo']) && ($_FILES['doc_archivo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
 
         if (!in_array($docTipo, ['Cédula / DNI', 'Pasaporte'], true)) {
             $docError = 'Selecciona un tipo de documento válido.';
         } elseif (strlen($docNumero) < 5 || strlen($docNumero) > 40) {
             $docError = 'Ingresa un número de documento válido (entre 5 y 40 caracteres).';
-        } elseif (empty($_FILES['doc_archivo']) || ($_FILES['doc_archivo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+        } elseif (!$hasFile && !$docData) {
             $docError = 'Selecciona un archivo de imagen o PDF de tu documento.';
+        } elseif (!$hasFile && $docData) {
+            // Solo actualizar tipo y número manteniendo el archivo existente
+            $pdo->prepare("UPDATE documentos_identidad SET tipo_documento = ?, numero_documento = ? WHERE id = ? AND usuario_id = ?")
+                ->execute([$docTipo, $docNumero, (int) $docData['id'], $userId]);
+            $docStmt->execute([$userId]);
+            $docData = $docStmt->fetch(PDO::FETCH_ASSOC);
+            $docSuccess = 'Datos del documento de identidad actualizados correctamente.';
+        } elseif (($_FILES['doc_archivo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            $docError = 'Error al recibir el archivo. Verifica que no supere los 5 MB.';
         } else {
             $file = $_FILES['doc_archivo'];
             $maxBytes = 5 * 1024 * 1024;
-            if ((int) $file['size'] > $maxBytes) {
+            if ((int) $file['size'] <= 0 || (int) $file['size'] > $maxBytes) {
                 $docError = 'El archivo no puede superar los 5 MB.';
             } else {
                 $finfo = new finfo(FILEINFO_MIME_TYPE);
@@ -125,31 +135,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_document'])) {
                     $docError = 'Formato no permitido. Usa JPG, PNG, WebP o PDF.';
                 } else {
                     $uploadDir = __DIR__ . '/uploads/documentos';
-                    if (!is_dir($uploadDir)) mkdir($uploadDir, 0775, true);
-                    $fileName = 'doc_' . $userId . '_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $extMap[$mime];
-                    $destPath = $uploadDir . '/' . $fileName;
-                    if (!move_uploaded_file($file['tmp_name'], $destPath)) {
-                        $docError = 'No se pudo guardar el archivo en el servidor.';
+                    if (!is_dir($uploadDir)) {
+                        @mkdir($uploadDir, 0775, true);
+                    }
+                    if (!is_dir($uploadDir) || !is_writable($uploadDir)) {
+                        error_log('perfil.php: directorio de documentos no escribible: ' . $uploadDir);
+                        $docError = 'El servidor no tiene permisos para guardar el documento en este momento. Intenta más tarde.';
                     } else {
-                        @chmod($destPath, 0644);
-                        $relPath = 'uploads/documentos/' . $fileName;
-                        // Eliminar archivo anterior del disco
-                        if ($docData && !empty($docData['archivo_ruta'])) {
-                            $oldPath = __DIR__ . '/' . $docData['archivo_ruta'];
-                            if (is_file($oldPath)) @unlink($oldPath);
-                        }
-                        // Insertar nuevo registro (o reemplazar)
-                        if ($docData) {
-                            $pdo->prepare("UPDATE documentos_identidad SET tipo_documento = ?, numero_documento = ?, archivo_ruta = ?, mime_type = ?, tamano_bytes = ?, creado_en = NOW() WHERE id = ?")
-                                ->execute([$docTipo, $docNumero, $relPath, $mime, (int) $file['size'], (int) $docData['id']]);
+                        $fileName = 'doc_' . $userId . '_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $extMap[$mime];
+                        $destPath = $uploadDir . '/' . $fileName;
+                        if (!@move_uploaded_file($file['tmp_name'], $destPath)) {
+                            error_log('perfil.php: fallo move_uploaded_file hacia ' . $destPath);
+                            $docError = 'No se pudo guardar el archivo en el servidor.';
                         } else {
-                            $pdo->prepare("INSERT INTO documentos_identidad (usuario_id, tipo_documento, numero_documento, archivo_ruta, mime_type, tamano_bytes) VALUES (?, ?, ?, ?, ?, ?)")
-                                ->execute([$userId, $docTipo, $docNumero, $relPath, $mime, (int) $file['size']]);
+                            @chmod($destPath, 0644);
+                            $relPath = 'uploads/documentos/' . $fileName;
+                            // Eliminar archivo anterior del disco
+                            if ($docData && !empty($docData['archivo_ruta'])) {
+                                $oldPath = __DIR__ . '/' . $docData['archivo_ruta'];
+                                if (is_file($oldPath)) @unlink($oldPath);
+                            }
+                            // Insertar nuevo registro (o reemplazar)
+                            if ($docData) {
+                                $pdo->prepare("UPDATE documentos_identidad SET tipo_documento = ?, numero_documento = ?, archivo_ruta = ?, mime_type = ?, tamano_bytes = ?, creado_en = NOW() WHERE id = ?")
+                                    ->execute([$docTipo, $docNumero, $relPath, $mime, (int) $file['size'], (int) $docData['id']]);
+                                $_SESSION['re_last_doc_id'] = (int) $docData['id'];
+                            } else {
+                                $pdo->prepare("INSERT INTO documentos_identidad (usuario_id, tipo_documento, numero_documento, archivo_ruta, mime_type, tamano_bytes) VALUES (?, ?, ?, ?, ?, ?)")
+                                    ->execute([$userId, $docTipo, $docNumero, $relPath, $mime, (int) $file['size']]);
+                                $_SESSION['re_last_doc_id'] = (int) $pdo->lastInsertId();
+                            }
+                            // Recargar datos del documento
+                            $docStmt->execute([$userId]);
+                            $docData = $docStmt->fetch(PDO::FETCH_ASSOC);
+                            $docSuccess = 'Documento de identidad actualizado correctamente.';
                         }
-                        // Recargar datos del documento
-                        $docStmt->execute([$userId]);
-                        $docData = $docStmt->fetch(PDO::FETCH_ASSOC);
-                        $docSuccess = 'Documento de identidad actualizado correctamente.';
                     }
                 }
             }
@@ -276,32 +296,62 @@ require_once __DIR__ . '/includes/header.php';
           <div class="perfil-alert is-error" role="alert"><?= e($docError) ?></div>
         <?php endif; ?>
 
-        <?php if ($docData): ?>
+        <?php if ($docData):
+          $docUrl = base_url('api/ver_documento.php?id=' . (int) $docData['id']);
+          $docDownloadUrl = base_url('api/ver_documento.php?id=' . (int) $docData['id'] . '&download=1');
+          $isImageDoc = str_starts_with((string) $docData['mime_type'], 'image/');
+        ?>
+          <span class="perfil-doc-status is-ok">
+            <span class="material-symbols-rounded" aria-hidden="true">verified</span>
+            Documento cargado y listo para comprar boletos
+          </span>
+
           <div class="perfil-doc-current">
             <div class="perfil-doc-preview">
-              <?php if (str_starts_with((string) $docData['mime_type'], 'image/')): ?>
-                <img src="<?= e(base_url('api/ver_documento.php?id=' . (int) $docData['id'])) ?>" alt="Documento de identidad" class="perfil-doc-thumb">
+              <?php if ($isImageDoc): ?>
+                <a href="<?= e($docUrl) ?>" class="perfil-doc-thumb-link" data-doc-modal-trigger="<?= e($docUrl) ?>" aria-label="Ampliar documento de identidad">
+                  <img src="<?= e($docUrl) ?>" alt="Documento de identidad" class="perfil-doc-thumb">
+                </a>
               <?php else: ?>
                 <div class="perfil-doc-pdf-icon">
                   <span class="material-symbols-rounded" aria-hidden="true">picture_as_pdf</span>
                   <span>PDF</span>
                 </div>
               <?php endif; ?>
-              <a class="btn btn-secondary btn-sm" href="<?= e(base_url('api/ver_documento.php?id=' . (int) $docData['id'])) ?>" target="_blank" rel="noopener">
-                <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
-                Ver documento
-              </a>
             </div>
-            <div class="perfil-doc-meta">
-              <p><strong>Tipo:</strong> <?= e($docData['tipo_documento']) ?></p>
-              <p><strong>Número:</strong> <?= e($docData['numero_documento']) ?></p>
-              <p><strong>Cargado:</strong> <?= date('d/m/Y H:i', strtotime((string) $docData['creado_en'])) ?></p>
-              <p><strong>Tamaño:</strong> <?= number_format((int) $docData['tamano_bytes'] / 1024, 1) ?> KB</p>
+            <div class="perfil-doc-info">
+              <div class="perfil-doc-meta">
+                <p><strong>Tipo:</strong> <?= e($docData['tipo_documento']) ?></p>
+                <p><strong>Número:</strong> <?= e($docData['numero_documento']) ?></p>
+                <p><strong>Cargado:</strong> <?= date('d/m/Y H:i', strtotime((string) $docData['creado_en'])) ?></p>
+                <p><strong>Tamaño:</strong> <?= number_format((int) $docData['tamano_bytes'] / 1024, 1) ?> KB</p>
+              </div>
+              <div class="perfil-doc-actions">
+                <?php if ($isImageDoc): ?>
+                  <a class="btn btn-secondary" href="<?= e($docUrl) ?>" target="_blank" rel="noopener" data-doc-modal-trigger="<?= e($docUrl) ?>">
+                    <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+                    Ver documento
+                  </a>
+                <?php else: ?>
+                  <a class="btn btn-secondary" href="<?= e($docUrl) ?>" target="_blank" rel="noopener">
+                    <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+                    Abrir PDF
+                  </a>
+                  <a class="btn btn-ghost" href="<?= e($docDownloadUrl) ?>">
+                    <span class="material-symbols-rounded" aria-hidden="true">download</span>
+                    Descargar PDF
+                  </a>
+                <?php endif; ?>
+              </div>
             </div>
           </div>
           <hr class="perfil-divider">
-          <p class="perfil-doc-replace-label">Reemplazar documento:</p>
+          <p class="perfil-doc-replace-label">Actualizar datos o reemplazar archivo:</p>
         <?php else: ?>
+          <span class="perfil-doc-status is-missing">
+            <span class="material-symbols-rounded" aria-hidden="true">info</span>
+            Sin documento cargado
+          </span>
           <p class="perfil-doc-empty">Aún no has subido un documento de identidad. Es necesario para comprar boletos.</p>
         <?php endif; ?>
 
@@ -323,8 +373,8 @@ require_once __DIR__ . '/includes/header.php';
               <input id="pDocNumero" name="doc_numero" type="text" required value="<?= e($docData['numero_documento'] ?? '') ?>" placeholder="Ej. V-26.418.920">
             </div>
             <div class="perfil-field is-full">
-              <label for="pDocArchivo">Archivo (JPG, PNG, WebP o PDF · máx 5 MB)</label>
-              <input id="pDocArchivo" name="doc_archivo" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required>
+              <label for="pDocArchivo"><?= $docData ? 'Nuevo archivo (opcional para reemplazar · JPG, PNG, WebP o PDF · máx 5 MB)' : 'Archivo (JPG, PNG, WebP o PDF · máx 5 MB)' ?></label>
+              <input id="pDocArchivo" name="doc_archivo" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" <?= $docData ? '' : 'required' ?>>
             </div>
           </div>
 
@@ -396,6 +446,24 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 </main>
 
+<div id="perfilDocModal" class="perfil-doc-modal" hidden role="dialog" aria-modal="true" aria-labelledby="perfilDocModalTitle">
+  <div class="perfil-doc-modal-card">
+    <div class="perfil-doc-modal-head">
+      <h3 id="perfilDocModalTitle">Documento de identidad</h3>
+      <button type="button" class="perfil-doc-modal-close" data-doc-modal-close aria-label="Cerrar vista previa">
+        <span class="material-symbols-rounded" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <div class="perfil-doc-modal-body">
+      <img id="perfilDocModalImg" src="" alt="Vista previa del documento de identidad">
+    </div>
+    <div class="perfil-doc-modal-foot">
+      <a id="perfilDocModalExternal" class="btn btn-secondary btn-sm" href="#" target="_blank" rel="noopener">Abrir en pestaña nueva</a>
+      <button type="button" class="btn btn-ghost btn-sm" data-doc-modal-close>Cerrar</button>
+    </div>
+  </div>
+</div>
+
 <script>
 document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -406,6 +474,41 @@ document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
     btn.querySelector('.material-symbols-rounded').textContent = isPassword ? 'visibility_off' : 'visibility';
   });
 });
+
+(function () {
+  const modal = document.getElementById('perfilDocModal');
+  const modalImg = document.getElementById('perfilDocModalImg');
+  const modalExt = document.getElementById('perfilDocModalExternal');
+  if (!modal || !modalImg || !modalExt) return;
+
+  function closeModal() {
+    modal.hidden = true;
+    modalImg.src = '';
+  }
+
+  document.querySelectorAll('[data-doc-modal-trigger]').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      const url = el.getAttribute('data-doc-modal-trigger');
+      if (!url) return;
+      modalImg.src = url;
+      modalExt.href = url;
+      modal.hidden = false;
+    });
+  });
+
+  modal.querySelectorAll('[data-doc-modal-close]').forEach(btn => {
+    btn.addEventListener('click', closeModal);
+  });
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+})();
 </script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

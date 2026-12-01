@@ -144,6 +144,18 @@ if (!$related) {
 }
 $reserveHref = base_url('ruta-detalle.php?id=' . urlencode((string) $selectedRoute['id']) . '&reservar=1#seat-modal');
 
+require_once __DIR__ . '/config/rutas_analytics.php';
+booking_ensure_session();
+$uCur = current_user();
+re_log_route_event(
+    $pdo ?? null,
+    $uCur ? (int) $uCur['id'] : null,
+    'vista',
+    (int) $selectedRoute['id'],
+    null,
+    $selectedRoute
+);
+
 require_once __DIR__ . '/includes/head.php';
 require_once __DIR__ . '/includes/header.php';
 ?>

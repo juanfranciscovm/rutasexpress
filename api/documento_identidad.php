@@ -87,15 +87,21 @@ $uploadDir = ROOT_PATH . '/uploads/documentos';
 if (!is_dir($uploadDir)) {
     @mkdir($uploadDir, 0775, true);
 }
+if (!is_dir($uploadDir) || !is_writable($uploadDir)) {
+    error_log('documento_identidad.php: directorio no escribible: ' . $uploadDir);
+    re_json_response(['ok' => false, 'message' => 'El servidor no tiene permisos para guardar documentos en este momento.'], 500);
+}
 
 $ext = $mimeToExt[$mime];
 $safeName = 'doc_' . date('Ymd_His') . '_' . bin2hex(random_bytes(6)) . '.' . $ext;
 $destPath = $uploadDir . '/' . $safeName;
 $relPath = 'uploads/documentos/' . $safeName;
 
-if (!move_uploaded_file($file['tmp_name'], $destPath)) {
+if (!@move_uploaded_file($file['tmp_name'], $destPath)) {
+    error_log('documento_identidad.php: fallo move_uploaded_file hacia ' . $destPath);
     re_json_response(['ok' => false, 'message' => 'No se pudo guardar el archivo en el servidor.'], 500);
 }
+@chmod($destPath, 0644);
 
 $ins = $pdo->prepare(
     "INSERT INTO documentos_identidad

@@ -218,14 +218,61 @@
     });
   }
 
+  const carouselStates = new Map();
+  document.querySelectorAll('[data-carousel-dots]').forEach((dotsEl) => {
+    const targetId = dotsEl.getAttribute('data-carousel-dots') || '';
+    const track = document.getElementById(targetId);
+    if (!track) return;
+    const total = track.children.length;
+    if (total === 0) return;
+
+    const state = { index: 0, total, dotsEl, track };
+    carouselStates.set(targetId, state);
+
+    const renderDots = () => {
+      dotsEl.innerHTML = '';
+      for (let i = 0; i < state.total; i++) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'dot' + (i === state.index ? ' is-active' : '');
+        dot.setAttribute('aria-label', `Ir a la tarjeta ${i + 1} de ${state.total}`);
+        dot.addEventListener('click', () => goTo(i));
+        dotsEl.appendChild(dot);
+      }
+    };
+
+    const goTo = (nextIdx) => {
+      if (state.total < 2) return;
+      const target = ((nextIdx % state.total) + state.total) % state.total;
+      let steps = (target - state.index + state.total) % state.total;
+      while (steps > 0) {
+        track.appendChild(track.firstElementChild);
+        steps--;
+      }
+      state.index = target;
+      dotsEl.querySelectorAll('.dot').forEach((d, idx) => {
+        d.classList.toggle('is-active', idx === state.index);
+      });
+    };
+
+    state.goTo = goTo;
+    renderDots();
+  });
+
   document.querySelectorAll('[data-carousel]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const track = document.getElementById(btn.dataset.carouselTarget || '');
-      if (!track) return;
-      const cards = Array.from(track.children);
-      if (cards.length < 2) return;
-      if (btn.dataset.carousel === 'next') track.appendChild(cards[0]);
-      else track.insertBefore(cards[cards.length - 1], cards[0]);
+      const targetId = btn.dataset.carouselTarget || '';
+      const track = document.getElementById(targetId);
+      if (!track || track.children.length < 2) return;
+      const state = carouselStates.get(targetId);
+      if (state) {
+        const delta = btn.dataset.carousel === 'next' ? 1 : -1;
+        state.goTo(state.index + delta);
+      } else {
+        const cards = Array.from(track.children);
+        if (btn.dataset.carousel === 'next') track.appendChild(cards[0]);
+        else track.insertBefore(cards[cards.length - 1], cards[0]);
+      }
     });
   });
 

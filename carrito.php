@@ -45,7 +45,7 @@ if ($pdo !== null) {
     // Precargar datos reales del usuario y pasajero desde MySQL
     if ($usuarioId !== null) {
         $uStmt = $pdo->prepare(
-            "SELECT u.username, u.email, u.telefono, p.nombre, p.apellido, p.numero_documento
+            "SELECT u.username, u.nombre_completo, u.email, u.telefono, p.nombre, p.apellido, p.numero_documento
              FROM usuarios u
              LEFT JOIN pasajero p ON p.id_usuario = u.id_usuario
              WHERE u.id_usuario = ?
@@ -54,7 +54,10 @@ if ($pdo !== null) {
         $uStmt->execute([$usuarioId]);
         $uRow = $uStmt->fetch(PDO::FETCH_ASSOC);
         if ($uRow) {
-            $fullName = trim((string) (($uRow['nombre'] ?? '') . ' ' . ($uRow['apellido'] ?? '')));
+            $fullName = trim((string) ($uRow['nombre_completo'] ?? ''));
+            if ($fullName === '') {
+                $fullName = trim((string) (($uRow['nombre'] ?? '') . ' ' . ($uRow['apellido'] ?? '')));
+            }
             $billingDefaults['nombre'] = $fullName !== '' ? $fullName : (string) $uRow['username'];
             $billingDefaults['cedula'] = (string) ($uRow['numero_documento'] ?? '');
             $billingDefaults['correo'] = (string) ($uRow['email'] ?? '');
@@ -77,6 +80,9 @@ if ($pdo !== null) {
         );
         $dSt->execute([(int) $_SESSION['re_last_doc_id']]);
         $savedDoc = $dSt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+    if ($savedDoc && $billingDefaults['cedula'] === '' && !empty($savedDoc['numero_documento'])) {
+        $billingDefaults['cedula'] = (string) $savedDoc['numero_documento'];
     }
 
     // Cargar órdenes pendientes reales desde MySQL

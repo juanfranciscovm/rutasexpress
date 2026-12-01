@@ -26,6 +26,12 @@ $displayName = $user ? ($user['username'] ?? $user['nombre'] ?? 'Usuario') : '';
       </nav>
 
       <div class="nav-actions nav-actions-desktop">
+        <?php if (is_admin()): ?>
+          <a class="nav-admin-btn" href="<?= e(base_url('admin/index.php')) ?>" title="Volver al Panel Administrativo">
+            <span class="material-symbols-rounded" aria-hidden="true">admin_panel_settings</span>
+            <span>Panel Admin</span>
+          </a>
+        <?php endif; ?>
         <button class="theme-switch" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Cambiar a modo oscuro" title="Cambiar entre modo claro y oscuro">
           <span class="theme-switch-icon theme-switch-sun material-symbols-rounded" aria-hidden="true">light_mode</span>
           <span class="theme-switch-thumb" aria-hidden="true"></span>
@@ -101,12 +107,18 @@ $displayName = $user ? ($user['username'] ?? $user['nombre'] ?? 'Usuario') : '';
         <?php endif; ?>
       </nav>
 
-      <div class="mobile-dropdown-foot">
+      <div class="mobile-dropdown-foot" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
         <button class="theme-switch" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Cambiar a modo oscuro" title="Cambiar entre modo claro y oscuro">
           <span class="theme-switch-icon theme-switch-sun material-symbols-rounded" aria-hidden="true">light_mode</span>
           <span class="theme-switch-thumb" aria-hidden="true"></span>
           <span class="theme-switch-icon theme-switch-moon material-symbols-rounded" aria-hidden="true">dark_mode</span>
         </button>
+        <?php if (is_admin()): ?>
+          <a class="nav-admin-btn" href="<?= e(base_url('admin/index.php')) ?>" title="Volver al Panel Administrativo" aria-label="Panel Administrativo">
+            <span class="material-symbols-rounded" aria-hidden="true">admin_panel_settings</span>
+            <span>Admin</span>
+          </a>
+        <?php endif; ?>
       </div>
     </div>
   </div>

@@ -584,6 +584,102 @@ try {
             $days = $daysMap[$range] ?? 7;
 
             $allReservas = fetchEnrichedReservas($pdo, $T);
+
+            // Complementar con ordenes_reserva / reservas_asientos / pagos_ordenes (compras reales web & taquilla)
+            $ordenRows = [];
+            try {
+                $ordenSql = "
+                    SELECT
+                        o.id,
+                        o.codigo_orden,
+                        o.ruta_id,
+                        o.usuario_id,
+                        o.cantidad_asientos,
+                        o.peso_kg,
+                        o.precio_total,
+                        o.estado,
+                        o.estado_pago,
+                        o.fecha_viaje,
+                        o.creado_en,
+                        r.origen,
+                        r.destino,
+                        r.duracion_estimada,
+                        u.username AS usuario_username,
+                        u.nombre_completo AS usuario_nombre,
+                        u.email AS usuario_email,
+                        p.metodo AS pago_metodo,
+                        p.referencia AS pago_referencia,
+                        (
+                            SELECT GROUP_CONCAT(CONCAT(ra.numero_asiento, ' (', ra.clase, ')') ORDER BY ra.numero_asiento SEPARATOR ', ')
+                            FROM reservas_asientos ra
+                            WHERE ra.codigo_orden = o.codigo_orden AND ra.estado <> 'cancelada'
+                        ) AS asientos_texto
+                    FROM ordenes_reserva o
+                    LEFT JOIN rutas r ON r.id_ruta = o.ruta_id
+                    LEFT JOIN usuarios u ON u.id_usuario = o.usuario_id
+                    LEFT JOIN pagos_ordenes p ON p.codigo_orden = o.codigo_orden AND p.estado = 'completado'
+                    ORDER BY o.creado_en DESC
+                ";
+                $ordenRows = $pdo->query($ordenSql)->fetchAll(PDO::FETCH_ASSOC);
+            } catch (Throwable $e) {
+                $ordenRows = [];
+            }
+
+            foreach ($ordenRows as $ord) {
+                $estadoMapeado = 'pendiente_pago';
+                if (($ord['estado'] ?? '') === 'cancelada' || ($ord['estado_pago'] ?? '') === 'cancelada') {
+                    $estadoMapeado = 'cancelada';
+                } elseif (($ord['estado_pago'] ?? '') === 'expirada') {
+                    $estadoMapeado = 'expirada';
+                } elseif (($ord['estado_pago'] ?? '') === 'pagada') {
+                    $estadoMapeado = 'confirmada';
+                }
+
+                $nombreDisplay = trim((string) ($ord['usuario_nombre'] ?: $ord['usuario_username'] ?: 'Cliente Taquilla'));
+                $allReservas[] = [
+                    'id_reserva'     => (int) $ord['id'],
+                    'codigo'         => (string) $ord['codigo_orden'],
+                    'fecha_creacion' => date('c', strtotime((string) ($ord['creado_en'] ?? 'now')) ?: time()),
+                    'estado'         => $estadoMapeado,
+                    'precio_cobrado' => (float) ($ord['precio_total'] ?? 0),
+                    'pesoEquipajeTotal' => (float) ($ord['peso_kg'] ?? 0),
+                    'equipajes'      => [['peso_kg' => (float) ($ord['peso_kg'] ?? 0), 'precio_cobrado' => 0.0]],
+                    'serviciosExtra' => [],
+                    'cancelacion'    => null,
+                    'usuario'        => [
+                        'id_usuario' => (int) ($ord['usuario_id'] ?? 0),
+                        'username'   => $nombreDisplay,
+                        'email'      => (string) ($ord['usuario_email'] ?? 'taquilla@rutasexpress.com'),
+                    ],
+                    'pasajero'       => [
+                        'nombre'              => $nombreDisplay,
+                        'apellido'            => '',
+                        'tipoDocumentoNombre' => 'Orden',
+                        'numero_documento'    => (string) $ord['codigo_orden'],
+                    ],
+                    'viaje'          => [
+                        'fecha_hora_salida' => (string) ($ord['fecha_viaje'] ?: $ord['creado_en']),
+                        'ruta' => [
+                            'id_ruta' => (int) ($ord['ruta_id'] ?? 0),
+                            'origen'  => (string) ($ord['origen'] ?: 'Origen'),
+                            'destino' => (string) ($ord['destino'] ?: 'Destino'),
+                        ],
+                        'autobus' => ['placa' => 'Unidad Express'],
+                        'modelo'  => ['marca' => 'Marcopolo', 'modelo' => 'G8'],
+                    ],
+                    'asiento'        => [
+                        'numero'      => (string) ($ord['asientos_texto'] ?: ($ord['cantidad_asientos'] . ' as.')),
+                        'claseNombre' => str_contains((string) ($ord['asientos_texto'] ?? ''), 'VIP') ? 'VIP' : 'General',
+                    ],
+                    'pago'           => [
+                        'metodoNombre' => $ord['pago_metodo'] ? ucfirst((string) $ord['pago_metodo']) : 'Por pagar',
+                        'referencia'   => (string) ($ord['pago_referencia'] ?: 'Pendiente'),
+                    ],
+                ];
+            }
+
+            usort($allReservas, static fn($a, $b) => strtotime((string) $b['fecha_creacion']) <=> strtotime((string) $a['fecha_creacion']));
+
             $cutoff = $days === 1 ? strtotime('today') : strtotime("-{$days} days");
             $filtered = array_values(array_filter($allReservas, static fn($r) => strtotime($r['fecha_creacion']) >= $cutoff));
             $dataset  = count($filtered) > 0 ? $filtered : $allReservas;
@@ -696,9 +792,25 @@ try {
             $servCount = (int) $pdo->query("SELECT COUNT(*) FROM " . safeTable($T, 'reserva_servicios') . " WHERE estado = 'activo'")->fetchColumn();
             $cancStats = $pdo->query("SELECT COUNT(*) AS cnt, COALESCE(SUM(monto_reembolsado), 0) AS remb FROM " . safeTable($T, 'cancelaciones'))->fetch(PDO::FETCH_ASSOC);
 
+            $rutasActivas = (int) $pdo->query("SELECT COUNT(*) FROM " . safeTable($T, 'rutas') . " WHERE COALESCE(activo, 1) = 1")->fetchColumn();
+            $usuariosRegistrados = (int) $pdo->query("SELECT COUNT(*) FROM " . safeTable($T, 'usuarios'))->fetchColumn();
+            $boletosEmitidos = (int) $pdo->query("SELECT COUNT(*) FROM reservas_asientos WHERE estado = 'confirmada'")->fetchColumn() + count($allReservas) - count($ordenRows);
+            $ingresosPagados = (float) $pdo->query("SELECT COALESCE(SUM(monto_total), 0) FROM pagos_ordenes WHERE estado = 'completado'")->fetchColumn();
+            if ($ingresosPagados <= 0) {
+                $ingresosPagados = (float) $pdo->query("SELECT COALESCE(SUM(precio_total), 0) FROM ordenes_reserva WHERE estado_pago = 'pagada'")->fetchColumn();
+            }
+
             jsonResponse([
                 'ok' => true,
                 'rangeKey' => $range,
+                'kpis' => [
+                    'ingresosTotales'     => $ingresosPagados,
+                    'reservasPagadas'     => $countsEstado['confirmada'],
+                    'reservasPorPagar'    => $countsEstado['pendiente'],
+                    'boletosEmitidos'     => max(0, $boletosEmitidos),
+                    'rutasActivas'        => $rutasActivas,
+                    'usuariosRegistrados' => $usuariosRegistrados,
+                ],
                 'series' => [
                     'labels'        => $labels,
                     'reservas'      => $resSer,
@@ -905,11 +1017,16 @@ try {
             $rootDir = dirname(__DIR__, 2);
             $uploadDir = $rootDir . '/uploads/rutas';
             if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0775, true);
+                @mkdir($uploadDir, 0775, true);
+            }
+            if (!is_dir($uploadDir) || !is_writable($uploadDir)) {
+                error_log('admin/api/api.php: directorio de rutas no escribible: ' . $uploadDir);
+                jsonResponse(['ok' => false, 'error' => 'El servidor no tiene permisos para guardar imágenes en este momento'], 500);
             }
             $fileName = 'ruta_' . $idRuta . '_' . bin2hex(random_bytes(6)) . '.' . $extMap[$mime];
             $destPath = $uploadDir . '/' . $fileName;
-            if (!move_uploaded_file($file['tmp_name'], $destPath)) {
+            if (!@move_uploaded_file($file['tmp_name'], $destPath)) {
+                error_log('admin/api/api.php: fallo move_uploaded_file hacia ' . $destPath);
                 jsonResponse(['ok' => false, 'error' => 'No se pudo guardar la imagen en el servidor'], 500);
             }
             @chmod($destPath, 0644);
@@ -1326,7 +1443,7 @@ try {
                 // Adjuntar último documento de identidad subido por usuario
                 $docsByUser = [];
                 try {
-                    $docRows = $pdo->query("SELECT id, usuario_id, tipo_documento, numero_documento, nombre_archivo, created_at FROM documentos_identidad ORDER BY id DESC")->fetchAll(PDO::FETCH_ASSOC);
+                    $docRows = $pdo->query("SELECT id, usuario_id, tipo_documento, numero_documento, archivo_ruta, creado_en FROM documentos_identidad ORDER BY id DESC")->fetchAll(PDO::FETCH_ASSOC);
                     foreach ($docRows as $d) {
                         $uid = (int) ($d['usuario_id'] ?? 0);
                         if ($uid > 0 && !isset($docsByUser[$uid])) {
@@ -1334,7 +1451,9 @@ try {
                                 'id'               => (int) $d['id'],
                                 'tipo_documento'   => (string) $d['tipo_documento'],
                                 'numero_documento' => (string) $d['numero_documento'],
-                                'nombre_archivo'   => (string) $d['nombre_archivo'],
+                                'nombre_archivo'   => basename((string) ($d['archivo_ruta'] ?? '')),
+                                'archivo_ruta'     => (string) ($d['archivo_ruta'] ?? ''),
+                                'creado_en'        => (string) ($d['creado_en'] ?? ''),
                                 'view_url'         => '../api/ver_documento.php?id=' . (int) $d['id'],
                             ];
                         }

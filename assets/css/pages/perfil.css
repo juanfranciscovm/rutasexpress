@@ -1,12 +1,12 @@
 /* ═══════════════════════════════════════════════════════════════════════
    Rutas Express – Perfil de Usuario (perfil.php)
-   Coherente con paleta oficial, tipografía Alexandria y modo claro/oscuro
+   Coherente con theme.css: paleta oficial, Alexandria y modo claro/oscuro
    ═══════════════════════════════════════════════════════════════════════ */
 
 /* ── Layout general ──────────────────────────────────────────────────── */
 .perfil-layout {
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: 290px 1fr;
   gap: 24px;
   padding-top: 36px;
   padding-bottom: 60px;
@@ -40,8 +40,8 @@
 }
 
 .perfil-avatar {
-  width: 80px;
-  height: 80px;
+  width: 82px;
+  height: 82px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -50,7 +50,8 @@
   font-weight: 700;
   letter-spacing: .02em;
   color: #fff;
-  background: linear-gradient(135deg, #1877BE 0%, #19B5D8 100%);
+  background: linear-gradient(135deg, var(--color-route-blue) 0%, var(--color-sky-cyan) 100%);
+  box-shadow: 0 8px 20px rgba(24, 119, 190, .25);
   margin-bottom: 14px;
   flex-shrink: 0;
 }
@@ -58,33 +59,33 @@
 .perfil-name {
   font-size: 1.2rem;
   font-weight: 700;
-  margin: 0 0 2px;
-  color: var(--re-text);
+  margin: 0 0 4px;
+  color: var(--text);
 }
 
 .perfil-email {
-  font-size: .82rem;
-  color: var(--re-text-muted);
-  margin: 0 0 10px;
+  font-size: .84rem;
+  color: var(--text-muted);
+  margin: 0 0 12px;
   word-break: break-all;
 }
 
 .perfil-role-badge {
   display: inline-block;
-  padding: 3px 12px;
-  border-radius: 20px;
-  font-size: .7rem;
+  padding: 4px 12px;
+  border-radius: var(--radius-btn);
+  font-size: .72rem;
   font-weight: 600;
   letter-spacing: .04em;
   text-transform: uppercase;
   color: #fff;
-  background: #1877BE;
+  background: var(--color-route-blue);
   margin-bottom: 8px;
 }
 
 .perfil-since {
-  font-size: .72rem;
-  color: var(--re-text-muted);
+  font-size: .75rem;
+  color: var(--text-muted);
   margin: 0 0 18px;
 }
 
@@ -94,40 +95,42 @@
 
 .perfil-quick-btn {
   width: 100%;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font-size: .82rem;
+  gap: 8px;
+  font-size: .88rem;
 }
 
 .perfil-divider {
   width: 100%;
   border: none;
-  border-top: 1px solid var(--re-border);
-  margin: 16px 0;
+  border-top: 1px solid var(--border);
+  margin: 18px 0;
 }
 
 .perfil-logout-btn {
   width: 100%;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font-size: .82rem;
+  gap: 8px;
+  font-size: .88rem;
   font-weight: 600;
-  padding: 10px 16px;
-  border-radius: 10px;
-  color: #DC3545;
+  min-height: var(--tap);
+  padding: 10px 18px;
+  border-radius: var(--radius-btn);
+  color: var(--color-danger-ink);
   background: transparent;
-  border: 1.5px solid #DC3545;
-  transition: background .2s, color .2s;
+  border: 1.5px solid var(--color-danger);
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
   text-decoration: none;
 }
 
 .perfil-logout-btn:hover,
 .perfil-logout-btn:focus-visible {
-  background: #DC3545;
+  background: var(--color-danger);
+  border-color: var(--color-danger);
   color: #fff;
 }
 
@@ -152,49 +155,46 @@
 .perfil-section-title {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 1.05rem;
+  gap: 10px;
+  font-size: 1.1rem;
   font-weight: 700;
   margin: 0 0 20px;
-  color: var(--re-text);
+  color: var(--text);
 }
 
 .perfil-section-title .material-symbols-rounded {
   font-size: 22px;
-  color: #1877BE;
+  color: var(--color-route-blue);
 }
 
 /* ── Alertas ─────────────────────────────────────────────────────────── */
 .perfil-alert {
-  padding: 10px 16px;
-  border-radius: 8px;
-  font-size: .84rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: var(--radius-input);
+  font-size: .88rem;
   font-weight: 500;
   margin-bottom: 18px;
 }
 
 .perfil-alert.is-success {
-  background: #d4edda;
-  color: #155724;
-  border: 1px solid #c3e6cb;
+  background: rgba(34, 197, 94, .12);
+  color: var(--color-success-ink);
+  border: 1px solid rgba(34, 197, 94, .35);
 }
 
 .perfil-alert.is-error {
-  background: #f8d7da;
-  color: #721c24;
-  border: 1px solid #f5c6cb;
+  background: var(--color-error-bg);
+  color: var(--color-error-text);
+  border: 1px solid var(--color-error-border);
 }
 
-[data-theme="dark"] .perfil-alert.is-success {
-  background: rgba(25, 135, 84, .18);
-  color: #75d3a0;
-  border-color: rgba(25, 135, 84, .35);
-}
-
-[data-theme="dark"] .perfil-alert.is-error {
-  background: rgba(220, 53, 69, .15);
-  color: #f5a3ad;
-  border-color: rgba(220, 53, 69, .3);
+html[data-theme="dark"] .perfil-alert.is-error {
+  background: rgba(239, 68, 68, .15);
+  color: var(--color-danger-ink);
+  border-color: rgba(239, 68, 68, .35);
 }
 
 /* ── Formularios ─────────────────────────────────────────────────────── */
@@ -209,7 +209,7 @@
 }
 
 .perfil-form-grid-narrow {
-  max-width: 480px;
+  max-width: 520px;
 }
 
 @media (max-width: 600px) {
@@ -221,7 +221,7 @@
 .perfil-field {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .perfil-field.is-full {
@@ -229,41 +229,49 @@
 }
 
 .perfil-field label {
-  font-size: .78rem;
+  font-size: .82rem;
   font-weight: 600;
-  color: var(--re-text-muted);
+  color: var(--text-muted);
   letter-spacing: .01em;
 }
 
 .perfil-req {
-  color: #DC3545;
+  color: var(--color-danger);
 }
 
 .perfil-field input,
 .perfil-field select,
 .perfil-field textarea {
-  padding: 9px 12px;
-  border-radius: 8px;
-  border: 1.5px solid var(--re-border);
-  background: var(--re-bg-card, var(--re-bg));
-  color: var(--re-text);
-  font-size: .88rem;
+  padding: 10px 14px;
+  border-radius: var(--radius-input);
+  border: 1px solid var(--border-strong);
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: .92rem;
   font-family: inherit;
-  transition: border-color .2s, box-shadow .2s;
+  transition: border-color var(--transition), box-shadow var(--transition);
   width: 100%;
+  min-height: var(--tap);
+}
+
+.perfil-field input::placeholder,
+.perfil-field textarea::placeholder {
+  color: var(--text-muted);
+  opacity: .8;
 }
 
 .perfil-field input:focus,
 .perfil-field select:focus,
 .perfil-field textarea:focus {
   outline: none;
-  border-color: #1877BE;
-  box-shadow: 0 0 0 3px rgba(24, 119, 190, .15);
+  border-color: var(--color-route-blue);
+  box-shadow: var(--shadow-input-focus);
 }
 
 .perfil-field input[type="file"] {
-  padding: 7px 10px;
-  font-size: .82rem;
+  padding: 8px 12px;
+  font-size: .85rem;
+  cursor: pointer;
 }
 
 /* ── Password toggle ────────────────────────────────────────────────── */
@@ -272,21 +280,26 @@
 }
 
 .perfil-pw-wrap input {
-  padding-right: 40px;
+  padding-right: 44px;
 }
 
 .perfil-pw-toggle {
   position: absolute;
-  right: 6px;
+  right: 8px;
   top: 50%;
   transform: translateY(-50%);
   background: none;
   border: none;
   cursor: pointer;
-  color: var(--re-text-muted);
-  padding: 4px;
+  color: var(--text-muted);
+  padding: 6px;
   display: flex;
   align-items: center;
+  border-radius: 6px;
+}
+
+.perfil-pw-toggle:hover {
+  color: var(--text);
 }
 
 .perfil-pw-toggle .material-symbols-rounded {
@@ -298,84 +311,226 @@
   margin-top: 20px;
   display: flex;
   justify-content: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .perfil-form-actions .btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 /* ── Documento actual ────────────────────────────────────────────────── */
+.perfil-doc-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-btn);
+  font-size: .78rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.perfil-doc-status.is-ok {
+  background: rgba(34, 197, 94, .12);
+  color: var(--color-success-ink);
+  border: 1px solid rgba(34, 197, 94, .3);
+}
+
+.perfil-doc-status.is-missing {
+  background: rgba(236, 115, 43, .12);
+  color: var(--color-express-ink);
+  border: 1px solid rgba(236, 115, 43, .3);
+}
+
 .perfil-doc-current {
   display: flex;
   gap: 20px;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
-  margin-bottom: 10px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
 }
 
 .perfil-doc-preview {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   flex-shrink: 0;
 }
 
+.perfil-doc-thumb-link {
+  display: block;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1.5px solid var(--border-strong);
+  transition: transform var(--transition), border-color var(--transition);
+}
+
+.perfil-doc-thumb-link:hover {
+  transform: scale(1.02);
+  border-color: var(--color-route-blue);
+}
+
 .perfil-doc-thumb {
-  width: 120px;
-  height: 80px;
+  width: 150px;
+  height: 100px;
   object-fit: cover;
-  border-radius: 8px;
-  border: 1.5px solid var(--re-border);
+  display: block;
 }
 
 .perfil-doc-pdf-icon {
-  width: 120px;
-  height: 80px;
+  width: 150px;
+  height: 100px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  border-radius: 8px;
-  border: 1.5px solid var(--re-border);
-  background: var(--re-bg);
-  color: #DC3545;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--color-danger);
 }
 
 .perfil-doc-pdf-icon .material-symbols-rounded {
-  font-size: 32px;
+  font-size: 36px;
 }
 
 .perfil-doc-pdf-icon span:last-child {
-  font-size: .7rem;
+  font-size: .75rem;
   font-weight: 700;
 }
 
-.perfil-doc-meta {
-  font-size: .82rem;
-  color: var(--re-text);
+.perfil-doc-info {
+  flex: 1;
+  min-width: 210px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 12px;
+}
+
+.perfil-doc-meta {
+  font-size: .88rem;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.perfil-doc-meta p {
+  margin: 0;
 }
 
 .perfil-doc-meta strong {
-  color: var(--re-text-muted);
+  color: var(--text-muted);
   font-weight: 600;
+}
+
+.perfil-doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .perfil-doc-replace-label {
-  font-size: .82rem;
+  font-size: .88rem;
   font-weight: 600;
-  color: var(--re-text-muted);
-  margin-bottom: 10px;
+  color: var(--text-muted);
+  margin: 0 0 12px;
 }
 
 .perfil-doc-empty {
-  font-size: .86rem;
-  color: var(--re-text-muted);
-  padding: 12px 0 8px;
+  font-size: .88rem;
+  color: var(--text-muted);
+  padding: 4px 0 12px;
+  margin: 0;
+}
+
+/* ── Lightbox modal para ver documento en grande ─────────────────────── */
+.perfil-doc-modal[hidden] {
+  display: none;
+}
+
+.perfil-doc-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(15, 23, 42, .75);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.perfil-doc-modal-card {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  max-width: 780px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.perfil-doc-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.perfil-doc-modal-head h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.perfil-doc-modal-close {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.perfil-doc-modal-body {
+  padding: 20px;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--bg-soft);
+}
+
+.perfil-doc-modal-body img {
+  max-width: 100%;
+  max-height: 68vh;
+  border-radius: var(--radius-sm);
+  object-fit: contain;
+}
+
+.perfil-doc-modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
 }

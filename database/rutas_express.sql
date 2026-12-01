@@ -35,12 +35,15 @@ CREATE TABLE roles (
 CREATE TABLE usuarios (
   id_usuario INT UNSIGNED NOT NULL AUTO_INCREMENT,
   id_rol TINYINT UNSIGNED NOT NULL,
+  rol ENUM('cliente','admin') NOT NULL DEFAULT 'cliente',
+  nombre_completo VARCHAR(200) DEFAULT NULL,
   username VARCHAR(120) NOT NULL,
   email VARCHAR(190) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
   `2FA_secret` VARCHAR(255) DEFAULT NULL,
   `2FA_activo` TINYINT(1) NOT NULL DEFAULT 0,
   telefono VARCHAR(30) DEFAULT NULL,
+  ciudad VARCHAR(120) DEFAULT NULL,
   direccion VARCHAR(255) DEFAULT NULL,
   creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   actualizado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -49,6 +52,36 @@ CREATE TABLE usuarios (
   KEY idx_usuarios_rol (id_rol),
   CONSTRAINT fk_usuarios_rol FOREIGN KEY (id_rol) REFERENCES roles (id_rol)
     ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS documentos_identidad (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  usuario_id INT UNSIGNED DEFAULT NULL,
+  codigo_orden VARCHAR(28) DEFAULT NULL,
+  tipo_documento VARCHAR(40) NOT NULL,
+  numero_documento VARCHAR(40) NOT NULL,
+  archivo_ruta VARCHAR(255) NOT NULL,
+  mime_type VARCHAR(80) NOT NULL,
+  tamano_bytes INT UNSIGNED NOT NULL DEFAULT 0,
+  creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_doc_usuario (usuario_id),
+  KEY idx_doc_orden (codigo_orden)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS historial_rutas_usuario (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  usuario_id INT UNSIGNED DEFAULT NULL,
+  ruta_id INT UNSIGNED DEFAULT NULL,
+  tipo_evento ENUM('vista','busqueda','reserva') NOT NULL DEFAULT 'vista',
+  termino_busqueda VARCHAR(120) DEFAULT NULL,
+  origen_ref VARCHAR(120) DEFAULT NULL,
+  destino_ref VARCHAR(120) DEFAULT NULL,
+  es_internacional TINYINT(1) DEFAULT NULL,
+  creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_hist_user (usuario_id, creado_en),
+  KEY idx_hist_ruta (ruta_id)
 ) ENGINE=InnoDB;
 
 -- ------------------------------------------------------------

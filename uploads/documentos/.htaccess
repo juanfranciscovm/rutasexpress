@@ -1,0 +1,9 @@
+# Denegar acceso HTTP directo a documentos de identidad.
+# La descarga/visualización debe pasar por api/ver_documento.php (con verificación de sesión/rol).
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>

@@ -45,9 +45,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             elseif ($_FILES['documento']['error'] !== UPLOAD_ERR_OK) { $feedback='No se pudo subir el documento.'; $feedbackType='error'; }
             else {
                 $dir = __DIR__ . '/storage/documentos';
-                if (!is_dir($dir)) mkdir($dir, 0755, true);
-                $name = 'doc_' . $user['id'] . '_' . time() . '.' . $ext;
-                if (move_uploaded_file($_FILES['documento']['tmp_name'], $dir . '/' . $name)) $docPath = 'storage/documentos/' . $name;
+                if (!is_dir($dir)) @mkdir($dir, 0775, true);
+                if (!is_dir($dir) || !is_writable($dir)) {
+                    error_log('cuenta-datos.php: directorio no escribible: ' . $dir);
+                    $feedback = 'No se pudo guardar el documento en el servidor.'; $feedbackType = 'error';
+                } else {
+                    $name = 'doc_' . $user['id'] . '_' . time() . '.' . $ext;
+                    if (@move_uploaded_file($_FILES['documento']['tmp_name'], $dir . '/' . $name)) {
+                        @chmod($dir . '/' . $name, 0644);
+                        $docPath = 'storage/documentos/' . $name;
+                    } else {
+                        error_log('cuenta-datos.php: fallo move_uploaded_file hacia ' . $dir . '/' . $name);
+                        $feedback = 'No se pudo guardar el documento en el servidor.'; $feedbackType = 'error';
+                    }
+                }
             }
         }
         if ($feedbackType !== 'error') {

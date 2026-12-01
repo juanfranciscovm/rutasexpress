@@ -143,6 +143,35 @@ export async function renderDashboardView(container, { state, navigateTo }) {
       </div>
     </header>
 
+    <!-- Fila KPI: Métricas reales y accesos rápidos -->
+    <section class="kpi-strip" aria-label="Métricas clave" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:14px; margin-bottom:18px;">
+      <article class="card" style="padding:16px 18px; display:flex; flex-direction:column; gap:6px;">
+        <span class="cell-secondary" style="margin:0;">Ingresos Confirmados</span>
+        <strong style="font-size:1.35rem; color:var(--re-text-dark);">${formatCurrency(data.kpis?.ingresosTotales ?? data.totalIngresosSerie)}</strong>
+        <button type="button" class="card-link-btn" data-nav="pagos" style="justify-content:flex-start; padding:0;">Ver pagos →</button>
+      </article>
+      <article class="card" style="padding:16px 18px; display:flex; flex-direction:column; gap:6px;">
+        <span class="cell-secondary" style="margin:0;">Pagadas vs Por Pagar</span>
+        <strong style="font-size:1.35rem; color:var(--re-text-dark);">${data.kpis?.reservasPagadas ?? 0} / ${data.kpis?.reservasPorPagar ?? 0}</strong>
+        <button type="button" class="card-link-btn" data-nav="reservas" style="justify-content:flex-start; padding:0;">Ver reservas →</button>
+      </article>
+      <article class="card" style="padding:16px 18px; display:flex; flex-direction:column; gap:6px;">
+        <span class="cell-secondary" style="margin:0;">Boletos Emitidos</span>
+        <strong style="font-size:1.35rem; color:var(--re-text-dark);">${data.kpis?.boletosEmitidos ?? 0}</strong>
+        <a class="card-link-btn" href="../taquilla/index.php" style="justify-content:flex-start; padding:0; text-decoration:none;">Taquilla POS →</a>
+      </article>
+      <article class="card" style="padding:16px 18px; display:flex; flex-direction:column; gap:6px;">
+        <span class="cell-secondary" style="margin:0;">Rutas Activas</span>
+        <strong style="font-size:1.35rem; color:var(--re-text-dark);">${data.kpis?.rutasActivas ?? 0}</strong>
+        <button type="button" class="card-link-btn" data-nav="rutas" style="justify-content:flex-start; padding:0;">Gestionar rutas →</button>
+      </article>
+      <article class="card" style="padding:16px 18px; display:flex; flex-direction:column; gap:6px;">
+        <span class="cell-secondary" style="margin:0;">Usuarios Registrados</span>
+        <strong style="font-size:1.35rem; color:var(--re-text-dark);">${data.kpis?.usuariosRegistrados ?? 0}</strong>
+        <button type="button" class="card-link-btn" data-nav="usuarios" style="justify-content:flex-start; padding:0;">Ver usuarios →</button>
+      </article>
+    </section>
+
     <!-- Fila superior: 3 tarjetas equilibradas -->
     <section class="bento-top-row" aria-label="Indicadores principales">
       <!-- Tarjeta 1: Gráfico de líneas suavizadas -->
