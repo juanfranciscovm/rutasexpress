@@ -87,12 +87,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'salida'         => (string) ($it['salida'] ?? '8:00 PM'),
                     ];
                 }
+                $ppOrderId = trim((string) ($_POST['paypal_order_id'] ?? ''));
+                $ppTxId    = trim((string) ($_POST['paypal_tx_id'] ?? ''));
                 $_SESSION['re_orders'][$bookingId] = [
                     'codigo_orden' => $bookingId,
                     'ruta_id'      => (int) ($items[0]['route_id'] ?? 2),
                     'pasajero'     => $user['username'] ?? $user['nombre'] ?? 'Pasajero Rutas Express',
                     'asientos'     => $orderSeats,
                     'precio_total' => (float) $total,
+                    'metodo'       => $method,
+                    'referencia'   => $ppTxId !== '' ? $ppTxId : ($ppOrderId !== '' ? $ppOrderId : null),
                     'creado_en'    => date('Y-m-d H:i:s'),
                 ];
                 header('Location: ' . base_url('boleto.php?codigo=' . urlencode($bookingId) . '&anim=1'));
@@ -118,12 +122,15 @@ require_once __DIR__ . '/includes/header.php';
         <p class="eyebrow">Paso final</p>
         <h1>Confirmar y pagar</h1>
         <?php if ($error): ?><div class="form-feedback error" role="alert"><?= e($error) ?></div><?php endif; ?>
+        <div class="form-feedback error" data-paypal-feedback hidden role="alert"></div>
 
         <fieldset class="pay-methods">
           <legend>Pagar con</legend>
-          <label class="pay-method"><input type="radio" name="metodo_pago" value="paypal" <?= (($_POST['metodo_pago'] ?? '')==='paypal') ? 'checked' : '' ?>> Cuenta digital</label>
+          <label class="pay-method"><input type="radio" name="metodo_pago" value="paypal" <?= (($_POST['metodo_pago'] ?? '')==='paypal') ? 'checked' : '' ?>> PayPal (USD)</label>
           <label class="pay-method"><input type="radio" name="metodo_pago" value="tarjeta" <?= (($_POST['metodo_pago'] ?? 'tarjeta')==='tarjeta') ? 'checked' : '' ?>> Crédito o débito</label>
         </fieldset>
+        <input type="hidden" name="paypal_order_id" id="paypal_order_id" value="">
+        <input type="hidden" name="paypal_tx_id" id="paypal_tx_id" value="">
 
         <div class="card-form" role="group" aria-label="Datos de tarjeta">
           <div class="card-form-head">
@@ -151,6 +158,10 @@ require_once __DIR__ . '/includes/header.php';
             <input type="checkbox" name="save_method" value="1" <?= isset($_POST['save_method']) ? 'checked' : '' ?>>
             <span>Guardar como método de pago preferido</span>
           </label>
+        </div>
+
+        <div id="paypal-checkout-wrap" data-paypal-total="<?= e(number_format((float) $total, 2, '.', '')) ?>" hidden style="margin-top:14px;">
+          <div id="paypal-button-container"></div>
         </div>
 
         <p class="checkout-note">Al confirmar, aceptas las condiciones de reserva de Rutas Express: reserva desde 20 días antes, pago completo al menos 24 horas antes de la salida y cancelación hasta 4 horas antes con comisión del 10%.</p>
@@ -184,4 +195,8 @@ require_once __DIR__ . '/includes/header.php';
     </form>
   </div>
 </main>
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<script src="https://www.paypal.com/sdk/js?client-id=<?= e(PAYPAL_CLIENT_ID) ?>&currency=USD&intent=capture"></script>
+<?php
+$extraJs = ['assets/js/checkout-paypal.js'];
+require_once __DIR__ . '/includes/footer.php';
+?>
