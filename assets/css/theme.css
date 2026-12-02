@@ -378,10 +378,14 @@ html[data-theme="dark"] .form-feedback.error { color: #FCA5A5; }
 .admin-topbar .brand-express, .boarding-head .brand-express { color: #FDBA74; }
 
 .nav-desktop { margin-left: auto; margin-right: auto; min-width: 0; }
-.nav-links { display: flex; align-items: center; gap: clamp(4px, 0.9vw, 14px); }
-.nav-link { position: relative; padding: .45rem clamp(.68rem, 1.1vw, 1.15rem); border-radius: 999px; font-weight: 500; font-size: clamp(0.82rem, 1.05vw, 0.94rem); color: rgba(255,255,255,.92); transition: color var(--transition), background var(--transition); white-space: nowrap; }
+.nav-links { position: relative; display: flex; align-items: center; gap: clamp(4px, 0.9vw, 14px); }
+.nav-link { position: relative; z-index: 1; padding: .45rem clamp(.68rem, 1.1vw, 1.15rem); border-radius: 999px; font-weight: 500; font-size: clamp(0.82rem, 1.05vw, 0.94rem); color: rgba(255,255,255,.92); transition: color var(--transition), background var(--transition); white-space: nowrap; }
 .nav-link:hover { color: var(--color-nav-text); background: rgba(255,255,255,.14); }
 .nav-link.is-active { color: var(--color-nav-text); background: var(--color-nav-active-bg); font-weight: 700; box-shadow: 0 4px 12px rgba(25, 181, 216, 0.35); }
+.nav-pill-indicator { position: absolute; left: 0; top: 50%; z-index: 0; pointer-events: none; border-radius: 999px; background: var(--color-nav-active-bg); box-shadow: 0 4px 12px rgba(25, 181, 216, 0.35); opacity: 0; transform: translate3d(0, -50%, 0); transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), width 360ms cubic-bezier(0.22, 1, 0.36, 1), height 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease; will-change: transform, width; }
+.nav-links.has-sliding-pill .nav-link:hover { background: transparent; }
+.nav-links.has-sliding-pill .nav-link.is-active,
+.nav-links.has-sliding-pill .nav-link.active { background: transparent; box-shadow: none; }
 
 .nav-actions { display: flex; align-items: center; gap: clamp(6px, 0.9vw, 12px); flex-shrink: 0; }
 .nav-admin-btn { color: var(--color-nav-text); }

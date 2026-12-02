@@ -58,7 +58,7 @@
 .section-confort { background:var(--color-route-blue); color:var(--color-text-on-blue); padding:4.5rem 0; overflow:hidden; }
 .confort-layout { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:36px; }
 .confort-media { display:flex; justify-content:flex-end; padding-left:24px; }
-.confort-media img { width:100%; max-width:580px; height:auto; object-fit:contain; filter:drop-shadow(0 14px 28px rgba(0,0,0,.22)); }
+.confort-media img { width:100%; max-width:590px; height:auto; object-fit:contain; filter:drop-shadow(0 14px 28px rgba(0,0,0,.22)); }
 .confort-content { display:flex; flex-direction:column; gap:1.5rem; }
 .confort-pill { background:var(--color-express); border-radius:999px 0 0 999px; padding:24px 48px 24px 44px; box-shadow:0 12px 26px rgba(0,0,0,.18); }
 .confort-pill h2 { color:var(--color-white); font-size:clamp(1.6rem,3vw,2.5rem); font-weight:700; line-height:1.15; margin:0; }
