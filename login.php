@@ -530,14 +530,14 @@ html[data-theme] body.auth-page {
     justify-content: center;
     background-color: var(--re-card-bg);
     border-radius: 16px;
-    padding: clamp(30px, 4vh, 46px) clamp(44px, 5.2vw, 86px) clamp(26px, 3.5vh, 40px);
+    padding: clamp(28px, 3.8vh, 44px) clamp(44px, 5.2vw, 86px) clamp(24px, 3.2vh, 38px);
     box-shadow: var(--re-card-shadow);
     transition: box-shadow 0.25s var(--re-ease);
 }
 
 .re-form-header {
     text-align: center;
-    margin-bottom: clamp(22px, 3vh, 34px);
+    margin-bottom: clamp(20px, 2.8vh, 30px);
 }
 
 .re-form-header h1 {
@@ -714,7 +714,69 @@ html[data-theme] body.auth-page {
     border-radius: 4px;
 }
 
-/* Botón Principal de Envío (Cyan para Iniciar Sesión) */
+/* Casilla de Términos y Condiciones (compartida para PJAX hacia Registro) */
+.re-terms-group {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 2px 0;
+}
+
+.re-terms-group input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    margin: 0;
+    border: 2px solid #525B68;
+    border-radius: 6px;
+    background-color: #FFFFFF;
+    cursor: pointer;
+    display: grid;
+    place-content: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.re-terms-group input[type="checkbox"]::after {
+    content: '';
+    width: 10px;
+    height: 5px;
+    border-left: 2.2px solid #FFFFFF;
+    border-bottom: 2.2px solid #FFFFFF;
+    transform: rotate(-45deg) scale(0);
+    margin-top: -2px;
+    transition: transform 0.14s var(--re-ease);
+}
+
+.re-terms-group input[type="checkbox"]:checked {
+    background-color: var(--re-orange);
+    border-color: var(--re-orange);
+}
+
+.re-terms-group input[type="checkbox"]:checked::after {
+    transform: rotate(-45deg) scale(1);
+}
+
+.re-terms-group input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--re-blue);
+    outline-offset: 2px;
+}
+
+.re-terms-group label {
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: var(--re-text-muted);
+    cursor: pointer;
+}
+
+.re-terms-group strong {
+    color: var(--re-link-accent);
+    font-weight: 700;
+}
+
+/* Botón Principal de Envío (Cyan en Login, Naranja en Registro) */
 .re-btn-submit {
     width: 100%;
     height: 50px;
@@ -738,6 +800,16 @@ html[data-theme] body.auth-page {
     box-shadow: 0 8px 20px rgba(25, 181, 216, 0.36);
 }
 
+.re-form-card[data-auth-mode="register"] .re-btn-submit {
+    background-color: var(--re-orange);
+    box-shadow: 0 6px 16px rgba(236, 115, 43, 0.3);
+}
+
+.re-form-card[data-auth-mode="register"] .re-btn-submit:hover {
+    background-color: var(--re-orange-hover);
+    box-shadow: 0 8px 20px rgba(236, 115, 43, 0.38);
+}
+
 .re-btn-submit:active {
     transform: translateY(0);
 }
@@ -749,7 +821,7 @@ html[data-theme] body.auth-page {
 
 /* Pie del formulario */
 .re-bottom-text {
-    margin: 22px 0 0;
+    margin: 20px 0 0;
     text-align: center;
     font-size: 0.88rem;
     color: var(--re-text-muted);
@@ -1051,6 +1123,30 @@ html[data-theme] body.auth-page {
     }
 }
 
+@view-transition {
+    navigation: auto;
+}
+
+@keyframes reAuthEnter {
+    from { opacity: 0; transform: translateY(10px) scale(0.99); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.re-form-card {
+    view-transition-name: re-auth-card;
+    animation: reAuthEnter 0.28s var(--re-ease) both;
+}
+
+.re-nav-pills {
+    view-transition-name: re-auth-nav;
+}
+
+.re-form-card.re-is-leaving {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+    transition: opacity 0.2s ease, transform 0.2s var(--re-ease);
+}
+
 /* Accesibilidad: respetar preferencia de movimiento reducido */
 @media (prefers-reduced-motion: reduce) {
     *,
@@ -1280,6 +1376,7 @@ function togglePass() {
     }
 })();
 </script>
+<script src="<?= e(asset_url('assets/js/auth-transition.js')) ?>" defer></script>
 <script src="<?= e(asset_url('assets/js/main.js')) ?>" defer></script>
 </body>
 </html>

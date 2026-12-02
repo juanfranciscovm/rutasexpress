@@ -356,6 +356,51 @@ html[data-theme] body.auth-page {
     object-fit: contain;
 }
 
+.re-brand-link {
+    display: inline-block;
+    text-decoration: none;
+    border-radius: 12px;
+}
+
+.re-back-btn {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 30;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--color-route-blue, #1877BE);
+    color: var(--color-white, #FFFFFF);
+    display: inline-grid;
+    place-items: center;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.re-back-btn:hover {
+    transform: translateY(-1px);
+    background: var(--color-sky-cyan, #19B5D8);
+}
+
+.re-back-btn .material-symbols-rounded {
+    font-size: 22px;
+    color: var(--color-white, #FFFFFF);
+}
+
+.re-theme-wrap {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 30;
+}
+
+.re-pill-icon .material-symbols-rounded {
+    font-size: 32px;
+    color: var(--color-white, #FFFFFF);
+}
+
 /* Pestañas de navegación tipo píldora (REGÍSTRATE arriba activo, INICIAR SESIÓN debajo) */
 .re-nav-pills {
     display: flex;
@@ -486,18 +531,18 @@ html[data-theme] body.auth-page {
     justify-content: center;
     background-color: var(--re-card-bg);
     border-radius: 16px;
-    padding: clamp(28px, 3.6vh, 42px) clamp(44px, 5.2vw, 86px) clamp(24px, 3vh, 36px);
+    padding: clamp(28px, 3.8vh, 44px) clamp(44px, 5.2vw, 86px) clamp(24px, 3.2vh, 38px);
     box-shadow: var(--re-card-shadow);
     transition: box-shadow 0.25s var(--re-ease);
 }
 
 .re-form-header {
     text-align: center;
-    margin-bottom: clamp(18px, 2.5vh, 28px);
+    margin-bottom: clamp(20px, 2.8vh, 30px);
 }
 
 .re-form-header h1 {
-    margin: 0 0 6px;
+    margin: 0 0 8px;
     font-size: clamp(1.85rem, 2.5vw, 2.5rem);
     font-weight: 800;
     letter-spacing: 0.02em;
@@ -706,14 +751,27 @@ html[data-theme] body.auth-page {
     font-weight: 700;
 }
 
-/* Botón Principal de Envío (Naranja para Registrarse) */
+.re-forgot-link {
+    margin-left: auto;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--re-link-accent);
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.re-forgot-link:hover {
+    text-decoration: underline;
+}
+
+/* Botón Principal de Envío (Naranja en Registrarse, Cyan en Login) */
 .re-btn-submit {
     width: 100%;
     height: 50px;
-    margin-top: 4px;
+    margin-top: 6px;
     border: none;
     border-radius: 10px;
-    background-color: var(--re-orange-hover);
+    background-color: var(--re-orange);
     color: #FFFFFF;
     font-family: var(--re-font);
     font-size: 1.08rem;
@@ -730,6 +788,16 @@ html[data-theme] body.auth-page {
     box-shadow: 0 8px 20px rgba(236, 115, 43, 0.38);
 }
 
+.re-form-card[data-auth-mode="login"] .re-btn-submit {
+    background-color: var(--re-cyan);
+    box-shadow: 0 6px 16px rgba(25, 181, 216, 0.28);
+}
+
+.re-form-card[data-auth-mode="login"] .re-btn-submit:hover {
+    background-color: var(--re-cyan-hover);
+    box-shadow: 0 8px 20px rgba(25, 181, 216, 0.36);
+}
+
 .re-btn-submit:active {
     transform: translateY(0);
 }
@@ -741,7 +809,7 @@ html[data-theme] body.auth-page {
 
 /* Pie del formulario */
 .re-bottom-text {
-    margin: 18px 0 0;
+    margin: 20px 0 0;
     text-align: center;
     font-size: 0.88rem;
     color: var(--re-text-muted);
@@ -1046,6 +1114,30 @@ html[data-theme] body.auth-page {
     }
 }
 
+@view-transition {
+    navigation: auto;
+}
+
+@keyframes reAuthEnter {
+    from { opacity: 0; transform: translateY(10px) scale(0.99); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.re-form-card {
+    view-transition-name: re-auth-card;
+    animation: reAuthEnter 0.28s var(--re-ease) both;
+}
+
+.re-nav-pills {
+    view-transition-name: re-auth-nav;
+}
+
+.re-form-card.re-is-leaving {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+    transition: opacity 0.2s ease, transform 0.2s var(--re-ease);
+}
+
 /* Accesibilidad: respetar preferencia de movimiento reducido */
 @media (prefers-reduced-motion: reduce) {
     *,
@@ -1058,23 +1150,25 @@ html[data-theme] body.auth-page {
 </style>
 
 <div class="re-auth-shell">
-    <!-- Botón discreto para alternar modo claro / modo oscuro -->
-    <button
-        type="button"
-        class="re-theme-toggle"
-        id="reThemeToggle"
-        aria-label="Cambiar a modo oscuro"
-        aria-pressed="false"
-        title="Alternar modo claro / oscuro"
-    >
-        <svg class="re-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
-        </svg>
-        <svg class="re-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-        </svg>
-    </button>
+    <a href="<?= e(base_url('index.php')) ?>" class="re-back-btn" aria-label="Volver al inicio" title="Volver al inicio">
+        <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
+    </a>
+
+    <div class="re-theme-wrap">
+        <button
+            class="theme-switch"
+            type="button"
+            data-theme-toggle
+            role="switch"
+            aria-checked="false"
+            aria-label="Cambiar a modo oscuro"
+            title="Alternar modo claro / oscuro"
+        >
+            <span class="theme-switch-icon theme-switch-sun material-symbols-rounded" aria-hidden="true">light_mode</span>
+            <span class="theme-switch-thumb" aria-hidden="true"></span>
+            <span class="theme-switch-icon theme-switch-moon material-symbols-rounded" aria-hidden="true">dark_mode</span>
+        </button>
+    </div>
 
     <!-- Fondo vectorial para escritorio (onda azul superior + cinta diagonal turquesa) -->
     <div class="re-bg-desktop" aria-hidden="true">
@@ -1101,10 +1195,12 @@ html[data-theme] body.auth-page {
         <!-- Panel visual izquierdo (Escritorio) / Encabezado + Pestañas + Autobús (Móvil) -->
         <aside class="re-visual-col">
             <header class="re-brand-box">
-                <img
-                    src="<?= e(base_url('assets/LOGO COMPLETO A COLOR.png')) ?>"
-                    alt="Rutas Express"
-                >
+                <a href="<?= e(base_url('index.php')) ?>" class="re-brand-link" aria-label="Rutas Express, ir al inicio">
+                    <img
+                        src="<?= e(base_url('assets/LOGO COMPLETO A COLOR.png')) ?>"
+                        alt="Rutas Express"
+                    >
+                </a>
             </header>
 
             <nav class="re-nav-pills" aria-label="Navegación de acceso">
@@ -1115,12 +1211,7 @@ html[data-theme] body.auth-page {
                 >
                     <span class="re-pill-label">REGÍSTRATE</span>
                     <span class="re-pill-icon" aria-hidden="true">
-                        <svg viewBox="0 0 28 24" fill="currentColor">
-                            <circle cx="11" cy="7.2" r="3.8"/>
-                            <path d="M3 20c0-3.8 3.3-6.4 8-6.4 1.5 0 2.9.3 4.1.9a5.5 5.5 0 0 0-.6 5.5H3z"/>
-                            <circle cx="20.5" cy="17.5" r="5" fill="#FFFFFF"/>
-                            <path d="M20.5 14.8v5.4M17.8 17.5h5.4" stroke="#EC732B" stroke-width="2.1" stroke-linecap="round"/>
-                        </svg>
+                        <span class="material-symbols-rounded">person_add</span>
                     </span>
                 </a>
 
@@ -1130,10 +1221,7 @@ html[data-theme] body.auth-page {
                 >
                     <span class="re-pill-label">INICIAR SESIÓN</span>
                     <span class="re-pill-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="currentColor">
-                            <circle cx="12" cy="7.5" r="4"/>
-                            <path d="M4 20.5c0-4.1 3.6-6.8 8-6.8s8 2.7 8 6.8v.5H4v-.5z"/>
-                        </svg>
+                        <span class="material-symbols-rounded">person</span>
                     </span>
                 </a>
             </nav>
@@ -1299,38 +1387,17 @@ function togglePass() {
 }
 
 (function () {
-    var toggleBtn = document.getElementById('reThemeToggle');
     var api = window.__reTheme;
-    if (!api) return;
-
-    function syncUI(theme) {
-        var isDark = theme === 'dark';
-        var shell = document.querySelector('.re-auth-shell');
-        if (shell) shell.setAttribute('data-theme', theme);
-        if (!toggleBtn) return;
-        toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-        toggleBtn.setAttribute('aria-label', isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+    var shell = document.querySelector('.re-auth-shell');
+    if (api && shell) {
+        shell.setAttribute('data-theme', api.apply(api.resolve(), false));
     }
-
-    syncUI(api.apply(api.resolve(), false));
-
-    if (toggleBtn) {
-        toggleBtn.addEventListener('click', function () {
-            var current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-            var next = current === 'dark' ? 'light' : 'dark';
-            syncUI(api.apply(next, true));
-        });
+    if (shell && typeof MutationObserver !== 'undefined') {
+        new MutationObserver(function () {
+            var theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            shell.setAttribute('data-theme', theme);
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     }
-
-    window.addEventListener('pageshow', function () {
-        syncUI(api.apply(api.resolve(), false));
-    });
-
-    window.addEventListener('storage', function (event) {
-        if (event.key === api.key && (event.newValue === 'dark' || event.newValue === 'light')) {
-            syncUI(api.apply(event.newValue, false));
-        }
-    });
 })();
 </script>
 <script>
@@ -1360,6 +1427,7 @@ function togglePass() {
 })();
 </script>
 <?php require_once __DIR__ . '/includes/terminos_modal.php'; ?>
+<script src="<?= e(asset_url('assets/js/auth-transition.js')) ?>" defer></script>
 <script src="<?= e(asset_url('assets/js/main.js')) ?>" defer></script>
 </body>
 </html>
