@@ -165,6 +165,11 @@
   transition: border-color var(--re-transition), background-color var(--re-transition), box-shadow var(--re-transition);
 }
 
+.input-field::placeholder {
+  color: var(--re-text-muted);
+  opacity: 1;
+}
+
 .input-field:focus,
 .select-field:focus {
   outline: none;
@@ -607,17 +612,21 @@ td.cell-primary {
 .toast.is-warning { border-left-color: var(--re-naranja); }
 .toast.is-success { border-left-color: var(--re-success-dot); }
 
-@media (max-width: 1080px) {
+@media (max-width: 1023px) {
   .kpi-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 767px) {
   .kpi-strip,
   .detail-grid,
   .form-grid {
     grid-template-columns: 1fr;
+  }
+
+  .toolbar-filters {
+    width: 100%;
   }
 }
 

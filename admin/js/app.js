@@ -110,7 +110,10 @@ async function hydrateShellMetadata() {
   const notifs = await rutasExpressService.getNotificaciones();
   const countEl = document.getElementById('notifCountBadge');
   const listEl = document.getElementById('notifList');
-  if (countEl) countEl.textContent = String(notifs.length);
+  if (countEl) {
+    countEl.textContent = String(notifs.length);
+    countEl.hidden = notifs.length === 0;
+  }
   if (listEl) {
     listEl.innerHTML = notifs
       .map(
@@ -273,7 +276,10 @@ function startNotificationPolling() {
     try {
       const notifs  = await rutasExpressService.getNotificaciones();
       const countEl = document.getElementById('notifCountBadge');
-      if (countEl) countEl.textContent = String(notifs.length);
+      if (countEl) {
+        countEl.textContent = String(notifs.length);
+        countEl.hidden = notifs.length === 0;
+      }
     } catch (_) { /* silencioso en modo mock */ }
   }, 60_000);
 }

@@ -143,32 +143,47 @@ export async function renderDashboardView(container, { state, navigateTo }) {
       </div>
     </header>
 
-    <!-- Fila KPI: Métricas clave y accesos directos -->
-    <section class="kpi-strip" aria-label="Métricas clave" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:14px; margin-bottom:18px;">
-      <article class="card kpi-mini-card">
-        <span class="kpi-mini-label">Ingresos Confirmados</span>
-        <strong class="kpi-mini-value">${formatCurrency(data.kpis?.ingresosTotales ?? data.totalIngresosSerie)}</strong>
-        <button type="button" class="card-link-btn" data-nav="pagos" style="justify-content:flex-start; padding:0;">Ver pagos →</button>
+    <!-- Fila KPI: 4 métricas operativas de autobuses -->
+    <section class="kpi-op-grid" aria-label="Métricas clave">
+      <article class="card kpi-op-card">
+        <div>
+          <div class="kpi-op-label">Ingresos Confirmados</div>
+          <div class="kpi-op-value">${formatCurrency(data.kpis?.ingresosTotales ?? data.totalIngresosSerie)}</div>
+          <div class="kpi-op-sub">${data.totalReservasSerie ?? 0} operaciones en período</div>
+        </div>
+        <div class="kpi-op-foot">
+          <button type="button" class="card-link-btn" data-nav="pagos">Ver más →</button>
+        </div>
       </article>
-      <article class="card kpi-mini-card">
-        <span class="kpi-mini-label">Pagadas vs Por Pagar</span>
-        <strong class="kpi-mini-value">${data.kpis?.reservasPagadas ?? 0} / ${data.kpis?.reservasPorPagar ?? 0}</strong>
-        <button type="button" class="card-link-btn" data-nav="reservas" style="justify-content:flex-start; padding:0;">Ver reservas →</button>
+      <article class="card kpi-op-card">
+        <div>
+          <div class="kpi-op-label">Reservas Pendientes</div>
+          <div class="kpi-op-value">${data.kpis?.reservasPorPagar ?? 0}</div>
+          <div class="kpi-op-sub">${data.kpis?.reservasPagadas ?? 0} confirmadas</div>
+        </div>
+        <div class="kpi-op-foot">
+          <button type="button" class="card-link-btn" data-nav="reservas">Ver más →</button>
+        </div>
       </article>
-      <article class="card kpi-mini-card">
-        <span class="kpi-mini-label">Boletos Emitidos</span>
-        <strong class="kpi-mini-value">${data.kpis?.boletosEmitidos ?? 0}</strong>
-        <button type="button" class="card-link-btn" data-nav="reservas" style="justify-content:flex-start; padding:0;">Ver boletos →</button>
+      <article class="card kpi-op-card">
+        <div>
+          <div class="kpi-op-label">Boletos Emitidos</div>
+          <div class="kpi-op-value">${data.kpis?.boletosEmitidos ?? data.totalReservasDetalle ?? 0}</div>
+          <div class="kpi-op-sub">Pases activos registrados</div>
+        </div>
+        <div class="kpi-op-foot">
+          <button type="button" class="card-link-btn" data-nav="reservas">Ver más →</button>
+        </div>
       </article>
-      <article class="card kpi-mini-card">
-        <span class="kpi-mini-label">Rutas Activas</span>
-        <strong class="kpi-mini-value">${data.kpis?.rutasActivas ?? 0}</strong>
-        <button type="button" class="card-link-btn" data-nav="rutas" style="justify-content:flex-start; padding:0;">Gestionar rutas →</button>
-      </article>
-      <article class="card kpi-mini-card">
-        <span class="kpi-mini-label">Usuarios Registrados</span>
-        <strong class="kpi-mini-value">${data.kpis?.usuariosRegistrados ?? 0}</strong>
-        <button type="button" class="card-link-btn" data-nav="usuarios" style="justify-content:flex-start; padding:0;">Ver usuarios →</button>
+      <article class="card kpi-op-card">
+        <div>
+          <div class="kpi-op-label">Rutas / Salidas Activas</div>
+          <div class="kpi-op-value">${data.kpis?.rutasActivas ?? data.viajesProximos?.length ?? 0}</div>
+          <div class="kpi-op-sub">${data.viajesProximos?.length ?? 0} salidas próximas</div>
+        </div>
+        <div class="kpi-op-foot">
+          <button type="button" class="card-link-btn" data-nav="rutas">Ver más →</button>
+        </div>
       </article>
     </section>
 
@@ -186,10 +201,7 @@ export async function renderDashboardView(container, { state, navigateTo }) {
           </button>
         </div>
         <div class="chart-headline">
-          <div>
-            <div class="chart-big-num">${formatCurrency(data.totalIngresosSerie)}</div>
-            <div class="card-subtitle">${data.totalReservasSerie} reservas contabilizadas</div>
-          </div>
+          <span class="card-subtitle">${data.totalReservasSerie} reservas en el período</span>
           <span class="chart-delta ${data.series.deltaPositive ? 'is-up' : 'is-down'}">
             <span class="material-symbols-rounded" style="font-size:15px;" aria-hidden="true">trending_up</span>
             ${escapeHtml(data.series.deltaLabel)}
@@ -260,10 +272,10 @@ export async function renderDashboardView(container, { state, navigateTo }) {
               type="search"
               id="dashReservaSearch"
               class="input-field"
-              placeholder="Buscar pasajero, código o ruta..."
+              placeholder="Buscar pasajero o código..."
               aria-label="Buscar en últimas reservas"
               value="${escapeHtml(state.globalQuery || '')}"
-              style="min-width: 205px;"
+              style="min-width: 230px; flex: 1 1 230px;"
             >
             <select id="dashReservaEstado" class="select-field" aria-label="Filtrar por estado de reserva">
               <option value="todos">Todos los estados</option>

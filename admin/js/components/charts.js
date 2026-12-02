@@ -150,6 +150,8 @@ export function renderDonutChart(container, { items, centerValue, centerLabel })
   const circumference = 2 * Math.PI * radius;
   let offset = 0;
 
+  const resolveSliceColor = (c) => ((c || '').trim().toUpperCase() === '#22252A' ? 'var(--re-chart-neutral)' : c);
+
   const segments = total > 0
     ? items
         .filter((item) => item.count > 0)
@@ -163,7 +165,7 @@ export function renderDonutChart(container, { items, centerValue, centerLabel })
               cy="75"
               r="${radius}"
               fill="none"
-              stroke="${item.color}"
+              stroke="${resolveSliceColor(item.color)}"
               stroke-width="18"
               stroke-dasharray="${visibleLen.toFixed(2)} ${circumference.toFixed(2)}"
               stroke-dashoffset="${(-offset).toFixed(2)}"
@@ -180,7 +182,7 @@ export function renderDonutChart(container, { items, centerValue, centerLabel })
     return `
       <li class="donut-legend-item">
         <span class="donut-legend-left">
-          <span class="legend-swatch" style="background:${item.color}; margin-right:0; border-radius:50%;"></span>
+          <span class="legend-swatch" style="background:${resolveSliceColor(item.color)}; margin-right:0; border-radius:50%;"></span>
           <span class="donut-legend-name">${escapeHtml(item.label)}</span>
         </span>
         <span class="donut-legend-val">${item.count} <span style="color:var(--re-text-muted); font-weight:600;">(${pct}%)</span></span>

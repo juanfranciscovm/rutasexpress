@@ -5,8 +5,10 @@ require_once __DIR__ . '/../config/auth.php';
 require_login();
 $user = current_user();
 $role = $user['role'] ?? 'cliente';
-$canAdmin = in_array($role, ['jefe'], true);
-$canSales = in_array($role, ['jefe','vendedor'], true);
+$idRol = (int) ($user['id_rol'] ?? 0);
+$rolStr = strtolower(trim((string) ($user['rol'] ?? '')));
+$canAdmin = is_admin() || $idRol === 3 || $rolStr === 'admin' || in_array($role, ['jefe', 'admin'], true);
+$canSales = $canAdmin || $idRol === 2 || in_array($role, ['jefe', 'vendedor', 'admin'], true);
 if (!$canSales) { header('Location: ' . base_url('index.php')); exit(); }
 $adminTitle = $adminTitle ?? 'Panel | Rutas Express';
 $adminActive = $adminActive ?? 'dashboard';

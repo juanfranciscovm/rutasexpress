@@ -445,6 +445,10 @@ a {
   border: 2px solid var(--re-bg-page);
 }
 
+.notif-count[hidden] {
+  display: none;
+}
+
 .popover-panel {
   position: absolute;
   top: calc(100% + 10px);
@@ -582,7 +586,7 @@ a {
 }
 
 /* Responsive */
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
   .sidebar {
     transform: translateX(-100%);
     box-shadow: var(--re-shadow-popover);
@@ -613,7 +617,7 @@ a {
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 767px) {
   .topbar-search {
     display: none;
   }
@@ -627,7 +631,7 @@ a {
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .topbar {
     padding: 0 12px;
   }

@@ -5,13 +5,19 @@ function current_user(): ?array {
     if (empty($_SESSION['loggedin']) || empty($_SESSION['user_id'])) {
         return null;
     }
+    $idRol = (int) ($_SESSION['id_rol'] ?? 0);
+    $rol = (string) ($_SESSION['rol'] ?? ($idRol === 3 ? 'admin' : 'cliente'));
+    $roleName = (string) ($_SESSION['role_name'] ?? role_name_from_id($idRol));
+    if ((strtolower(trim($rol)) === 'admin' || $idRol === 3) && !in_array($roleName, ['jefe', 'vendedor'], true)) {
+        $roleName = 'jefe';
+    }
     return [
         'id' => (int) $_SESSION['user_id'],
         'username' => (string) ($_SESSION['username'] ?? ''),
         'email' => (string) ($_SESSION['user_email'] ?? ''),
-        'rol' => (string) ($_SESSION['rol'] ?? (((int) ($_SESSION['id_rol'] ?? 0) === 3) ? 'admin' : 'cliente')),
-        'role' => (string) ($_SESSION['role_name'] ?? role_name_from_id((int) ($_SESSION['id_rol'] ?? 0))),
-        'id_rol' => (int) ($_SESSION['id_rol'] ?? 0),
+        'rol' => $rol,
+        'role' => $roleName,
+        'id_rol' => $idRol,
     ];
 }
 

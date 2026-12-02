@@ -8,6 +8,9 @@ if (session_status() === PHP_SESSION_NONE) {
 define('APP_NAME', 'Rutas Express');
 define('APP_SLOGAN', 'Es posma de larga distancia');
 define('ROOT_PATH', dirname(__DIR__));
+if (!defined('PAYPAL_CLIENT_ID')) {
+    define('PAYPAL_CLIENT_ID', getenv('PAYPAL_CLIENT_ID') ?: 'AdYebHgNrxMBg8g0OwekSpcowmUb2k8Vt4Yrk5PGyjyPrM0-F0Sea_OpgY6Da67GGGRlvI8BHmP-iBFG');
+}
 
 // Base de la app calculada desde la raíz del proyecto (funciona en /admin y /taquilla).
 $reRoot = realpath(ROOT_PATH);

@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $username = trim($_POST['nombre'] ?? '');
         $email    = filter_var(trim($_POST['email'] ?? ''), FILTER_SANITIZE_EMAIL);
         $password = trim($_POST['password'] ?? '');
-        $terminos = isset($_POST['terminos']);
+        $terminos = isset($_POST['acepta_terminos']);
 
         if (empty($username) || empty($email) || empty($password)) {
             $error = 'Todos los campos son obligatorios.';
@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (strlen($password) < 8) {
             $error = 'La contraseña debe tener al menos 8 caracteres.';
         } elseif (!$terminos) {
-            $error = 'Debes aceptar los términos y condiciones.';
+            $error = 'Debes leer y aceptar los Términos y Condiciones de Rutas Express.';
         } else {
             try {
                 require_once __DIR__ . '/config/puente.php';
@@ -1255,15 +1255,16 @@ html[data-theme] body.auth-page {
                     <div class="re-terms-group">
                         <input
                             type="checkbox"
-                            id="terminos"
-                            name="terminos"
+                            id="acepta_terminos"
+                            name="acepta_terminos"
                             required
-                            <?= isset($_POST['terminos']) ? 'checked' : '' ?>
+                            <?= isset($_POST['acepta_terminos']) ? 'checked' : '' ?>
                         >
-                        <label for="terminos">
-                            Al crear una cuenta, aceptas los <strong>Términos y Condiciones</strong>, y nuestra <strong>Política de privacidad</strong>
+                        <label for="acepta_terminos">
+                            He leído y acepto los <button type="button" class="re-terms-link" data-open-terms>Términos y Condiciones</button> de Rutas Express.
                         </label>
                     </div>
+                    <p id="termsClientError" class="re-helper-text" role="alert" style="display:none; color:#DC2626; text-align:center; font-weight:600;"></p>
 
                     <button type="submit" class="re-btn-submit">Registrarse</button>
                 </form>
@@ -1332,6 +1333,33 @@ function togglePass() {
     });
 })();
 </script>
+<script>
+(function () {
+    var form = document.querySelector('.re-form');
+    var chk = document.getElementById('acepta_terminos');
+    var errEl = document.getElementById('termsClientError');
+    if (!form || !chk) return;
+
+    chk.addEventListener('change', function () {
+        if (chk.checked && errEl) {
+            errEl.style.display = 'none';
+            errEl.textContent = '';
+        }
+    });
+
+    form.addEventListener('submit', function (e) {
+        if (!chk.checked) {
+            e.preventDefault();
+            if (errEl) {
+                errEl.textContent = 'Debes aceptar los Términos y Condiciones de Rutas Express para crear tu cuenta.';
+                errEl.style.display = 'block';
+            }
+            chk.focus();
+        }
+    });
+})();
+</script>
+<?php require_once __DIR__ . '/includes/terminos_modal.php'; ?>
 <script src="<?= e(asset_url('assets/js/main.js')) ?>" defer></script>
 </body>
 </html>

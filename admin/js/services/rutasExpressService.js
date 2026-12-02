@@ -302,8 +302,20 @@ export const rutasExpressService = {
     const serviciosActivosCount = db.reserva_servicios.filter((rs) => rs.estado === 'activo').length;
     const cancelacionesCount = db.cancelaciones.length;
 
+    const ingresosConfirmados = reservasEnriquecidas
+      .filter((r) => r.estado === 'confirmada' || r.estado === 'abordada')
+      .reduce((acc, r) => acc + Number(r.precio_cobrado || 0), 0);
+
     return {
       rangeKey,
+      kpis: {
+        ingresosTotales: totalIngresosSerie || ingresosConfirmados,
+        reservasPagadas: countsByEstado.confirmada + countsByEstado.abordada,
+        reservasPorPagar: countsByEstado.pendiente,
+        boletosEmitidos: reservasEnriquecidas.filter((r) => r.estado !== 'cancelada').length,
+        rutasActivas: db.rutas.filter((r) => r.activo !== false).length || viajesProximos.length,
+        usuariosRegistrados: db.usuarios.length,
+      },
       series,
       totalIngresosSerie,
       totalReservasSerie,

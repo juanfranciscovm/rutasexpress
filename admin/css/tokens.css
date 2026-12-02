@@ -32,6 +32,7 @@
   --re-text-muted:       #64748B;
   --re-text-dim:         #94A3B8;
   --re-text-white:       #FFFFFF;
+  --re-chart-neutral:    #22252A;
 
   /* Estados semánticos con contraste WCAG AA */
   --re-success-bg:       #DCFCE7;
@@ -93,10 +94,11 @@ body.dark-mode {
   --re-border-strong:    #3A4455;
 
   --re-text-dark:        #F0F4F8;
-  --re-text-body:        #CBD5E1;
-  --re-text-label:       #94A3B8;
-  --re-text-muted:       #64748B;
-  --re-text-dim:         #475569;
+  --re-text-body:        #E2E8F0;
+  --re-text-label:       #CBD5E1;
+  --re-text-muted:       #9CA8B8;
+  --re-text-dim:         #7C8B9E;
+  --re-chart-neutral:    #94A3B8;
 
   --re-azul-ruta-soft:   rgba(29, 126, 189, 0.15);
   --re-celeste-soft:     rgba(30, 195, 216, 0.12);
