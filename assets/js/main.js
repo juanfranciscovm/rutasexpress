@@ -259,6 +259,26 @@
     renderDots();
   });
 
+  const getVisibleLimit = () => {
+    if (window.innerWidth <= 767) return 1;
+    if (window.innerWidth <= 1023) return 2;
+    return 4;
+  };
+
+  const syncCarouselVisibility = (track) => {
+    if (!track) return;
+    const limit = getVisibleLimit();
+    Array.from(track.children).forEach((card, idx) => {
+      card.style.display = idx < limit ? '' : 'none';
+    });
+  };
+
+  const popularTrack = document.getElementById('popular-routes');
+  if (popularTrack) {
+    syncCarouselVisibility(popularTrack);
+    window.addEventListener('resize', () => syncCarouselVisibility(popularTrack));
+  }
+
   document.querySelectorAll('[data-carousel]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const targetId = btn.dataset.carouselTarget || '';
@@ -272,6 +292,9 @@
         const cards = Array.from(track.children);
         if (btn.dataset.carousel === 'next') track.appendChild(cards[0]);
         else track.insertBefore(cards[cards.length - 1], cards[0]);
+      }
+      if (track.id === 'popular-routes') {
+        syncCarouselVisibility(track);
       }
     });
   });
@@ -295,4 +318,104 @@
       dialog.querySelector('a, button, input')?.focus();
     }
   }
+
+  function initSlidingNavPill() {
+    const navLinks = document.querySelector('.nav-links');
+    const pill = navLinks?.querySelector('.nav-pill-indicator');
+    if (!navLinks || !pill) return;
+
+    const STORAGE_KEY = 'rx_nav_pill';
+    const links = Array.from(navLinks.querySelectorAll('.nav-link'));
+    const getActive = () => navLinks.querySelector('.nav-link.is-active, .nav-link.active');
+    const isDesktopVisible = () => navLinks.offsetParent !== null;
+
+    const movePill = (targetEl, instant = false) => {
+      if (!targetEl) {
+        pill.style.opacity = '0';
+        return;
+      }
+      const left = targetEl.offsetLeft;
+      const width = targetEl.offsetWidth;
+      const height = targetEl.offsetHeight;
+      if (instant) {
+        pill.style.transition = 'none';
+      } else {
+        pill.style.transition = '';
+      }
+      pill.style.width = width + 'px';
+      pill.style.height = height + 'px';
+      pill.style.transform = `translate3d(${left}px, -50%, 0)`;
+      pill.style.opacity = '1';
+      if (instant) {
+        void pill.offsetWidth;
+        pill.style.transition = '';
+      }
+    };
+
+    const syncInitial = () => {
+      const active = getActive();
+      if (!active || !isDesktopVisible()) {
+        pill.style.opacity = '0';
+        return;
+      }
+      navLinks.classList.add('has-sliding-pill');
+      let saved = null;
+      try {
+        const raw = sessionStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          saved = JSON.parse(raw);
+          sessionStorage.removeItem(STORAGE_KEY);
+        }
+      } catch (e) {}
+
+      if (saved && typeof saved.left === 'number' && typeof saved.width === 'number' && typeof saved.height === 'number') {
+        pill.style.transition = 'none';
+        pill.style.width = saved.width + 'px';
+        pill.style.height = saved.height + 'px';
+        pill.style.transform = `translate3d(${saved.left}px, -50%, 0)`;
+        pill.style.opacity = '1';
+        void pill.offsetWidth;
+        pill.style.transition = '';
+        requestAnimationFrame(() => movePill(active, false));
+      } else {
+        movePill(active, true);
+      }
+    };
+
+    links.forEach((link) => {
+      link.addEventListener('mouseenter', () => {
+        if (isDesktopVisible()) movePill(link, false);
+      });
+      link.addEventListener('click', () => {
+        if (!isDesktopVisible()) return;
+        try {
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+            left: link.offsetLeft,
+            width: link.offsetWidth,
+            height: link.offsetHeight
+          }));
+        } catch (e) {}
+      });
+    });
+
+    navLinks.addEventListener('mouseleave', () => {
+      if (!isDesktopVisible()) return;
+      const active = getActive();
+      if (active) movePill(active, false);
+      else pill.style.opacity = '0';
+    });
+
+    syncInitial();
+    document.fonts?.ready.then(() => {
+      const active = getActive();
+      if (active && isDesktopVisible()) movePill(active, true);
+    });
+    window.addEventListener('resize', () => {
+      const active = getActive();
+      if (active && isDesktopVisible()) movePill(active, true);
+      else pill.style.opacity = '0';
+    });
+  }
+
+  initSlidingNavPill();
 })();

@@ -17,6 +17,7 @@ $displayName = $user ? ($user['username'] ?? $user['nombre'] ?? 'Usuario') : '';
 
       <nav class="nav-desktop" aria-label="Navegación principal">
         <ul class="nav-links">
+          <span class="nav-pill-indicator" aria-hidden="true"></span>
           <li><a class="nav-link <?= is_active('index.php') ? 'is-active' : '' ?>" href="<?= e(base_url('index.php')) ?>" <?= is_active('index.php') ? 'aria-current="page"' : '' ?>>Inicio</a></li>
           <li><a class="nav-link <?= $routesActive ? 'is-active' : '' ?>" href="<?= e(base_url('rutas.php')) ?>" <?= $routesActive ? 'aria-current="page"' : '' ?>>Rutas</a></li>
           <li><a class="nav-link <?= is_active('nosotros.php') ? 'is-active' : '' ?>" href="<?= e(base_url('nosotros.php')) ?>" <?= is_active('nosotros.php') ? 'aria-current="page"' : '' ?>>Nosotros</a></li>
