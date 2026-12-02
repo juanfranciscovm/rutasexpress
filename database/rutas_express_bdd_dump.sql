@@ -227,7 +227,7 @@ INSERT INTO `configuracion` (`clave`, `valor`, `descripcion`, `actualizado_en`) 
 --
 
 CREATE TABLE `documentos_identidad` (
-  `id` int UNSIGNED NOT NULL,
+  `id` int UNSIGNED NOT NULL AUTO_INCREMENT,
   `usuario_id` int UNSIGNED DEFAULT NULL,
   `codigo_orden` varchar(28) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `tipo_documento` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -265,7 +265,7 @@ CREATE TABLE `equipajes` (
 --
 
 CREATE TABLE `facturas_fiscales` (
-  `id` int UNSIGNED NOT NULL,
+  `id` int UNSIGNED NOT NULL AUTO_INCREMENT,
   `numero_factura` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL,
   `numero_control` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL,
   `codigo_orden` varchar(28) COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -350,7 +350,7 @@ INSERT INTO `modelos_autobuses` (`id_modelo_autobus`, `marca`, `modelo`, `capaci
 --
 
 CREATE TABLE `ordenes_reserva` (
-  `id` int UNSIGNED NOT NULL,
+  `id` int UNSIGNED NOT NULL AUTO_INCREMENT,
   `codigo_orden` varchar(28) COLLATE utf8mb4_unicode_ci NOT NULL,
   `ruta_id` int UNSIGNED NOT NULL,
   `usuario_id` int UNSIGNED DEFAULT NULL,
@@ -389,7 +389,7 @@ INSERT INTO `ordenes_reserva` (`id`, `codigo_orden`, `ruta_id`, `usuario_id`, `c
 --
 
 CREATE TABLE `pagos` (
-  `id_pago` int UNSIGNED NOT NULL,
+  `id_pago` int UNSIGNED NOT NULL AUTO_INCREMENT,
   `id_metodo_pago` int UNSIGNED NOT NULL,
   `monto_total` decimal(10,2) NOT NULL,
   `fecha_pago` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -404,7 +404,7 @@ CREATE TABLE `pagos` (
 --
 
 CREATE TABLE `pagos_ordenes` (
-  `id` int UNSIGNED NOT NULL,
+  `id` int UNSIGNED NOT NULL AUTO_INCREMENT,
   `codigo_orden` varchar(28) COLLATE utf8mb4_unicode_ci NOT NULL,
   `usuario_id` int UNSIGNED DEFAULT NULL,
   `metodo` enum('tarjeta','paypal') COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -517,7 +517,7 @@ DELIMITER ;
 --
 
 CREATE TABLE `reservas_asientos` (
-  `id` int UNSIGNED NOT NULL,
+  `id` int UNSIGNED NOT NULL AUTO_INCREMENT,
   `codigo_orden` varchar(28) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'REX-SEED',
   `ruta_id` int UNSIGNED NOT NULL,
   `usuario_id` int UNSIGNED DEFAULT NULL,
@@ -739,7 +739,7 @@ INSERT INTO `tipos_metodos_pago` (`id_tipo_metodo_pago`, `nombre`, `estado`) VAL
 --
 
 CREATE TABLE `usuarios` (
-  `id_usuario` int UNSIGNED NOT NULL,
+  `id_usuario` int UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `id_rol` tinyint UNSIGNED NOT NULL,
   `rol` enum('cliente','admin') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'cliente',
   `nombre_completo` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
