@@ -172,7 +172,7 @@ require_once __DIR__ . '/includes/head.php';
     --re-card-shadow: 0 14px 40px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.06);
     --re-logo-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
     --re-pill-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
-    --re-pill-ink: var(--color-white, #FFFFFF);
+    --re-pill-ink: #212429;
 
     --re-toggle-desktop-bg: rgba(255, 255, 255, 0.18);
     --re-toggle-desktop-border: rgba(255, 255, 255, 0.38);
@@ -195,7 +195,7 @@ require_once __DIR__ . '/includes/head.php';
     --re-card-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 6px 16px rgba(0, 0, 0, 0.25);
     --re-logo-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
     --re-pill-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
-    --re-pill-ink: var(--color-white, #FFFFFF);
+    --re-pill-ink: #212429;
 
     --re-toggle-mobile-bg: rgba(255, 255, 255, 0.1);
     --re-toggle-mobile-border: rgba(255, 255, 255, 0.22);
@@ -354,51 +354,6 @@ html[data-theme] body.auth-page {
     max-width: 560px;
     height: auto;
     object-fit: contain;
-}
-
-.re-brand-link {
-    display: inline-block;
-    text-decoration: none;
-    border-radius: 12px;
-}
-
-.re-back-btn {
-    position: fixed;
-    top: 18px;
-    left: 18px;
-    z-index: 30;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: var(--color-route-blue, #1877BE);
-    color: var(--color-white, #FFFFFF);
-    display: inline-grid;
-    place-items: center;
-    text-decoration: none;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
-    transition: transform 0.2s ease, background-color 0.2s ease;
-}
-
-.re-back-btn:hover {
-    transform: translateY(-1px);
-    background: var(--color-sky-cyan, #19B5D8);
-}
-
-.re-back-btn .material-symbols-rounded {
-    font-size: 22px;
-    color: var(--color-white, #FFFFFF);
-}
-
-.re-theme-wrap {
-    position: fixed;
-    top: 18px;
-    right: 18px;
-    z-index: 30;
-}
-
-.re-pill-icon .material-symbols-rounded {
-    font-size: 32px;
-    color: var(--color-white, #FFFFFF);
 }
 
 /* Pestañas de navegación tipo píldora (REGÍSTRATE arriba activo, INICIAR SESIÓN debajo) */
@@ -758,8 +713,8 @@ html[data-theme] body.auth-page {
     margin-top: 4px;
     border: none;
     border-radius: 10px;
-    background-color: var(--color-express, #EC732B);
-    color: var(--color-white, #FFFFFF);
+    background-color: var(--re-orange-hover);
+    color: #FFFFFF;
     font-family: var(--re-font);
     font-size: 1.08rem;
     font-weight: 700;
@@ -1103,25 +1058,23 @@ html[data-theme] body.auth-page {
 </style>
 
 <div class="re-auth-shell">
-    <a href="<?= e(base_url('index.php')) ?>" class="re-back-btn" aria-label="Volver al inicio" title="Volver al inicio">
-        <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
-    </a>
-
-    <div class="re-theme-wrap">
-        <button
-            class="theme-switch"
-            type="button"
-            data-theme-toggle
-            role="switch"
-            aria-checked="false"
-            aria-label="Cambiar a modo oscuro"
-            title="Alternar modo claro / oscuro"
-        >
-            <span class="theme-switch-icon theme-switch-sun material-symbols-rounded" aria-hidden="true">light_mode</span>
-            <span class="theme-switch-thumb" aria-hidden="true"></span>
-            <span class="theme-switch-icon theme-switch-moon material-symbols-rounded" aria-hidden="true">dark_mode</span>
-        </button>
-    </div>
+    <!-- Botón discreto para alternar modo claro / modo oscuro -->
+    <button
+        type="button"
+        class="re-theme-toggle"
+        id="reThemeToggle"
+        aria-label="Cambiar a modo oscuro"
+        aria-pressed="false"
+        title="Alternar modo claro / oscuro"
+    >
+        <svg class="re-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+        </svg>
+        <svg class="re-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+    </button>
 
     <!-- Fondo vectorial para escritorio (onda azul superior + cinta diagonal turquesa) -->
     <div class="re-bg-desktop" aria-hidden="true">
@@ -1148,12 +1101,10 @@ html[data-theme] body.auth-page {
         <!-- Panel visual izquierdo (Escritorio) / Encabezado + Pestañas + Autobús (Móvil) -->
         <aside class="re-visual-col">
             <header class="re-brand-box">
-                <a href="<?= e(base_url('index.php')) ?>" class="re-brand-link" aria-label="Rutas Express, ir al inicio">
-                    <img
-                        src="<?= e(base_url('assets/LOGO COMPLETO A COLOR.png')) ?>"
-                        alt="Rutas Express"
-                    >
-                </a>
+                <img
+                    src="<?= e(base_url('assets/LOGO COMPLETO A COLOR.png')) ?>"
+                    alt="Rutas Express"
+                >
             </header>
 
             <nav class="re-nav-pills" aria-label="Navegación de acceso">
@@ -1164,7 +1115,12 @@ html[data-theme] body.auth-page {
                 >
                     <span class="re-pill-label">REGÍSTRATE</span>
                     <span class="re-pill-icon" aria-hidden="true">
-                        <span class="material-symbols-rounded">person_add</span>
+                        <svg viewBox="0 0 28 24" fill="currentColor">
+                            <circle cx="11" cy="7.2" r="3.8"/>
+                            <path d="M3 20c0-3.8 3.3-6.4 8-6.4 1.5 0 2.9.3 4.1.9a5.5 5.5 0 0 0-.6 5.5H3z"/>
+                            <circle cx="20.5" cy="17.5" r="5" fill="#FFFFFF"/>
+                            <path d="M20.5 14.8v5.4M17.8 17.5h5.4" stroke="#EC732B" stroke-width="2.1" stroke-linecap="round"/>
+                        </svg>
                     </span>
                 </a>
 
@@ -1174,7 +1130,10 @@ html[data-theme] body.auth-page {
                 >
                     <span class="re-pill-label">INICIAR SESIÓN</span>
                     <span class="re-pill-icon" aria-hidden="true">
-                        <span class="material-symbols-rounded">person</span>
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <circle cx="12" cy="7.5" r="4"/>
+                            <path d="M4 20.5c0-4.1 3.6-6.8 8-6.8s8 2.7 8 6.8v.5H4v-.5z"/>
+                        </svg>
                     </span>
                 </a>
             </nav>
@@ -1339,17 +1298,38 @@ function togglePass() {
 }
 
 (function () {
+    var toggleBtn = document.getElementById('reThemeToggle');
     var api = window.__reTheme;
-    var shell = document.querySelector('.re-auth-shell');
-    if (api && shell) {
-        shell.setAttribute('data-theme', api.apply(api.resolve(), false));
+    if (!api) return;
+
+    function syncUI(theme) {
+        var isDark = theme === 'dark';
+        var shell = document.querySelector('.re-auth-shell');
+        if (shell) shell.setAttribute('data-theme', theme);
+        if (!toggleBtn) return;
+        toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        toggleBtn.setAttribute('aria-label', isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
     }
-    if (shell && typeof MutationObserver !== 'undefined') {
-        new MutationObserver(function () {
-            var theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-            shell.setAttribute('data-theme', theme);
-        }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    syncUI(api.apply(api.resolve(), false));
+
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+            var current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            var next = current === 'dark' ? 'light' : 'dark';
+            syncUI(api.apply(next, true));
+        });
     }
+
+    window.addEventListener('pageshow', function () {
+        syncUI(api.apply(api.resolve(), false));
+    });
+
+    window.addEventListener('storage', function (event) {
+        if (event.key === api.key && (event.newValue === 'dark' || event.newValue === 'light')) {
+            syncUI(api.apply(event.newValue, false));
+        }
+    });
 })();
 </script>
 <script src="<?= e(asset_url('assets/js/main.js')) ?>" defer></script>
