@@ -2,6 +2,56 @@
    Rutas Express — Dashboard Bento Grid & Vistas Especializadas
    ========================================================================== */
 
+/* Fila KPI operativa (4 tarjetas de autobús, vertical sin desbordamiento) */
+.kpi-op-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.kpi-op-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 20px;
+  min-width: 0;
+}
+
+.kpi-op-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--re-text-muted);
+  line-height: 1.3;
+}
+
+.kpi-op-value {
+  font-family: var(--re-font-display);
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--re-text-dark);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.kpi-op-sub {
+  font-size: 0.72rem;
+  color: var(--re-text-muted);
+  margin-top: 2px;
+}
+
+.kpi-op-foot {
+  display: flex;
+  align-items: center;
+  padding-top: 4px;
+}
+
+.kpi-op-foot .card-link-btn {
+  padding: 5px 11px;
+}
+
 /* Bento Grid: Fila superior (3 tarjetas equilibradas) */
 .bento-top-row {
   display: grid;
@@ -438,7 +488,11 @@
   gap: 18px;
 }
 
-@media (max-width: 1220px) {
+@media (max-width: 1023px) {
+  .kpi-op-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .bento-top-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -452,7 +506,8 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 767px) {
+  .kpi-op-grid,
   .bento-top-row,
   .grid-2-cols {
     grid-template-columns: 1fr;
@@ -921,7 +976,7 @@ html[data-theme="dark"] .legend-dot.is-selected {
   gap: 8px;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .seat-modal-layout,
   .factura-client-grid {
     grid-template-columns: 1fr;
