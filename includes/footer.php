@@ -58,7 +58,7 @@
           <li><a href="<?= e(base_url('faq.php#cancelacion')) ?>">Términos de Cancelación</a></li>
           <li><a href="<?= e(base_url('faq.php')) ?>">Preguntas Frecuentes</a></li>
           <li><a href="<?= e(base_url('faq.php#equipaje')) ?>">Política de Equipaje</a></li>
-          <li><a href="<?= e(base_url('faq.php#terminos')) ?>">Términos y Condiciones</a></li>
+          <li><a href="<?= e(base_url('faq.php#terminos')) ?>" data-open-terms>Términos y Condiciones</a></li>
         </ul>
       </section>
     </div>
@@ -74,6 +74,7 @@
   </div>
 </footer>
 <?php require_once __DIR__ . '/fab-tickets.php'; ?>
+<?php require_once __DIR__ . '/terminos_modal.php'; ?>
 <script src="<?= e(asset_url('assets/js/main.js')) ?>" defer></script>
 <?php foreach (($extraJs ?? []) as $js): ?>
 <script src="<?= e(asset_url($js)) ?>" defer></script>

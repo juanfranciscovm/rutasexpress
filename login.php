@@ -67,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $pageTitle = 'Iniciar sesión — Rutas Express';
 $pageDescription = 'Accede a tu cuenta de Rutas Express para gestionar tus reservas.';
 $bodyClass = 'auth-page';
-$extraCss = [];
+$extraCss = ['assets/css/pages/login.css'];
 require_once __DIR__ . '/includes/head.php';
 ?>
 
